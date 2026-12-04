@@ -1117,3 +1117,56 @@ button.gd-chip{cursor:pointer;} button.gd-chip:hover{background:#DCE6F7;}
 .gl-head-co ~ .gl-form .gl-submit{align-self:center;}
 .gl-head-co ~ .gl-conote{max-width:440px; margin-left:auto; margin-right:auto;}
 @media (max-width: 860px){ .gl-head-co .gl-head-r{margin-left:auto;} }
+
+/* --- GIP cycle (co-branded demonstrator): phases, deliverable circuit, PIP gate, suspension, PPT, CCIP */
+.gp-views{margin:6px 0 14px;}
+.gp-ph{display:grid; gap:4px; margin:10px 0 0;}
+.gp-ph span{font-size:.72rem; font-weight:600; letter-spacing:0; color:#5A6B82; background:#EEF2F9; border-top:3px solid #C9D2DE; padding:3px 6px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.gp-ph span.is-cur{color:var(--navy); background:#E3EBFA; border-top-color:#3B5FC0;}
+.gp-code{font-size:.95rem; letter-spacing:.02em;}
+.pj-card header .gp-sub{flex:1; font-weight:500; color:#5A6B82; font-size:.82rem;}
+.gp-tag{font-size:.7rem; font-weight:600; border-radius:8px; padding:2px 8px; background:#E3EBFA; color:#2D4A99; white-space:nowrap;}
+.gp-tag.gp-susp{background:#FBE9E9; color:#A33A3A;}
+.gp-tag.gp-ok{background:#E6F5EE; color:#1F7A50;}
+.ps-title .gp-tag{align-self:center;}
+.gp-av{display:flex; flex-wrap:wrap; gap:6px; align-items:center; max-width:340px;}
+.gp-av select, .gp-av input{font:inherit; font-size:.8rem; padding:4px 6px; border:1px solid var(--line); border-radius:4px; min-width:0;}
+.gp-av input{flex:1 1 140px;}
+.gp-av .btn{padding:6px 12px; font-size:.82rem;}
+.gp-deliv{table-layout:auto;}
+.gp-deliv td, .gp-deliv th{vertical-align:top; font-size:.8rem; padding-left:8px; padding-right:8px; white-space:normal;}
+.gp-deliv td .mono{display:inline-block; margin-top:3px;}
+.gp-ppt-t td, .gp-conf td, .gp-ind td{white-space:normal;}
+.gp-deliv td:nth-child(1){min-width:170px;}
+.gp-deliv td:nth-child(2), .gp-deliv td:nth-child(3), .gp-deliv td:nth-child(4){max-width:120px;}
+.gp-deliv td:nth-child(5){max-width:150px;}
+.gp-deliv td:nth-child(6){max-width:190px;}
+.gp-deliv .bv-badge{white-space:normal; display:inline-block;}
+.gp-deliv .gp-av{max-width:230px;}
+.bv-table-wrap:has(.gp-deliv), .bv-table-wrap:has(.gp-conf), .bv-table-wrap:has(.gp-ppt-t){overflow-x:auto;}
+.gp-gate{grid-template-columns:repeat(3,minmax(0,1fr));}
+.gp-gatecard p{margin:6px 0;}
+.gp-suspbox{margin:8px 0 12px; padding:10px 14px; background:#FBE9E9; border-left:3px solid #D64545; color:#7A2323; font-size:.86rem; display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;}
+.gp-suspbox p{margin:0;}
+.gp-suspform{margin:8px 0 12px; font-size:.84rem;}
+.gp-suspform summary{cursor:pointer; color:#A33A3A; font-weight:600;}
+.gp-suspform .gp-av{margin-top:8px; max-width:520px;}
+.gp-kv th{width:200px; vertical-align:top;}
+.gp-kv td{vertical-align:top;}
+.gp-kv textarea{width:100%; font:inherit; font-size:.84rem; border:1px solid var(--line); border-radius:4px; padding:4px 6px; margin-top:4px;}
+.gp-ppt-t td{vertical-align:top; font-size:.84rem;}
+.gp-ppt-t td.pf-wrap{max-width:300px; min-width:180px;}
+.gp-ppt-t td.pf-wrap small{display:block; line-height:1.35;}
+.gp-ppt-t .bv-badge{white-space:normal; display:inline-block; max-width:180px;}
+.gp-ppt-t td:last-child{white-space:nowrap;}
+.gp-dim td{opacity:.6;}
+.gp-neuf{border:1px solid var(--line); border-radius:4px; padding:6px 10px; grid-column:1 / -1;}
+.gp-neuf legend{font-size:.84rem; font-weight:600; padding:0 4px;}
+.gp-conf td, .gp-ind td{vertical-align:top; font-size:.84rem;}
+.gp-conf td.pf-wrap{max-width:240px; min-width:150px;}
+.gp-ind td.pf-wrap{max-width:300px;}
+.gp-late td{background:#FDF3F3;}
+.pj-neuf{background:none; border:none;}
+.pj-neuf span{display:flex; align-items:center; justify-content:center; width:22px; height:22px; border:2px dashed #9C5BB5; border-radius:50%; background:rgba(255,255,255,.85); color:#9C5BB5; font-weight:700; font-size:.8rem;}
+@media (max-width:900px){ .gp-gate{grid-template-columns:1fr;} .gp-ph span{font-size:.6rem;} }
+.gp-fiche{padding:0;} .gp-fiche > .cc-note{margin-top:6px;}

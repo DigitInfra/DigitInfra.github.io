@@ -62,3 +62,17 @@ Chaque zone a sa page : `ginco-benin.html` (patrimoine urbain, FCFA) et `ginco-g
 python3 gen_sig_gn.py ../gn/sig-data.json        # à lancer à côté de mosaic.png (tuiles z13)
 python3 gen_models_gn.py ../gn/sig-data.json ../gn/models
 ```
+
+## Démonstrateur co-marqué : cadre intégré des investissements publics (jeu de profils `gip`)
+
+La page `demo-ondrg/index.html` charge la plateforme avec `profileSet: 'gip'`. Les profils sont ceux du cadre intégré : ministères sectoriels (`sect`), BTAP, ACGP, DGIP, secrétariat du CCIP, gouvernance en consultation (`gouv`), partenaire financier (`ptf`), intervenants (bureau d'études, entreprise, bureau de contrôle) et administrateurs. `plateforme-guinee.html` garde son jeu de profils générique. Toutes les données sont fictives.
+
+| Fichier | Rôle |
+|---|---|
+| `store.js` | Jeu `gip` : membres, espaces, vues de tableau de bord et droits (proposer une idée, tenir le PPT, avis BTAP, avis ACGP, suspendre, décider l'inscription au PIP, rendre compte, rapport semestriel, saisir le CCIP, arbitrer). Stockage local séparé (`-gip`). |
+| `projects.js` | Cycle générique en 7 étapes ; avec le jeu `gip`, remplacé par le cycle en 10 étapes et 4 phases (`GIP_STEPS`) : identification, faisabilité, APS, APD et fiche projet, porte PIP, passation, travaux, réceptions, entretien. |
+| `gip.js` | Espace Projets du jeu `gip` : codification `<MIN>-<AA>-<NNN>` (seul le code est affiché, l'intitulé au survol, dans l'en-tête et la fiche), porte PIP (avis BTAP, avis ACGP bloquant, décision DGIP ; retour en formulation sinon), circuit des livrables (S0 → S1 → vérifié → A1/C01 → archivé, indices P01, P02… à chaque non-conformité), suspension par l'ACGP, fiche projet (annexe 3), passage en entretien, alertes par rôle pour la page d'accueil. |
+| `ppt.js` | Programme de préinvestissement triennal tenu par le BTAP : idées proposées depuis la fiche d'un ouvrage ou saisies, ouvrage neuf placé sur la carte, recoupements, doublons, rétention en projet sous le même code. Les codes ne sont jamais réutilisés. |
+| `ccip.js` | Vue CCIP : six indicateurs calculés sur les projets, registre des conflits (alerte au-delà de 30 jours), PIP consolidé, rapports semestriels, évaluation annuelle des acteurs, protocoles de collaboration. Ouverte à la gouvernance en lecture. |
+
+Passage en entretien : à la réception définitive, le ministère sectoriel verse l'ouvrage au registre (note d'état remise à « Bon », coût de remise en état et date d'inspection mis à jour, donc score et priorité recalculés) ; un ouvrage neuf passe de la couche « ouvrages projetés » au registre ; la fiche de l'ouvrage renvoie au code du projet. Le nommage ISO 19650 des documents reprend le code du projet sans tirets (`MTP25001-…`). L'assistant et la GED retrouvent un projet par son code.

@@ -325,6 +325,14 @@ export function createAssistant(api) {
       }
     }
 
+    // project or idea code (GIP set): <MIN>-<AA>-<NNN>
+    const pm = q.match(/\b(mtp|mag)-?(\d{2})-?(\d{3})\b/);
+    if (pm && api.projectByCode) {
+      const pc = `${pm[1].toUpperCase()}-${pm[2]}-${pm[3]}`;
+      const r = api.projectByCode(pc);
+      if (!r) return esc(L() === 'en' ? `No project or idea with code ${pc}.` : `Aucun projet ni idée sous le code ${pc}.`);
+      return esc(r);
+    }
     // asset code: open 3D / focus
     const code = findCode(q);
     if (code) {

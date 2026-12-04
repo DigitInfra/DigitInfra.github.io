@@ -6,7 +6,7 @@ import { targetsOf, targetPicker, readPicker } from './parts.js';
 
 const L = (fr, en) => ({ fr, en });
 const ST = { wip: '#8A9BB0', shared: '#3B5FC0', published: '#2E9E6B', archived: '#6B7280' };
-const TYPES = { RAP: L('Rapport', 'Report'), NDC: L('Note de calcul', 'Design calculation'), PLN: L('Plan', 'Drawing'), M3D: L('Maquette IFC', 'IFC model'), PV: L('Procès-verbal', 'Certificate'), DAO: L('Dossier d’appel d’offres', 'Tender documents'), MAR: L('Marché', 'Contract'), PHO: L('Photo', 'Photo'), OIR: L('Exigences d’information organisationnelles (OIR)', 'Organisational information requirements (OIR)'), EIR: L('Exigences d’information du MOA (EIR)', 'Exchange information requirements (EIR)'), BEP: L('Convention BIM (BEP)', 'BIM execution plan (BEP)'), AUT: L('Autre', 'Other') };
+const TYPES = { RAP: L('Rapport', 'Report'), NDC: L('Note de calcul', 'Design calculation'), PLN: L('Plan', 'Drawing'), M3D: L('Maquette IFC', 'IFC model'), PV: L('Procès-verbal', 'Certificate'), DAO: L('Dossier d’appel d’offres', 'Tender documents'), MAR: L('Marché', 'Contract'), PHO: L('Photo', 'Photo'), OIR: L('Exigences d’information organisationnelles (OIR)', 'Organisational information requirements (OIR)'), EIR: L('Exigences d’information du MOA (EIR)', 'Exchange information requirements (EIR)'), BEP: L('Convention BIM (BEP)', 'BIM execution plan (BEP)'), FIP: L('Fiche projet', 'Project sheet'), ABT: L('Avis du BTAP', 'BTAP opinion'), AAC: L('Avis de l’ACGP', 'ACGP opinion'), DDG: L('Décision de la DGIP', 'DGIP decision'), RSP: L('Rapport semestriel', 'Half-yearly report'), PRO: L('Protocole de collaboration', 'Collaboration protocol'), AUT: L('Autre', 'Other') };
 const S = {
   fr: {
     intro: 'Espace documentaire commun : chaque document est rattaché à un projet ou à un ouvrage et à une étape, versionné, et suit un circuit de statuts inspiré de l’ISO 19650 (en cours → partagé → publié → archivé).',
@@ -120,8 +120,9 @@ export function createGedBoard(el, ctx) {
     const t0 = (d.targets || [])[0] || (ctx.assets().some((a) => a.code === d.link) ? d.link : '');
     const vol = t0 ? t0.split('#')[0].split('-').slice(0, 2).join('') : 'ZZ';
     const num = pad(Number((d.code.match(/(\d+)$/) || [0, 1])[1]), 4);
-    const prj = ctx.projects().some((p) => p.id === d.link) ? d.link : d.link === 'PORTEFEUILLE' ? 'PF' : 'PAT';
-    return `GIN${prj}-${org}-${vol}-ZZ-${d.type}-${ROLE[org] || 'Z'}-${num}`;
+    const pj = ctx.projects().find((p) => p.id === d.link);
+    const prj = pj ? (pj.code ? pj.code.replace(/-/g, '') : pj.id) : d.link === 'PORTEFEUILLE' ? 'PF' : 'PAT';
+    return `${pj && pj.code ? '' : 'GIN'}${prj}-${org}-${vol}-ZZ-${d.type}-${ROLE[org] || 'Z'}-${num}`;
   };
   const stLabel = (st) => (ctx.iso ? `${s('st')[st]} · ${ISO_ST[st]}` : s('st')[st]);
   const isAsset = (l) => ctx.assets().some((a) => a.code === l);
@@ -131,7 +132,7 @@ export function createGedBoard(el, ctx) {
   const chips = (d) => { const c = C(); const t = tg(d); return t.length ? t.map((x) => `<span class="gd-chip">${esc(c ? c.label(x, lang()) : x)}</span>`).join(' ') : `<span class="gd-chip gd-gen">${esc(s('general'))}</span>`; };
   const last = (d) => d.versions.at(-1);
   const phaseName = (k) => { const st = STEPS.find((x) => x.k === k); return st ? nm(st.n) : s('noPhase'); };
-  const linkName = (l) => { const p = ctx.projects().find((x) => x.id === l); if (p) return `${p.id} — ${nm(p.name)}`; const a = ctx.assets().find((x) => x.code === l); return a ? `${a.code} — ${tv(a.type)}` : s('noLink'); };
+  const linkName = (l) => { const p = ctx.projects().find((x) => x.id === l); if (p) return p.code ? p.code : `${p.id} — ${nm(p.name)}`; const a = ctx.assets().find((x) => x.code === l); return a ? `${a.code} — ${tv(a.type)}` : s('noLink'); };
   const can = (r) => store.can(r);
   const badge = (st) => `<span class="bv-badge" style="--c:${ST[st]}">${esc(stLabel(st))}</span>`;
 
@@ -157,7 +158,7 @@ export function createGedBoard(el, ctx) {
     const P = ctx.projects();
     const n = (f) => vis().filter(f).length;
     return `<nav class="gd-tree" aria-label="GED"><button type="button" data-folder="all" class="${folder === 'all' ? 'is-on' : ''}">${esc(s('all'))} <span>${vis().length}</span></button>
-      ${P.map((p) => `<button type="button" data-folder="${p.id}" class="${folder === p.id && !phaseF ? 'is-on' : ''}"><b>${esc(p.id)}</b> ${esc(nm(p.name))} <span>${n((d) => d.link === p.id)}</span></button>
+      ${P.map((p) => `<button type="button" data-folder="${p.id}" class="${folder === p.id && !phaseF ? 'is-on' : ''}"><b title="${esc(nm(p.name))}">${esc(p.code || p.id)}</b>${p.code ? '' : ` ${esc(nm(p.name))}`} <span>${n((d) => d.link === p.id)}</span></button>
         ${folder === p.id ? STEPS.map((st) => { const c = n((d) => d.link === p.id && d.phase === st.k); return c ? `<button type="button" class="gd-sub${phaseF === st.k ? ' is-on' : ''}" data-folder="${p.id}" data-phase="${st.k}">${esc(nm(st.n))} <span>${c}</span></button>` : ''; }).join('') : ''}`).join('')}
       <button type="button" data-folder="assets" class="${folder === 'assets' ? 'is-on' : ''}">${esc(s('noLink'))} <span>${n((d) => !P.some((p) => p.id === d.link))}</span></button></nav>`;
   }
@@ -166,7 +167,7 @@ export function createGedBoard(el, ctx) {
     const P = ctx.projects();
     const xs = vis().filter((d) => (folder === 'all' || (folder === 'assets' ? !P.some((p) => p.id === d.link) : d.link === folder))
       && (!phaseF || d.phase === phaseF) && (!fType || d.type === fType) && (!fStatus || d.status === fStatus)
-      && (!q || `${d.code} ${codeOf(d)} ${nm(d.title)}`.toLowerCase().includes(q.toLowerCase())))
+      && (!q || `${d.code} ${codeOf(d)} ${nm(d.title)} ${linkName(d.link)}`.toLowerCase().includes(q.toLowerCase())))
       .sort((a, b) => (last(a).date < last(b).date ? 1 : -1));
     if (!xs.length) return `<p class="bv-muted">${esc(s('none'))}</p>`;
     return `<div class="bv-table-wrap sd-wrap"><table class="bv-table pf-table gd-table"><thead><tr><th>${esc(s('code'))}</th><th>${esc(s('title'))}</th><th>${esc(s('type'))}</th><th>${esc(s('phase'))}</th><th>${esc(s('ver'))}</th><th>${esc(s('status'))}</th><th>${esc(s('date'))}</th><th></th></tr></thead><tbody>
@@ -230,6 +231,13 @@ export function createGedBoard(el, ctx) {
     store.activity(link, s('logUp')(code), 'ged'); commit();
     return d;
   }
+  // a record produced on the platform (no uploaded file): half-yearly report, opinion, decision
+  function addRecord({ title, type, link, phase, status = 'published' }) {
+    const code = nextCode(link, type);
+    const d = { id: `D${Date.now()}`, code, title: { fr: title, en: title }, type, link, phase, targets: [], status, versions: [{ ver: 'V1', date: new Date().toISOString().slice(0, 10), author: store.me().name, note: '' }] };
+    docs().push(d); store.activity(link, s('logUp')(code), 'ged'); commit();
+    return d;
+  }
   async function addVersion(d, file, note = '') {
     const ver = `V${d.versions.length + 1}`;
     const v = { ver, date: new Date().toISOString().slice(0, 10), author: store.me().name, note, file: await storeFile(file) };
@@ -276,7 +284,7 @@ export function createGedBoard(el, ctx) {
     }
   });
   return {
-    render, ensure: docs, visible: vis, codeOf, revOf, label: (st) => stLabel(st), typeName: (t) => nm(TYPES[t]),
+    render, ensure: docs, visible: vis, codeOf, revOf, addRecord, label: (st) => stLabel(st), typeName: (t) => nm(TYPES[t]),
     docsFor: (link) => vis().filter((d) => d.link === link).sort((a, b) => (last(a).date < last(b).date ? 1 : -1)),
     models: (link) => vis().filter((d) => d.link === link && d.type === 'M3D').flatMap((d) => d.versions.filter((x) => x.file.kind !== 'demo').map((x) => ({ d, v: x }))),
     openDoc(id) { const d = vis().find((x) => x.id === id); if (d) { sel = id; folder = ctx.projects().some((p) => p.id === d.link) ? d.link : 'assets'; phaseF = ''; render(); } },

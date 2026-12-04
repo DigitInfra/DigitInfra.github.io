@@ -27,7 +27,7 @@ const T = {
     floodCls: ['Faible', 'Modéré', 'Élevé', 'Très élevé'], fac: { 'École': 'École', 'Centre de santé': 'Centre de santé', 'Marché': 'Marché' },
     vpj: 'véh./j', hint: 'Cliquez sur un ouvrage ou sur une ligne du tableau.', noTraffic: 'non applicable',
     budgetNote: 'Les ouvrages sont retenus par ordre de score ; un ouvrage qui dépasse le reliquat est sauté au profit des suivants.',
-    navHome: 'Accueil', navPat: 'Patrimoine', subMap: 'Carte', subAssets: 'Registre', subDash: 'Priorisation', myDash: 'Mon tableau de bord', navMap: 'Carte', navDash: 'Scénarios', navProf: 'Tableaux de bord', navAssets: 'Patrimoine', navProj: 'Projets', navCollab: 'Collaboration', spaces: 'Espaces accessibles', views: 'Vues de tableau de bord', noView: 'aucune', search: 'Rechercher un ouvrage', demoBadge: 'Démonstration · données fictives', switchProfile: 'Changer de profil', rights: 'Vos droits', readOnly: 'consultation et commentaires', ranking: 'Classement détaillé', site: 'Site DigitInfra', otherZone: 'Démonstrateur Bénin', menu: 'Menu', tabMap: 'Carte et classement', tabDash: 'Tableau de bord des scénarios', tabProf: 'Vues par profil', tabAssets: 'Patrimoine et mises à jour', tabProj: 'Projets et qualité', tabCollab: 'Espace collaboratif', talk: 'Échanges', pickMsg: 'Cliquez sur la carte pour placer le nouvel ouvrage (Échap pour annuler).', modNote: 'Données mises à jour après la production de la maquette : les coûts des éléments peuvent différer.', addNote: 'Ouvrage ajouté : sa maquette IFC reste à produire.', navGed: 'Documents (GED)', projLayer: 'Projets en cours', projOf: 'Projet en cours', stepL: 'Étape', progress: 'Avancement des étapes', docsL: 'Documents du projet', noDocs: 'Aucun document.', ver3d: 'Maquette 3D', verPick: 'Version de la maquette', openProj: 'Espace projet', openGed: 'Tous les documents', moreDocs: (n) => `+ ${n} autre(s)`, open3dV: 'Ouvrir la version en 3D',
+    navHome: 'Accueil', navPat: 'Patrimoine', subMap: 'Carte', subAssets: 'Registre', subDash: 'Priorisation', myDash: 'Mon tableau de bord', navMap: 'Carte', navDash: 'Scénarios', navProf: 'Tableaux de bord', navAssets: 'Patrimoine', navProj: 'Projets', navCollab: 'Collaboration', spaces: 'Espaces accessibles', views: 'Vues de tableau de bord', noView: 'aucune', search: 'Rechercher un ouvrage', demoBadge: 'Démonstration · données fictives', switchProfile: 'Changer de profil', rights: 'Vos droits', readOnly: 'consultation et commentaires', ranking: 'Classement détaillé', site: 'Site DigitInfra', otherZone: 'Démonstrateur Bénin', menu: 'Menu', tabMap: 'Carte et classement', tabDash: 'Tableau de bord des scénarios', tabProf: 'Vues par profil', tabAssets: 'Patrimoine et mises à jour', tabProj: 'Projets et qualité', tabCollab: 'Espace collaboratif', talk: 'Échanges', pickMsg: 'Cliquez sur la carte pour placer le nouvel ouvrage (Échap pour annuler).', modNote: 'Données mises à jour après la production de la maquette : les coûts des éléments peuvent différer.', addNote: 'Ouvrage ajouté : sa maquette IFC reste à produire.', navGed: 'Documents (GED)', projLayer: 'Projets en cours', projOf: 'Projet en cours', neufL: 'Ouvrage projeté', stepL: 'Étape', progress: 'Avancement des étapes', docsL: 'Documents du projet', noDocs: 'Aucun document.', ver3d: 'Maquette 3D', verPick: 'Version de la maquette', openProj: 'Espace projet', openGed: 'Tous les documents', moreDocs: (n) => `+ ${n} autre(s)`, open3dV: 'Ouvrir la version en 3D',
   },
   en: {
     colorBy: 'Colour assets by', base: 'Base layer', none: 'None', traffic: 'Traffic', facilities: 'Facilities',
@@ -50,7 +50,7 @@ const T = {
     floodCls: ['Low', 'Moderate', 'High', 'Very high'], fac: { 'École': 'School', 'Centre de santé': 'Health centre', 'Marché': 'Market' },
     vpj: 'veh./day', hint: 'Click an asset or a table row.', noTraffic: 'not applicable',
     budgetNote: 'Assets are selected by score; an asset exceeding the remaining amount is skipped in favour of the next ones.',
-    navHome: 'Home', navPat: 'Assets', subMap: 'Map', subAssets: 'Register', subDash: 'Prioritisation', myDash: 'My dashboard', navMap: 'Map', navDash: 'Scenarios', navProf: 'Dashboards', navAssets: 'Assets', navProj: 'Projects', navCollab: 'Collaboration', spaces: 'Available spaces', views: 'Dashboard views', noView: 'none', search: 'Search an asset', demoBadge: 'Demonstration · fictitious data', switchProfile: 'Switch profile', rights: 'Your rights', readOnly: 'view and comment', ranking: 'Detailed ranking', site: 'DigitInfra website', otherZone: 'Benin demonstrator', menu: 'Menu', tabMap: 'Map and ranking', tabDash: 'Scenario dashboard', tabProf: 'Profile views', tabAssets: 'Assets and updates', tabProj: 'Projects and quality', tabCollab: 'Collaborative space', talk: 'Discussions', pickMsg: 'Click on the map to place the new asset (Esc to cancel).', modNote: 'Data updated after the model was produced: element costs may differ.', addNote: 'Added asset: its IFC model is still to be produced.', navGed: 'Documents (EDMS)', projLayer: 'Ongoing projects', projOf: 'Ongoing project', stepL: 'Step', progress: 'Step progress', docsL: 'Project documents', noDocs: 'No document.', ver3d: '3D model', verPick: 'Model version', openProj: 'Project space', openGed: 'All documents', moreDocs: (n) => `+ ${n} more`, open3dV: 'Open this version in 3D',
+    navHome: 'Home', navPat: 'Assets', subMap: 'Map', subAssets: 'Register', subDash: 'Prioritisation', myDash: 'My dashboard', navMap: 'Map', navDash: 'Scenarios', navProf: 'Dashboards', navAssets: 'Assets', navProj: 'Projects', navCollab: 'Collaboration', spaces: 'Available spaces', views: 'Dashboard views', noView: 'none', search: 'Search an asset', demoBadge: 'Demonstration · fictitious data', switchProfile: 'Switch profile', rights: 'Your rights', readOnly: 'view and comment', ranking: 'Detailed ranking', site: 'DigitInfra website', otherZone: 'Benin demonstrator', menu: 'Menu', tabMap: 'Map and ranking', tabDash: 'Scenario dashboard', tabProf: 'Profile views', tabAssets: 'Assets and updates', tabProj: 'Projects and quality', tabCollab: 'Collaborative space', talk: 'Discussions', pickMsg: 'Click on the map to place the new asset (Esc to cancel).', modNote: 'Data updated after the model was produced: element costs may differ.', addNote: 'Added asset: its IFC model is still to be produced.', navGed: 'Documents (EDMS)', projLayer: 'Ongoing projects', projOf: 'Ongoing project', neufL: 'Planned asset', stepL: 'Step', progress: 'Step progress', docsL: 'Project documents', noDocs: 'No document.', ver3d: '3D model', verPick: 'Model version', openProj: 'Project space', openGed: 'All documents', moreDocs: (n) => `+ ${n} more`, open3dV: 'Open this version in 3D',
   },
 };
 const CRIT = [
@@ -135,15 +135,16 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
   const flowGeom = (f, a) => (f.id != null && FP[f.id] ? FP[f.id] : { ...f, path: [f.from, [a.lat, a.lon], f.to] });
   root.classList.add('bv-ready');
   root.innerHTML = '';
-  const GOUVSET = !!(app && app.profileSet === 'gouv');
-  if (GOUVSET) useProfileSet('gouv');
+  const GIP = !!(app && app.profileSet === 'gip');
+  const GOUVSET = !!(app && (app.profileSet === 'gouv' || GIP)); // institutional profile sets: perimeters and ISO 19650 visibility
+  if (GOUVSET) useProfileSet(app.profileSet);
   const ui = buildUI(root, Z.platform || [], app);
 
   const A = [];
   const ORIG = data.assets.map((a) => JSON.parse(JSON.stringify(a)));
   const NOTE_ETAT = { 1: 'Bon', 2: 'Moyen', 3: 'Dégradé', 4: 'Critique' };
   const GN = data.meta?.zone === 'gn';
-  const store = (Z.platform || []).length ? createStore(data.meta?.zone || 'bj', GOUVSET ? '-gouv' : '') : null;
+  const store = (Z.platform || []).length ? createStore(data.meta?.zone || 'bj', GIP ? '-gip' : GOUVSET ? '-gouv' : '') : null;
   /* --- perimeters and ISO 19650 visibility (institutional profile set only) */
   const ALL = [];
   const meP = () => (store ? store.me() : null);
@@ -154,11 +155,12 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     if (m.perim === 'all') return true;
     if (m.perim === 'grands') return !!p.grand;
     if (m.perim === 'team') return (p.team || []).includes(m.id);
+    if (m.perim === 'ptf') return !!(p.fin && p.fin.ptf);
     return p.moa === m.perim;
   };
   const seeAssetObj = (a) => {
     const m = meP(); if (!GOUVSET || !m) return true;
-    if (m.perim === 'all' || m.perim === 'grands') return true;
+    if (m.perim === 'all' || m.perim === 'grands' || m.perim === 'ptf') return true;
     if (m.perim === 'team') return projList().some((p) => seeProject(p) && p.codes.includes(a.code));
     return assetMoa(a) === m.perim;
   };
@@ -177,7 +179,8 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     const p = projList().find((x) => x.id === d.link);
     if (m.level === 2) return true;
     if (m.level === 1) return false;
-    if (m.level === 3) return !!(p && p.grand);
+    if (m.level === 3) return m.perim === 'grands' ? !!(p && p.grand) : true;
+    if (m.level === 'ptf') return false;
     if (m.level === 4) return p ? p.moa === m.perim : true;
     return p ? (p.team || []).includes(m.id) : false;
   };
@@ -422,7 +425,9 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       <p class="sg-pop-h">${esc(t('breakdown'))}</p>
       ${CRIT.map(([k, lab]) => bar(k, lab[lang() === 'en' ? 1 : 0])).join('')}
       ${a.obs ? `<p class="sg-pop-s">${esc(a.obs)}</p>` : ''}
-      ${app && projOfAsset(a.code) ? `<p class="sg-pop-cta"><button type="button" class="sg-link sg-proj" data-pid="${esc(projOfAsset(a.code).id)}">${esc(t('projOf'))} ${esc(projOfAsset(a.code).id)} →</button></p>` : ''}
+      ${app && projOfAsset(a.code) ? `<p class="sg-pop-cta"><button type="button" class="sg-link sg-proj" data-pid="${esc(projOfAsset(a.code).id)}" title="${esc(projOfAsset(a.code).name[lang()])}">${esc(t('projOf'))} ${esc(projOfAsset(a.code).code || projOfAsset(a.code).id)} →</button></p>` : ''}
+      ${app && GIP ? pastProjects(a.code).map((p) => `<p class="sg-pop-s">${esc(lang() === 'en' ? 'Works received under' : 'Travaux réceptionnés au titre de')} <button type="button" class="sg-link sg-proj mono" data-pid="${esc(p.id)}" title="${esc(p.name[lang()])}">${esc(p.code)}</button> (${esc(p.closed.when)})</p>`).join('') : ''}
+      ${app && GIP && store.can('proposeIdea') && !a._added ? `<p class="sg-pop-cta"><button type="button" class="sg-link sg-idea" data-code="${esc(a.code)}">${esc(lang() === 'en' ? 'Propose a project idea' : 'Proposer une idée de projet')} →</button></p>` : ''}
       ${(Z.platform || []).includes('collab') ? `<p class="sg-pop-cta"><button type="button" class="sg-link sg-talk" data-code="${esc(a.code)}">${esc(t('talk'))}${collabRef ? ` (${collabRef.count(a.code)})` : ''} →</button></p>` : ''}
       ${a._added ? `<p class="sg-pop-s">${esc(t('addNote'))}</p>` : `<p class="sg-pop-cta"><button type="button" class="btn btn-primary sg-3d" data-code="${esc(a.code)}">${esc(t('open3d'))} →</button></p>${a._mod ? `<p class="sg-pop-s">${esc(t('modNote'))}</p>` : ''}`}
     </div>`;
@@ -457,10 +462,11 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     const m = markers.get(code);
     m.unbindPopup();
     m.bindPopup(popupHtml(a), { maxWidth: 320, maxHeight: 420, autoPanPadding: [20, 20] });
-    if (fly) {
+    const sz = map.getSize();
+    if (fly && sz.x && sz.y) { // a hidden map (size 0) cannot animate: jump instead
       map.once('moveend', () => m.openPopup());
       map.flyTo([a.lat, a.lon], Math.max(map.getZoom(), 14), { duration: 0.6 });
-    } else m.openPopup();
+    } else { if (fly) map.setView([a.lat, a.lon], Math.max(map.getZoom(), 14), { animate: false }); m.openPopup(); }
     drawAssets();
     drawImpact();
     renderLegend();
@@ -470,8 +476,9 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
   map.on('popupopen', (e) => {
     const tb = e.popup.getElement().querySelector('.sg-talk');
     if (tb) tb.addEventListener('click', () => { const c = tb.getAttribute('data-code'); showTab('collab').then((b) => b && b.filterLink(c)); });
-    const pb = e.popup.getElement().querySelector('.sg-proj');
-    if (pb) pb.addEventListener('click', () => { const id = pb.getAttribute('data-pid'); map.closePopup(); openProjectSpace(id); });
+    e.popup.getElement().querySelectorAll('.sg-proj').forEach((pb) => pb.addEventListener('click', () => { const id = pb.getAttribute('data-pid'); map.stop(); map.closePopup(); openProjectSpace(id); }));
+    const ib = e.popup.getElement().querySelector('.sg-idea');
+    if (ib) ib.addEventListener('click', () => { const c = ib.getAttribute('data-code'); map.stop(); map.closePopup(); showTab('proj').then((b) => b && b.proposeFrom && b.proposeFrom(c)); });
     const btn = e.popup.getElement().querySelector('.sg-3d');
     if (btn) btn.addEventListener('click', () => open3d(A.find((x) => x.code === btn.getAttribute('data-code'))));
   });
@@ -479,7 +486,8 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
   /* --- ongoing projects on the map: step, documents (GED) and versioned 3D model */
   const projLayer = L.layerGroup();
   const PJ_C = { done: '#2E9E6B', cur: '#3B5FC0', todo: '#C9D2DE' };
-  const projOfAsset = (code) => (store && store.state.projects ? store.state.projects.find((p) => p.codes.includes(code) && !p.steps.every((x) => x.v)) : null);
+  const projOfAsset = (code) => (store && store.state.projects ? store.state.projects.find((p) => p.codes.includes(code) && !p.steps.every((x) => x.v) && !p.closed && !p.rejected) : null);
+  const pastProjects = (code) => (store && store.state.projects ? store.state.projects.filter((p) => p.closed && (p.closed.codes || p.codes).includes(code)) : []);
   let projSeq = 0;
   async function drawProjects() {
     const my = ++projSeq;
@@ -490,14 +498,19 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     projLayer.clearLayers();
     projLayer.addTo(map);
     for (const p of pb.ensure()) {
-      if (p.steps.every((x) => x.v)) continue;
+      if (p.steps.every((x) => x.v) || p.closed || p.rejected) continue;
       const pts = p.codes.map((c) => A.find((a) => a.code === c)).filter(Boolean);
+      if (p.neuf) { // « ouvrages projetés » layer: planned asset of a new-asset project
+        const nk = L.marker([p.neuf.lat, p.neuf.lon], { icon: L.divIcon({ className: 'pj-neuf', html: `<span title="${esc(t('neufL'))}">◇</span>`, iconSize: [22, 22], iconAnchor: [11, 11] }), keyboard: true, title: `${t('neufL')} — ${p.code} · ${tv(p.neuf.type)}` }).addTo(projLayer);
+        nk.bindTooltip(`${t('neufL')} · ${p.code}`, { direction: 'top' });
+        pts.push({ lat: p.neuf.lat, lon: p.neuf.lon });
+      }
       if (!pts.length) continue;
       const lat = pts.reduce((x, a) => x + a.lat, 0) / pts.length, lon = pts.reduce((x, a) => x + a.lon, 0) / pts.length;
       if (pts.length > 1) for (const a of pts) L.polyline([[lat, lon], [a.lat, a.lon]], { color: '#9C5BB5', weight: 2, dashArray: '4 4', interactive: false }).addTo(projLayer);
       const st = STEPS[Math.min(p.step, STEPS.length - 1)];
-      const icon = L.divIcon({ className: 'pj-pin', html: `<span><b>${esc(p.id)}</b><i>${Math.min(p.step + 1, STEPS.length)}/${STEPS.length}</i></span>`, iconSize: [52, 26], iconAnchor: [26, 40] });
-      const m = L.marker([lat, lon], { icon, zIndexOffset: 800, keyboard: true, title: `${p.id} — ${p.name[lang()]} · ${st.n[lang()]}` }).addTo(projLayer);
+      const icon = L.divIcon({ className: 'pj-pin', html: `<span><b>${esc(p.code || p.id)}</b><i>${Math.min(p.step + 1, STEPS.length)}/${STEPS.length}</i></span>`, iconSize: [p.code ? 84 : 52, 26], iconAnchor: [p.code ? 42 : 26, 40] });
+      const m = L.marker([lat, lon], { icon, zIndexOffset: 800, keyboard: true, title: `${p.code || p.id} — ${p.name[lang()]} · ${st.n[lang()]}` }).addTo(projLayer);
       m.bindPopup(() => projPopup(p.id, STEPS), { maxWidth: 330, maxHeight: 440, autoPanPadding: [20, 20], className: 'pj-popup' });
       m._pid = p.id;
     }
@@ -512,7 +525,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     const seg = STEPS.map((st, i) => `<i style="background:${p.steps[i].v ? PJ_C.done : i === cur ? PJ_C.cur : PJ_C.todo}" title="${esc(nm(st.n))}"></i>`).join('');
     const issues = p.steps.reduce((a, x) => a + x.c.filter((c) => c.s === 'nc' || c.s === 'res').length, 0);
     return `<div class="sg-pop pj-pop">
-      <p class="sg-pop-t">${esc(p.id)} — ${esc(nm(p.name))}</p>
+      <p class="sg-pop-t">${esc(p.code || p.id)} — ${esc(nm(p.name))}</p>
       <p class="sg-pop-s">${esc(t('projOf'))} · ${p.codes.map((c) => `<span class="mono">${esc(c)}</span>`).join(', ')}</p>
       <p class="sg-pop-h">${esc(t('stepL'))} ${cur + 1}/${STEPS.length} — ${esc(nm(STEPS[cur].n))}${STEPS[cur].k === 'travaux' && p.pct ? ` · <span class="mono">${p.pct} %</span>` : ''}</p>
       <div class="pj-seg" role="img" aria-label="${esc(t('progress'))}">${seg}</div>
@@ -858,6 +871,41 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
   const loading = {};
   // parts of works and IFC elements of each asset (document targets)
   let catalog = null, catalogP = null;
+  function pickOnMap(cb, back = 'assets') {
+    showTab('map');
+    ui.pickmsg.textContent = t('pickMsg'); ui.pickmsg.hidden = false;
+    map.getContainer().classList.add('pl-picking');
+    const done = () => { ui.pickmsg.hidden = true; map.getContainer().classList.remove('pl-picking'); map.off('click', onClick); document.removeEventListener('keydown', onKey); };
+    const onClick = (e) => { done(); showTab(back).then(() => cb(e.latlng)); };
+    const onKey = (e) => { if (e.key === 'Escape') { done(); showTab(back); } };
+    setTimeout(() => { map.on('click', onClick); document.addEventListener('keydown', onKey); }, 50);
+    if (!app) ui.map.scrollIntoView({ block: 'center' });
+  }
+  // hand-over to maintenance (GIP set): as-built model loaded into the register, condition and inspection date updated,
+  // a new asset put into service; returns the asset codes now in service
+  function toService(p, what) {
+    const ym = new Date().toISOString().slice(0, 7);
+    const out = [];
+    for (const code of p.codes) {
+      const a = ALL.find((x) => x.code === code); if (!a) continue;
+      const f = { inspection: ym, obs: `${lang() === 'en' ? 'Works received under' : 'Travaux réceptionnés au titre de'} ${p.code}` };
+      if (a.note !== 1) { f.note = 1; f.cout = Math.round(a.cout * 0.65 / (0.35 + 0.3 * a.note) / 1e7) * 1e7; }
+      const d = store.state.added.find((x) => x.code === code);
+      if (d) Object.assign(d, f); else store.state.edits[code] = { ...(store.state.edits[code] || {}), ...f };
+      store.log(code, `${what} (${tv(a.etat)} → ${tv('Bon')} ; ${lang() === 'en' ? 'inspection' : 'inspection'} ${ym})`);
+      out.push(code);
+    }
+    if (p.neuf) {
+      const pre = /Piste/.test(p.neuf.type) ? 'PR' : /route|Section/i.test(p.neuf.type) ? 'RN' : 'OA';
+      const n = Math.max(0, ...ALL.concat(store.state.added).map((x) => x.code).filter((c) => c.startsWith(`${pre}-`)).map((c) => Number(c.slice(3)) || 0)) + 1;
+      const code = `${pre}-${String(n).padStart(2, '0')}`;
+      store.state.added.push({ code, famille: p.neuf.famille, type: p.neuf.type, lat: p.neuf.lat, lon: p.neuf.lon, note: 1, annee: new Date().getFullYear(), cout: (p.fiche && p.fiche.cout) || 0,
+        financement: 'Budget national d’investissement', tmja: null, inspection: ym, obs: `${lang() === 'en' ? 'Put into service under' : 'Mis en service au titre de'} ${p.code}` });
+      store.log(code, what);
+      out.push(code);
+    }
+    return out;
+  }
   const loadCatalog = () => (catalogP ||= Promise.all([import('./parts.js'), fetch(dataUrl.replace(/[^/]*$/, 'parts.json')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
     .then(([m, d]) => { catalog = m.createCatalog(d); return catalog; }));
   const focusMap = (code) => { showTab('map').then(() => setTimeout(() => { map.invalidateSize(); select(code, true); }, 80)); };
@@ -870,6 +918,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     prof: async () => (await import('./profiles.js')).createProfileBoard(ui.body_prof, {
       lang, tv, money, fmt, pct, esc, Z, ETAT_C, VERDICT_C, FAM_C: () => FAM_C, FIN_C: () => FIN_C, bounds: data.bounds,
       views: () => (access() ? access().views : ['ministre', 'mo', 'tech', 'bailleur', 'audit']),
+      gip: GIP,
       ranked: () => ranked, budget: () => state.budget, getLog: () => (store ? store.state.log.filter((l) => l.kind === 'asset') : []),
       focus: focusMap,
     }),
@@ -885,19 +934,12 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
         },
         addAsset: (def, what) => { store.state.added.push(def); store.log(def.code, what); store.commit('asset'); },
         removeAdded: (code, what) => { store.state.added = store.state.added.filter((x) => x.code !== code); store.log(code, what); store.commit('asset'); },
-        pickOnMap: (cb) => {
-          showTab('map');
-          ui.pickmsg.textContent = t('pickMsg'); ui.pickmsg.hidden = false;
-          map.getContainer().classList.add('pl-picking');
-          const done = () => { ui.pickmsg.hidden = true; map.getContainer().classList.remove('pl-picking'); map.off('click', onClick); document.removeEventListener('keydown', onKey); };
-          const onClick = (e) => { done(); cb(e.latlng); showTab('assets'); };
-          const onKey = (e) => { if (e.key === 'Escape') { done(); showTab('assets'); } };
-          setTimeout(() => { map.on('click', onClick); document.addEventListener('keydown', onKey); }, 50);
-          if (!app) ui.map.scrollIntoView({ block: 'center' });
-        },
+        pickOnMap,
       });
     },
-    proj: async () => { await Promise.all([getBoard('ged'), loadCatalog()]); return (await import('./projects.js')).createProjectBoard(ui.body_proj, {
+    proj: async () => { await Promise.all([getBoard('ged'), loadCatalog()]); return (await (GIP ? import('./gip.js') : import('./projects.js'))).createProjectBoard(ui.body_proj, {
+      contextAt, pickOnMap,
+      toService: (p, what) => toService(p, what),
       lang, esc, fmt, money, store, tv, pct, assets: () => A, ranked: () => ranked, focus: focusMap, modelsBase,
       allAssets: () => ALL, seeProject, myPerim: () => meP()?.perim, moaLabel: GOUVSET ? (k) => (MOA[k] || {})[lang()] || k : null,
       ged: () => boards.ged || null, focusProject: (id) => focusProject(id),
@@ -916,6 +958,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
         if (d) Object.assign(d, { note: 1, cout }); else store.state.edits[code] = { ...(store.state.edits[code] || {}), note: 1, cout };
         store.log(code, `${what} (${tv(a.etat)} → ${tv('Bon')} ; ${money(a.cout)} → ${money(cout)})`);
       },
+      showProj: () => showTab('proj'),
     }); },
     collab: async () => {
       const proj = await getBoard('proj');
@@ -946,8 +989,10 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
         lang, esc, store, tv, money, pct, ranked: () => ranked, allowed, scoped: GOUVSET,
         projects: () => (proj ? proj.ensure() : []), docs: () => (ged ? ged.visible() : []), codeOf: (d) => (ged ? ged.codeOf(d) : d.code), revOf: (d, i) => (ged ? ged.revOf(d, i) : d.versions[i].ver),
         go: (k) => showTab(k), focus: focusMap,
-        openProject: (id) => openProjectSpace(id),
+        openProject: (id, tb) => openProjectSpace(id, tb),
         openDoc: (id) => showTab('ged').then((b) => b && b.openDoc(id)),
+        alerts: GIP && proj && proj.alerts ? () => proj.alerts() : null,
+        projView: GIP ? (v) => showTab('proj').then((b) => b && b.showView && b.showView(v)) : null,
       });
     },
   };
@@ -1051,10 +1096,11 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       const me = store.me();
       const ini = initials(me.name);
       ui.who.innerHTML = `<span class="ga-av">${esc(ini)}</span><span class="ga-who-t"><b>${esc(me.name)}</b><small>${esc(me[lang()])}</small></span>`;
-      const names = { editAsset: ['modifier les ouvrages', 'update assets'], addAsset: ['ajouter des ouvrages', 'add assets'], manageProject: ['piloter les projets', 'run projects'], validateStep: ['valider les étapes', 'validate steps'], checkQuality: ['contrôles qualité', 'quality checks'], assignTask: ['attribuer des tâches', 'assign tasks'] };
+      const names = { editAsset: ['modifier les ouvrages', 'update assets'], addAsset: ['ajouter des ouvrages', 'add assets'], manageProject: ['piloter les projets', 'run projects'], proposeIdea: ['proposer des idées de projet', 'propose project ideas'], keepPPT: ['tenir le PPT', 'keep the PPT'], avisBTAP: ['avis BTAP', 'BTAP opinion'], avisACGP: ['avis ACGP, suspension', 'ACGP opinion, suspension'], decidePIP: ['inscription au PIP', 'PIP entry'], publishReport: ['rapport semestriel', 'half-yearly report'], arbitrate: ['arbitrer les conflits', 'arbitrate disputes'], validateStep: ['valider les étapes', 'validate steps'], checkQuality: ['contrôles qualité', 'quality checks'], assignTask: ['attribuer des tâches', 'assign tasks'] };
       const r = Object.keys(names).filter((k) => store.can(k)).map((k) => names[k][lang() === 'en' ? 1 : 0]);
       const ac = access();
       const vn = { ministre: ['Ministre', 'Minister'], mo: ['Maître d’ouvrage', 'Asset owner'], tech: ['Technicien', 'Technician'], bailleur: ['Bailleur', 'Funder'], audit: ['Auditeur', 'Auditor'] };
+      if (GIP) Object.assign(vn, { ministre: ['Vue stratégique', 'Strategic view'], mo: ['Programmation', 'Programming'], tech: ['État technique', 'Technical condition'], bailleur: ['Bancabilité', 'Bankability'], audit: ['Contrôle des données', 'Data control'] });
       const L_ = lang() === 'en' ? 1 : 0;
       const SUBL = { map: 'subMap', assets: 'subAssets', dash: 'subDash' };
       const pat = PAT.filter((k) => ac.spaces.includes(k)).map((k) => t(SUBL[k]).toLowerCase());
@@ -1113,6 +1159,13 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       : `${f.length} ouvrages financés, ${money(f.reduce((s_, a) => s_ + a.cout, 0))} engagés, ${money(f.reduce((s_, a) => s_ + a.inaction, 0))}/an d’inaction évités.`;
   };
   const assistant = createAssistant({
+    projectByCode: GIP && store ? (code) => {
+      const p = (store.state.projects || []).find((x) => x.code === code);
+      if (p) { openProjectSpace(p.id); return lang() === 'en' ? `${code} — ${p.name.en}: project space opened.` : `${code} — ${p.name.fr} : espace projet ouvert.`; }
+      const i = (store.state.ideas || []).find((x) => x.code === code);
+      if (i) { showTab('proj').then((b) => b && b.showView && b.showView('ppt')); return lang() === 'en' ? `${code} — ${i.name.en}: idea in the three-year programme (PPT).` : `${code} — ${i.name.fr} : idée au programme triennal (PPT).`; }
+      return null;
+    } : null,
     lang, tv, zone: data.meta?.zone || 'bj', cur: Z.cur, fmtM, money, unit: Z.div, basinsLabel: Z.basins,
     assets: () => ranked,
     viewer: () => (overlay && overlay.viewer) || null,

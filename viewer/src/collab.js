@@ -84,17 +84,18 @@ export function createCollabBoard(el, ctx) {
   const linkLabel = (l) => {
     if (!l) return s('noLink');
     const p = ctx.projects().find((x) => x.id === l);
-    if (p) return `${p.id} — ${p.name[lang()]}`;
+    if (p) return p.code ? `${p.code} — ${p.name[lang()]}` : `${p.id} — ${p.name[lang()]}`;
     const a = ctx.assets().find((x) => x.code === l);
     return a ? `${a.code} — ${tv(a.type)}` : l;
   };
-  const linkChip = (l) => (l ? `<button type="button" class="cl-link mono" data-link="${esc(l)}">${esc(l)}</button>` : '');
+  const chipTxt = (l) => { const p = ctx.projects().find((x) => x.id === l); return p && p.code ? p.code : l; };
+  const linkChip = (l) => (l ? `<button type="button" class="cl-link mono" data-link="${esc(l)}">${esc(chipTxt(l))}</button>` : '');
   const avatar = (id) => { const m = mem(id); const ini = m.name.split(/\s+/).filter((w) => /^[A-ZÉ]/.test(w)).slice(0, 2).map((w) => w[0]).join('') || m.name[0]; return `<span class="cl-av" title="${esc(`${m.name} — ${m[lang()]}`)}">${esc(ini)}</span>`; };
   const fmtText = (t) => esc(t).replace(/@([A-Za-zÀ-ÿ’'-]+)/g, (m0, n) => (MEMBERS.some((m) => m.name.split(' ')[0].toLowerCase() === n.toLowerCase()) ? `<b class="cl-at">@${n}</b>` : m0));
   const mentions = (t) => MEMBERS.filter((m) => new RegExp(`@${m.name.split(' ')[0]}\\b`, 'i').test(t)).map((m) => m.id);
   const linkOptions = (sel) => {
     const P = ctx.projects();
-    return `<option value="">${esc(s('noLink'))}</option><optgroup label="${esc(s('projects'))}">${P.map((p) => `<option value="${p.id}"${sel === p.id ? ' selected' : ''}>${esc(`${p.id} — ${p.name[lang()]}`)}</option>`).join('')}</optgroup>
+    return `<option value="">${esc(s('noLink'))}</option><optgroup label="${esc(s('projects'))}">${P.map((p) => `<option value="${p.id}"${sel === p.id ? ' selected' : ''}>${esc(`${p.code || p.id} — ${p.name[lang()]}`)}</option>`).join('')}</optgroup>
       <optgroup label="${esc(s('assetsL'))}">${ctx.assets().map((a) => `<option value="${esc(a.code)}"${sel === a.code ? ' selected' : ''}>${esc(`${a.code} — ${tv(a.type)}`)}</option>`).join('')}</optgroup>`;
   };
   const act = (code, what) => store.activity(code, what, 'collab');
@@ -166,7 +167,7 @@ export function createCollabBoard(el, ctx) {
         <footer>
           ${c.type === 'suggestion' ? `<button type="button" class="bv-btn${c.supports.includes(me) ? ' is-on' : ''}" data-sup="${c.id}"${canC ? '' : ' disabled'}>${esc(c.supports.includes(me) ? s('supported') : s('support'))} · ${esc(s('supports')(c.supports.length))}</button>` : ''}
           ${canC && c.status === 'open' ? `<input type="text" class="cl-rin" data-rin="${c.id}" placeholder="${esc(s('replyPh'))}" maxlength="400"><button type="button" class="bv-btn" data-rep="${c.id}">${esc(s('reply'))}</button>` : ''}
-          ${(c.author === me || ['mo', 'admin'].includes(store.me().role)) ? `<button type="button" class="sg-link" data-res="${c.id}">${esc(c.status === 'open' ? s('resolve') : s('reopen'))}</button>` : ''}
+          ${(c.author === me || ['mo', 'admin', 'sect'].includes(store.me().role)) ? `<button type="button" class="sg-link" data-res="${c.id}">${esc(c.status === 'open' ? s('resolve') : s('reopen'))}</button>` : ''}
           ${store.can('assignTask') && c.status === 'open' ? `<button type="button" class="sg-link" data-totask="${c.id}">${esc(s('toTask'))}</button>` : ''}
         </footer></article>`).join('')}</div>`;
   }

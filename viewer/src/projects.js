@@ -2,8 +2,9 @@
 import { createSpace, SPACE_TABS } from './projspace.js';
 import { kpis, donut, hbars } from './charts.js';
 import { userStrip } from './assets.js';
+import { PROFILE_SET } from './store.js';
 
-const L = (fr, en) => ({ fr, en });
+export const L = (fr, en) => ({ fr, en });
 export const STEPS = [
   { k: 'faisa', n: L('Identification et faisabilité', 'Identification and feasibility'), m: 3,
     deliv: [L('Fiche d’identification de l’ouvrage', 'Asset identification sheet'), L('Diagnostic de l’état (inspection)', 'Condition diagnosis (inspection)'), L('Étude de faisabilité technique et économique', 'Technical and economic feasibility study'), L('Analyse environnementale et sociale préliminaire', 'Preliminary environmental and social screening')],
@@ -34,11 +35,42 @@ const WORKS = {
   road: [L('Compacité des couches de chaussée', 'Pavement layer compaction'), L('Épaisseurs mises en œuvre', 'Layer thicknesses'), L('Déflexion (poutre Benkelman)', 'Deflection (Benkelman beam)'), L('Uni et dévers', 'Evenness and crossfall'), L('Assainissement latéral (fossés, exutoires)', 'Side drainage (ditches, outfalls)')],
   track: [L('Épaisseur et portance (CBR) de la couche de latérite', 'Laterite layer thickness and bearing (CBR)'), L('Profil en travers et bombement', 'Cross-section and camber'), L('Fossés et exutoires', 'Ditches and outfalls'), L('Franchissement des points critiques', 'Crossings at critical points')],
 };
-const worksChecks = (types) => {
+export const worksChecks = (types) => {
   const keys = new Set(types.map((t) => (WORKS[t] ? t : /Dalot|Buse/.test(t) ? 'culvert' : /Piste/.test(t) ? 'track' : 'road')));
   return [...keys].flatMap((k) => WORKS[k]);
 };
-const CST = { todo: '#8A9BB0', ok: '#2E9E6B', res: '#E0A100', nc: '#D64545' };
+/* GIP cycle (manual « Cadre intégré des investissements publics en Guinée »): 10 steps in 4 phases, with the PIP gate between formulation and
+   implementation. Each deliverable has a producer, one or two verifiers and an accepter (actor roles); each step a checker and a validator. */
+const DV = (fr, en, prod, ver, acc) => ({ fr, en, prod, ver, acc });
+const OLD = Object.fromEntries(STEPS.map((x) => [x.k, x]));
+export const PHASES = [null, L('Identification', 'Identification'), L('Formulation', 'Formulation'), L('Mise en œuvre', 'Implementation'), L('Entretien', 'Maintenance')];
+export const GIP_STEPS = [
+  { k: 'ident', ph: 1, n: L('Identification', 'Identification'), m: 2, val: 'dgip', chk: ['btap'],
+    deliv: [DV('Fiche d’identification du projet', 'Project identification sheet', ['sect'], ['btap'], 'dgip'), DV('Diagnostic de l’état (inspection)', 'Condition diagnosis (inspection)', ['sect'], ['btap'], 'sect')],
+    checks: [L('Idée inscrite au programme de préinvestissement triennal (PPT)', 'Idea entered in the three-year pre-investment programme (PPT)'), OLD.faisa.checks[0], OLD.faisa.checks[1]] },
+  { k: 'faisa', ph: 2, n: L('Étude de faisabilité', 'Feasibility study'), m: 3, val: 'btap', chk: ['btap', 'acgp'],
+    deliv: [DV('Étude de faisabilité technique et économique', 'Technical and economic feasibility study', ['bet'], ['btap', 'acgp'], 'sect'), DV('Analyse environnementale et sociale préliminaire', 'Preliminary environmental and social screening', ['bet'], ['btap', 'acgp'], 'sect')],
+    checks: [OLD.faisa.checks[2], OLD.faisa.checks[3], L('Alignement stratégique vérifié par le BTAP', 'Strategic alignment checked by BTAP')] },
+  { k: 'aps', ph: 2, n: L('Avant-projet sommaire (APS)', 'Outline design (APS)'), m: 3, val: 'sect', chk: ['acgp'],
+    deliv: OLD.aps.deliv.map((d) => DV(d.fr, d.en, ['bet'], ['acgp'], 'sect')), checks: OLD.aps.checks },
+  { k: 'apd', ph: 2, n: L('APD et fiche projet', 'Detailed design and project sheet'), m: 4, val: 'sect', chk: ['acgp'],
+    deliv: [...OLD.apd.deliv.map((d) => DV(d.fr, d.en, ['bet'], ['acgp'], 'sect')), DV('Fiche projet complète (annexe 3)', 'Complete project sheet (annex 3)', ['sect'], ['btap', 'acgp'], 'dgip')], checks: OLD.apd.checks },
+  { k: 'pip', ph: 2, gate: true, n: L('Porte PIP', 'PIP gate'), m: 1, val: 'dgip', chk: [], deliv: [], checks: [] },
+  { k: 'dao', ph: 3, n: L('Passation', 'Procurement'), m: 4, val: 'sect', chk: ['acgp'],
+    deliv: OLD.dao.deliv.map((d) => DV(d.fr, d.en, ['sect'], ['acgp'], 'sect')), checks: OLD.dao.checks },
+  { k: 'travaux', ph: 3, n: L('Travaux', 'Works'), m: 8, val: 'sect', chk: ['controle', 'acgp'],
+    deliv: OLD.travaux.deliv.map((d) => DV(d.fr, d.en, ['entreprise'], ['controle', 'acgp'], 'sect')), checks: null },
+  { k: 'rp', ph: 3, n: L('Réception provisoire', 'Provisional acceptance'), m: 1, val: 'sect', chk: ['controle', 'acgp'],
+    deliv: [DV('Procès-verbal de réception provisoire', 'Provisional acceptance certificate', ['entreprise'], ['acgp'], 'sect'), DV('Liste des réserves', 'Snag list', ['entreprise'], ['acgp'], 'sect'), DV('Dossier des ouvrages exécutés et maquette « tel que construit »', 'As-built records and as-built model', ['entreprise', 'bet'], ['acgp'], 'sect')],
+    checks: [OLD.rp.checks[0], L('Maquette « tel que construit » livrée', 'As-built model delivered'), OLD.rp.checks[2]] },
+  { k: 'rd', ph: 3, n: L('Réception définitive', 'Final acceptance'), m: 12, val: 'sect', chk: ['controle', 'acgp'],
+    deliv: [DV('Rapport de fin de période de garantie', 'End-of-warranty report', ['entreprise'], ['acgp'], 'sect'), DV('Procès-verbal de réception définitive', 'Final acceptance certificate', ['entreprise'], ['acgp'], 'sect')],
+    checks: [OLD.rd.checks[0], OLD.rd.checks[2]] },
+  { k: 'ent', ph: 4, n: L('Entretien', 'Maintenance'), m: 0, val: 'sect', chk: [], deliv: [], checks: [] },
+];
+if (PROFILE_SET === 'gip') STEPS.splice(0, STEPS.length, ...GIP_STEPS);
+export const pcode = (p) => (p && (p.code || p.id)) || '';
+export const CST = { todo: '#8A9BB0', ok: '#2E9E6B', res: '#E0A100', nc: '#D64545' };
 
 const S = {
   fr: {
@@ -73,8 +105,8 @@ const S = {
   },
 };
 
-const addMonths = (ym, k) => { const [y, m] = ym.split('-').map(Number); const t = y * 12 + (m - 1) + k; return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`; };
-function plan(start) { const out = []; let cur = start; for (const st of STEPS) { out.push(cur); cur = addMonths(cur, st.m); } out.push(cur); return out; }
+export const addMonths = (ym, k) => { const [y, m] = ym.split('-').map(Number); const t = y * 12 + (m - 1) + k; return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`; };
+export function plan(start) { const out = []; let cur = start; for (const st of STEPS) { out.push(cur); cur = addMonths(cur, st.m); } out.push(cur); return out; }
 
 function blankSteps(types) {
   return STEPS.map((st) => ({ d: st.deliv.map(() => false), c: (st.checks || worksChecks(types)).map(() => ({ s: 'todo', note: '' })), v: null }));

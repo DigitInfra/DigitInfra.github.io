@@ -97,6 +97,12 @@ export function createProfileBoard(el, ctx) {
   const nf = (x, d = 1) => new Intl.NumberFormat(lang() === 'en' ? 'en-GB' : 'fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).format(x);
   const pf = (x) => pct(x);
   const order = () => { const v = ctx.views ? ctx.views() : ORDER; return v.length ? v : ORDER; };
+  // GIP set: dashboards named by use, not by holder (strategic → DGIP, CCIP, governance; programming → sector ministry and BTAP; data control → ACGP; bankability → financial partner)
+  const GIPV = {
+    fr: { ministre: ['Vue stratégique', 'DGIP, CCIP et gouvernance : état du patrimoine, coût de l’inaction, effet de l’enveloppe'], mo: ['Programmation, priorités et enveloppe', 'Ministère sectoriel et BTAP : ouvrages retenus, sources de financement'], tech: ['État technique', 'Ministère sectoriel, ACGP et bureau de contrôle : notes, coupures, efficacité'], bailleur: ['Bancabilité', 'Partenaire financier : rendement des travaux, bénéficiaires, besoins complémentaires'], audit: ['Contrôle des données', 'ACGP : cohérence et complétude des données, ancienneté des inspections, journal'] },
+    en: { ministre: ['Strategic view', 'DGIP, CCIP and governance: asset condition, cost of inaction, effect of the envelope'], mo: ['Programming, priorities and envelope', 'Sector ministry and BTAP: selected assets, funding sources'], tech: ['Technical condition', 'Sector ministry, ACGP and supervision engineer: ratings, closures, efficiency'], bailleur: ['Bankability', 'Financial partner: return on works, beneficiaries, further needs'], audit: ['Data control', 'ACGP: data consistency and completeness, inspection age, change log'] },
+  };
+  if (ctx.gip) for (const l of ['fr', 'en']) Object.assign(P[l].profiles, GIPV[l]);
   let cur = order()[0];
   const kpiOf = (a, re) => (a.impact.kpis || []).find((k) => re.test(k.fr));
   const monthsSince = (ym) => { if (!ym) return null; const [y, m] = ym.split('-').map(Number); const d = new Date(); return (d.getFullYear() * 12 + d.getMonth() + 1) - (y * 12 + m); };
