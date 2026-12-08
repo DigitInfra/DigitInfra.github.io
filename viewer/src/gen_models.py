@@ -276,7 +276,9 @@ MAT = {"beton": "Béton armé", "hydro": "Enrochement", "chaussee": "Enrobé bit
        "regard": "Béton armé", "conduite": "Béton armé", "remblai": "Grave latéritique"}
 
 
-def assign(asset, elements, cost_key="CoutEstimeFCFA", step=50000):
+def assign(asset, elements, cost_key="CoutEstimeFCFA", step=50000, safety=None):
+    """safety: kinds whose worst defect implies an imminent safety risk. When given, only those can be rated 4 (Critique):
+    the other kinds are capped at 3, and the elements that carry an asset rated 4 are drawn among the safety kinds."""
     rng = random.Random(asset["code"])
     N = asset["note"]
     n = len(elements)
@@ -289,8 +291,21 @@ def assign(asset, elements, cost_key="CoutEstimeFCFA", step=50000):
             notes.append(max(1, min(N, round(N - abs(rng.gauss(0.7, 0.9))))))
     cand = [i for i, k in enumerate(kinds) if k != "remblai"]
     rng.shuffle(cand)
-    for i in cand[: (2 if N == 4 else 1)]:
-        notes[i] = N
+    if safety is not None:
+        notes = [min(nt, 3) if k not in safety else nt for nt, k in zip(notes, kinds)]
+        if N == 4:
+            crit = [i for i in cand if kinds[i] in safety][:2]
+            assert crit, f"{asset['code']}: no element can carry a critical (imminent safety risk) rating"
+            for i in cand[:1]:
+                notes[i] = max(notes[i], 3)
+            for i in crit:
+                notes[i] = 4
+        else:
+            for i in cand[:1]:
+                notes[i] = N
+    else:
+        for i in cand[: (2 if N == 4 else 1)]:
+            notes[i] = N
     # cost split (sums exactly to the asset cost)
     total = asset["cout"]
     w = [((nt - 1) ** 1.6) * UNIT[k] * (1 + math.log1p(v)) for nt, (_, v, _, k) in zip(notes, elements)]

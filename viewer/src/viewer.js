@@ -315,34 +315,12 @@ export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraPr
   const state = { color: 'Etat', fparam: '', fval: '', hiddenCats: new Set(), isolate: null, selected: null, queryIds: null, hl: null,
     sortKey: 'PrioriteEntretien', sortDir: 1 };
   const all = [...elements.values()];
-  /* --- inspection pictures (co-branded demonstrator): pins on degraded elements, thumbnails, full-screen viewer */
-  const PH = photos ? { manifest: await loadManifest(photos.manifestUrl), base: photos.manifestUrl.replace(/[^/]*$/, ''), on: true } : null;
-  const PT = { fr: { pics: 'Photos d’inspection', fict: 'Illustrations fictives générées, remplaçables par des photos de terrain.', real: 'Photo de terrain', gen: 'Illustration fictive générée', close: 'Fermer', prev: 'Précédente', next: 'Suivante', toggle: 'Photos', defect: 'Désordre', measure: 'Mesure' },
-    en: { pics: 'Inspection pictures', fict: 'Generated fictitious illustrations, replaceable by field photos.', real: 'Field photo', gen: 'Generated fictitious illustration', close: 'Close', prev: 'Previous', next: 'Next', toggle: 'Pictures', defect: 'Defect', measure: 'Measurement' } };
+  /* --- inspection pictures (co-branded demonstrator): thumbnails of the selected element, full-screen viewer */
+  const PH = photos ? { manifest: await loadManifest(photos.manifestUrl), base: photos.manifestUrl.replace(/[^/]*$/, '') } : null;
+  const PT = { fr: { pics: 'Photos d’inspection', fict: 'Illustrations fictives générées, remplaçables par des photos de terrain.', real: 'Photo de terrain', gen: 'Illustration fictive générée', close: 'Fermer', prev: 'Précédente', next: 'Suivante', defect: 'Désordre', measure: 'Mesure' },
+    en: { pics: 'Inspection pictures', fict: 'Generated fictitious illustrations, replaceable by field photos.', real: 'Field photo', gen: 'Generated fictitious illustration', close: 'Close', prev: 'Previous', next: 'Next', defect: 'Defect', measure: 'Measurement' } };
   const pt = (k) => PT[lang()][k];
   const picsOf = (rec) => (PH ? photosOf(rec, lang(), PH.manifest, PH.base).map((x) => ({ ...x, src: x.src || renderPhoto(rec, x.view, lang()) })) : []);
-  const pinGroup = new THREE.Group();
-  const pinOf = new Map();
-  if (PH) {
-    const pinTex = {};
-    const tex = (color) => {
-      if (pinTex[color]) return pinTex[color];
-      const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d');
-      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(48, 48, 44, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = color; g.stroke();
-      g.fillStyle = '#1E2430'; g.fillRect(24, 36, 48, 32); g.fillRect(38, 29, 20, 9); g.fillStyle = '#fff'; g.beginPath(); g.arc(48, 52, 11, 0, 7); g.fill(); g.fillStyle = '#1E2430'; g.beginPath(); g.arc(48, 52, 6, 0, 7); g.fill();
-      const t2 = new THREE.CanvasTexture(c); t2.colorSpace = THREE.SRGBColorSpace; return (pinTex[color] = t2);
-    };
-    const SEVC = { Moyen: '#E0A100', 'Dégradé': '#E07B39', Critique: '#D64545' };
-    for (const rec of all) {
-      if (!photoSpec(rec)) continue;
-      const b = new THREE.Box3(); rec.meshes.forEach((m) => b.expandByObject(m));
-      const c = b.getCenter(new THREE.Vector3());
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(SEVC[rec.props.Etat] || '#D64545'), depthTest: false, transparent: true, sizeAttenuation: false }));
-      sp.scale.set(0.032, 0.032, 1); sp.position.set(c.x, b.max.y + 0.15, c.z); sp.renderOrder = 5; sp.userData.id = rec.id;
-      pinGroup.add(sp); pinOf.set(rec.id, sp);
-    }
-    scene.add(pinGroup);
-  }
   let lb = null;
   function openPhotos(rec, i = 0) {
     const pics = picsOf(rec); if (!pics.length) return;
@@ -408,7 +386,6 @@ export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraPr
         m.children[0].material.opacity = sel ? 1 : dim || ghost ? 0.12 : 0.35;
       }
     }
-    for (const [id, sp] of pinOf) { const rec = elements.get(id); sp.visible = !!PH && PH.on && isVisible(rec); sp.material.opacity = state.selected !== null && state.selected !== id ? 0.45 : 1; }
     renderLegend();
     renderTable();
     renderProps();
@@ -530,13 +507,6 @@ export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraPr
   });
   ui.fitBtn.addEventListener('click', fitView);
   ui.props.addEventListener('click', (e) => { const b = e.target.closest('[data-pic]'); if (b && state.selected !== null) openPhotos(elements.get(state.selected), Number(b.dataset.pic)); });
-  if (PH) {
-    const tb = h('label', { class: 'bv-pin-toggle' }); tb.innerHTML = `<input type="checkbox" checked> <span></span>`;
-    ui.fitBtn.after(tb);
-    const lab = () => { tb.querySelector('span').textContent = pt('toggle'); };
-    lab(); new MutationObserver(lab).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
-    tb.querySelector('input').addEventListener('change', (e) => { PH.on = e.target.checked; apply(); });
-  }
   ui.table.addEventListener('click', (e) => {
     const s = e.target.closest('[data-sort]');
     if (s) {
@@ -567,8 +537,6 @@ export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraPr
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || e.button !== 0) return;
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-    const pin = PH && PH.on ? ray.intersectObjects(pinGroup.children.filter((x) => x.visible), false)[0] : null;
-    if (pin) { state.selected = pin.object.userData.id; state.hl = null; apply(); notify(); openPhotos(elements.get(state.selected), 0); return; }
     const pickable = meshesRoot.children.filter((m) => m.visible && elements.get(m.userData.id).objectType !== 'Remblai');
     const hit = ray.intersectObjects(pickable, false)[0]
       || ray.intersectObjects(meshesRoot.children.filter((m) => m.visible), false)[0];

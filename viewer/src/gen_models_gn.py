@@ -22,6 +22,17 @@ G.DES.update({
     "appui": (["Encrassement des appareils d'appui"], ["Déformation des appareils d'appui, joint dégradé"], ["Appareil d'appui écrasé ou déplacé"],
               ["Nettoyage", "Remplacement du joint et calage", "Vérinage et remplacement des appareils d'appui"]),
 })
+# « Critique » if and only if the defect implies an imminent safety risk: worst-tier defects say so explicitly, and the kinds whose
+# worst defect is a loss of service without such a risk (tracks, ditches, signs, silting) cannot be rated Critique.
+for k, txt in {"beton": ["Armatures corrodées avec perte de section importante, risque de rupture", "Fissuration traversante et déformation visible, risque de rupture"],
+               "hydro": ["Protection emportée, fosse d'érosion sous les fondations, risque de ruine"],
+               "chaussee": ["Affaissement brutal au droit de l'ouvrage, risque d'accident"],
+               "metal": ["Élément arraché ou rompu, risque de chute"],
+               "conduite": ["Ovalisation et rupture partielle, risque d'effondrement de la chaussée"],
+               "armco": ["Ovalisation et effondrement partiel de la buse, risque d'effondrement de la chaussée"],
+               "appui": ["Appareil d'appui écrasé ou déplacé, risque d'instabilité du tablier"]}.items():
+    G.DES[k] = (G.DES[k][0], G.DES[k][1], txt, G.DES[k][3])
+SAFETY = {"beton", "hydro", "chaussee", "metal", "macon", "conduite", "armco", "appui"}
 G.UNIT.update({"laterite": 0.8, "terre": 0.6, "fosse": 0.4, "signal": 0.15, "armco": 0.9, "appui": 0.7})
 G.FAM.update({"laterite": "Chaussée", "terre": "Chaussée", "fosse": "Assainissement routier", "signal": "Équipement de sécurité",
               "armco": "Hydraulique", "appui": "Structure"})
@@ -176,7 +187,7 @@ if __name__ == "__main__":
         TYPES[a["type"]](M)
         for el, _, _, _ in M.elements:
             el.Tag = f"{a['code']}-{el.Tag}"
-        vals = G.assign(a, M.elements, cost_key="CoutEstimeGNF", step=1_000_000)
+        vals = G.assign(a, M.elements, cost_key="CoutEstimeGNF", step=1_000_000, safety=SAFETY)
         M.finish(os.path.join(OUT, f"{a['code']}.ifc"), vals)
         s = sum(v["CoutEstimeGNF"] for v in vals)
         print(f"{a['code']:6s} {a['type']:34s} n={len(vals):2d} worst={max(v['NoteEtat'] for v in vals)} note={a['note']} cost_ok={s == a['cout']}")

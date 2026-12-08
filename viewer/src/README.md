@@ -80,3 +80,7 @@ La page `demo-ondrg/index.html` charge la plateforme avec `profileSet: 'gip'`. L
 | `ccip.js` | Vue CCIP : six indicateurs calculés sur les projets, registre des conflits (alerte au-delà de 30 jours), PIP consolidé, rapports semestriels, évaluation annuelle des acteurs, protocoles de collaboration. Ouverte à la gouvernance en lecture. |
 
 Passage en entretien : à la réception définitive, le ministère sectoriel verse l'ouvrage au registre (note d'état remise à « Bon », coût de remise en état et date d'inspection mis à jour, donc score et priorité recalculés) ; un ouvrage neuf passe de la couche « ouvrages projetés » au registre ; la fiche de l'ouvrage renvoie au code du projet. Le nommage ISO 19650 des documents reprend le code du projet sans tirets (`MTP25001-…`). L'assistant et la GED retrouvent un projet par son code.
+
+
+## État « Critique » (règle)
+Un élément est noté 4 Critique si et seulement si son désordre implique un risque sécuritaire imminent (texte du désordre explicite : risque de rupture, de ruine, de chute, d'effondrement, d'accident, d'instabilité). Les désordres sans enjeu de sécurité immédiat (piste, fossés, signalisation, ensablement) sont plafonnés à 3 Dégradé. Voir `gen_models.py` (`assign(..., safety=...)`) et `gen_models_gn.py` (`SAFETY`). Les maquettes 3D n'affichent plus de pastilles : les photos d'inspection sont consultables depuis le panneau de l'élément.

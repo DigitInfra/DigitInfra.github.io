@@ -10,7 +10,9 @@ const L = (fr, en) => ({ fr, en });
 /* --- defect and scene of an element */
 const DEFECTS = [
   [/aucun/, null],
-  [/armatures corrod/, 'rebar'], [/epaufrure/, 'spall'], [/fissures ouvertes|fissuration traversante|fissures longitudinales/, 'crack_open'], [/fissur/, 'crack_fine'],
+  [/armatures corrod|armatures apparentes/, 'rebar'], [/epaufrure/, 'spall'], [/fissures ouvertes|fissuration traversante|fissures longitudinales|fissures structurelles|pan de mur|ovalisation et rupture/, 'crack_open'], [/fissur/, 'crack_fine'],
+  [/protection emportee|fosse d.erosion/, 'scour'], [/affaissement/, 'potholes'], [/ovalisation et effondrement/, 'corr_perf'], [/appareil.? d.appui (ecrase|deplace)|deformation des appareils/, 'spall'], [/encrassement/, 'joint'],
+  [/fosse efface/, 'ditch'], [/obstruction/, 'silt'], [/ornieres et zones|plateforme coupee/, 'mud'],
   [/affouillement/, 'scour'], [/fosse comble/, 'ditch'], [/joints uses/, 'joint'], [/ensablement|depots/, 'silt'],
   [/corrosion perforante/, 'corr_perf'], [/corrosion avancee/, 'corr_adv'], [/corrosion/, 'corr_surf'],
   [/nids-de-poule et ornier/, 'potholes'], [/tole ondulee|profil irregulier/, 'washboard'], [/ravinement/, 'gullies'], [/bourbier/, 'mud'],

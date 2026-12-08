@@ -1240,7 +1240,6 @@ button.gd-chip{cursor:pointer;} button.gd-chip:hover{background:#DCE6F7;}
 .bv-thumbs button:hover, .bv-thumbs button:focus-visible{border-color:#00C2CB; outline:2px solid #00C2CB;}
 .bv-thumbs img{display:block; width:100%; aspect-ratio:3/2; object-fit:cover;}
 .bv-thumbs span{display:block; font-size:.68rem; padding:3px 5px; color:#1E2430;}
-.bv-pin-toggle{display:inline-flex; align-items:center; gap:5px; font-size:.82rem; margin-left:6px; cursor:pointer;}
 .bv-lb{position:fixed; inset:0; z-index:9500; background:rgba(10,20,40,.82); display:flex; align-items:center; justify-content:center; padding:20px;}
 .bv-lb-box{background:#fff; border-radius:10px; max-width:min(1000px,96vw); max-height:94vh; overflow:auto; padding:12px;}
 .bv-lb-box img{display:block; width:100%; height:auto; max-height:68vh; object-fit:contain; border-radius:6px; background:#111;}

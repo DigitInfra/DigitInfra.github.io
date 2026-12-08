@@ -782,7 +782,7 @@ DATA;
 #895=IFCPROPERTYSINGLEVALUE('DateDerniereInspection',$,IFCLABEL('2026-06-15'),$);
 #896=IFCPROPERTYSINGLEVALUE('Etat',$,IFCLABEL('Critique'),$);
 #897=IFCPROPERTYSINGLEVALUE('NoteEtat',$,IFCINTEGER(4),$);
-#898=IFCPROPERTYSINGLEVALUE('Desordre',$,IFCLABEL('Fissuration traversante et d\X2\00E9\X0\formation visible'),$);
+#898=IFCPROPERTYSINGLEVALUE('Desordre',$,IFCLABEL('Fissuration traversante et d\X2\00E9\X0\formation visible, risque de rupture'),$);
 #899=IFCPROPERTYSINGLEVALUE('PrioriteEntretien',$,IFCLABEL('P1'),$);
 #900=IFCPROPERTYSINGLEVALUE('CoutEstimeGNF',$,IFCINTEGER(1372000000),$);
 #901=IFCPROPERTYSINGLEVALUE('ActionRecommandee',$,IFCLABEL('Renforcement ou reconstruction de l''\X2\00E9\X0\l\X2\00E9\X0\ment'),$);
