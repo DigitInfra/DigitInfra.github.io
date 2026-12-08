@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { IfcAPI } from 'web-ifc';
+import { photoSpec, photosOf, renderPhoto, loadManifest } from './photos.js';
 
 /* ------------------------------------------------------------------ i18n */
 const T = {
@@ -91,7 +92,7 @@ function getApi(wasmPath) {
   return apiPromise;
 }
 
-export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraProps }) {
+export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraProps, photos }) {
   root.innerHTML = '';
   root.classList.add('bv-ready');
   const status = h('p', { class: 'bv-status mono' }, esc(t('loading')));
@@ -314,6 +315,59 @@ export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraPr
   const state = { color: 'Etat', fparam: '', fval: '', hiddenCats: new Set(), isolate: null, selected: null, queryIds: null, hl: null,
     sortKey: 'PrioriteEntretien', sortDir: 1 };
   const all = [...elements.values()];
+  /* --- inspection pictures (co-branded demonstrator): pins on degraded elements, thumbnails, full-screen viewer */
+  const PH = photos ? { manifest: await loadManifest(photos.manifestUrl), base: photos.manifestUrl.replace(/[^/]*$/, ''), on: true } : null;
+  const PT = { fr: { pics: 'Photos d’inspection', fict: 'Illustrations fictives générées, remplaçables par des photos de terrain.', real: 'Photo de terrain', gen: 'Illustration fictive générée', close: 'Fermer', prev: 'Précédente', next: 'Suivante', toggle: 'Photos', defect: 'Désordre', measure: 'Mesure' },
+    en: { pics: 'Inspection pictures', fict: 'Generated fictitious illustrations, replaceable by field photos.', real: 'Field photo', gen: 'Generated fictitious illustration', close: 'Close', prev: 'Previous', next: 'Next', toggle: 'Pictures', defect: 'Defect', measure: 'Measurement' } };
+  const pt = (k) => PT[lang()][k];
+  const picsOf = (rec) => (PH ? photosOf(rec, lang(), PH.manifest, PH.base).map((x) => ({ ...x, src: x.src || renderPhoto(rec, x.view, lang()) })) : []);
+  const pinGroup = new THREE.Group();
+  const pinOf = new Map();
+  if (PH) {
+    const pinTex = {};
+    const tex = (color) => {
+      if (pinTex[color]) return pinTex[color];
+      const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d');
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(48, 48, 44, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = color; g.stroke();
+      g.fillStyle = '#1E2430'; g.fillRect(24, 36, 48, 32); g.fillRect(38, 29, 20, 9); g.fillStyle = '#fff'; g.beginPath(); g.arc(48, 52, 11, 0, 7); g.fill(); g.fillStyle = '#1E2430'; g.beginPath(); g.arc(48, 52, 6, 0, 7); g.fill();
+      const t2 = new THREE.CanvasTexture(c); t2.colorSpace = THREE.SRGBColorSpace; return (pinTex[color] = t2);
+    };
+    const SEVC = { Moyen: '#E0A100', 'Dégradé': '#E07B39', Critique: '#D64545' };
+    for (const rec of all) {
+      if (!photoSpec(rec)) continue;
+      const b = new THREE.Box3(); rec.meshes.forEach((m) => b.expandByObject(m));
+      const c = b.getCenter(new THREE.Vector3());
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(SEVC[rec.props.Etat] || '#D64545'), depthTest: false, transparent: true, sizeAttenuation: false }));
+      sp.scale.set(0.032, 0.032, 1); sp.position.set(c.x, b.max.y + 0.15, c.z); sp.renderOrder = 5; sp.userData.id = rec.id;
+      pinGroup.add(sp); pinOf.set(rec.id, sp);
+    }
+    scene.add(pinGroup);
+  }
+  let lb = null;
+  function openPhotos(rec, i = 0) {
+    const pics = picsOf(rec); if (!pics.length) return;
+    if (lb) lb.remove();
+    const prevFocus = document.activeElement;
+    lb = h('div', { class: 'bv-lb', role: 'dialog', 'aria-modal': 'true', 'aria-label': `${pt('pics')} — ${rec.name}` });
+    const show = () => {
+      const x = pics[i], sp = x.spec;
+      lb.innerHTML = `<div class="bv-lb-box"><img src="${x.src}" alt="${esc(`${x.title} — ${rec.name}`)}">
+        <div class="bv-lb-cap"><p><b>${esc(rec.code)} — ${esc(rec.name)}</b> · ${esc(x.title)} (${i + 1}/${pics.length})</p>
+        <p>${esc(pt('defect'))} : ${esc(tv(rec.props.Desordre))} · <span class="bv-badge" style="--c:${colorFor('Etat', rec.props.Etat)}">${esc(tv(rec.props.Etat))}</span>${sp.measure ? ` · ${esc(pt('measure'))} : ${esc(sp.measure[lang()])}` : ''}</p>
+        <p class="bv-muted">${esc(x.real ? `${pt('real')}${x.credit ? ` — ${x.credit}` : ''}` : pt('gen'))}</p></div>
+        <div class="bv-lb-nav"><button type="button" class="bv-btn" data-lb="prev"${i === 0 ? ' disabled' : ''}>← ${esc(pt('prev'))}</button><button type="button" class="bv-btn" data-lb="next"${i === pics.length - 1 ? ' disabled' : ''}>${esc(pt('next'))} →</button><button type="button" class="btn btn-primary" data-lb="close">${esc(pt('close'))}</button></div></div>`;
+      lb.querySelector('[data-lb="close"]').focus();
+    };
+    const close = () => { lb.remove(); lb = null; document.removeEventListener('keydown', key); if (prevFocus && prevFocus.focus) prevFocus.focus(); };
+    const key = (e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight' && i < pics.length - 1) { i += 1; show(); } else if (e.key === 'ArrowLeft' && i > 0) { i -= 1; show(); } };
+    lb.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-lb]');
+      if (!b) { if (e.target === lb) close(); return; }
+      if (b.dataset.lb === 'close') close(); else if (b.dataset.lb === 'prev' && i > 0) { i -= 1; show(); } else if (b.dataset.lb === 'next' && i < pics.length - 1) { i += 1; show(); }
+    });
+    document.addEventListener('keydown', key);
+    document.body.append(lb); show();
+  }
   const valOf = (rec, k) => (k === 'name' ? rec.name : k === 'code' ? rec.code : rec.props[k]);
   const catsOf = (k) => {
     const vals = [...new Set(all.map((r) => valOf(r, k)))];
@@ -354,6 +408,7 @@ export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraPr
         m.children[0].material.opacity = sel ? 1 : dim || ghost ? 0.12 : 0.35;
       }
     }
+    for (const [id, sp] of pinOf) { const rec = elements.get(id); sp.visible = !!PH && PH.on && isVisible(rec); sp.material.opacity = state.selected !== null && state.selected !== id ? 0.45 : 1; }
     renderLegend();
     renderTable();
     renderProps();
@@ -422,7 +477,7 @@ export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraPr
         ${row(pl('Volume'), esc(tv(p.Volume)))}
         ${row(pl('Longueur'), esc(tv(p.Longueur)))}
       </table>
-      <p class="bv-muted bv-src mono">Pset_GIN2CO_Patrimoine · Qto_GIN2CO_Quantites</p>${extraProps ? extraProps(rec.code) : ''}`;
+      <p class="bv-muted bv-src mono">Pset_GIN2CO_Patrimoine · Qto_GIN2CO_Quantites</p>${(() => { const pics = picsOf(rec); return pics.length ? `<div class="bv-pics"><h5 class="bv-h">${esc(pt('pics'))}</h5><div class="bv-thumbs">${pics.map((x, i) => `<button type="button" data-pic="${i}" title="${esc(x.title)}"><img src="${x.src}" alt="${esc(`${x.title} — ${rec.name}`)}" loading="lazy"><span>${esc(x.title)}</span></button>`).join('')}</div><p class="bv-muted">${esc(pics.some((x) => x.real) ? pt('real') : pt('fict'))}</p></div>` : ''; })()}${extraProps ? extraProps(rec.code) : ''}`;
   }
 
   function renderTable() {
@@ -474,6 +529,14 @@ export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraPr
     renderToolbar(); apply(); fitView();
   });
   ui.fitBtn.addEventListener('click', fitView);
+  ui.props.addEventListener('click', (e) => { const b = e.target.closest('[data-pic]'); if (b && state.selected !== null) openPhotos(elements.get(state.selected), Number(b.dataset.pic)); });
+  if (PH) {
+    const tb = h('label', { class: 'bv-pin-toggle' }); tb.innerHTML = `<input type="checkbox" checked> <span></span>`;
+    ui.fitBtn.after(tb);
+    const lab = () => { tb.querySelector('span').textContent = pt('toggle'); };
+    lab(); new MutationObserver(lab).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+    tb.querySelector('input').addEventListener('change', (e) => { PH.on = e.target.checked; apply(); });
+  }
   ui.table.addEventListener('click', (e) => {
     const s = e.target.closest('[data-sort]');
     if (s) {
@@ -504,6 +567,8 @@ export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraPr
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || e.button !== 0) return;
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+    const pin = PH && PH.on ? ray.intersectObjects(pinGroup.children.filter((x) => x.visible), false)[0] : null;
+    if (pin) { state.selected = pin.object.userData.id; state.hl = null; apply(); notify(); openPhotos(elements.get(state.selected), 0); return; }
     const pickable = meshesRoot.children.filter((m) => m.visible && elements.get(m.userData.id).objectType !== 'Remblai');
     const hit = ray.intersectObjects(pickable, false)[0]
       || ray.intersectObjects(meshesRoot.children.filter((m) => m.visible), false)[0];

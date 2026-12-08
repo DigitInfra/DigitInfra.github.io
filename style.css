@@ -1233,3 +1233,17 @@ button.gd-chip{cursor:pointer;} button.gd-chip:hover{background:#DCE6F7;}
 .rp-docx{background:#E3EBFA; color:#2D4A99;}
 .rp-xlsx{background:#E6F5EE; color:#1F7A50;}
 .rp-card.is-pre{outline:2px solid #E0A100;}
+/* inspection pictures in the 3D viewer */
+.bv-pics{margin-top:10px;}
+.bv-thumbs{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:6px 0;}
+.bv-thumbs button{padding:0; border:1px solid #C9D2DE; border-radius:6px; background:#fff; cursor:pointer; overflow:hidden; text-align:left;}
+.bv-thumbs button:hover, .bv-thumbs button:focus-visible{border-color:#00C2CB; outline:2px solid #00C2CB;}
+.bv-thumbs img{display:block; width:100%; aspect-ratio:3/2; object-fit:cover;}
+.bv-thumbs span{display:block; font-size:.68rem; padding:3px 5px; color:#1E2430;}
+.bv-pin-toggle{display:inline-flex; align-items:center; gap:5px; font-size:.82rem; margin-left:6px; cursor:pointer;}
+.bv-lb{position:fixed; inset:0; z-index:9500; background:rgba(10,20,40,.82); display:flex; align-items:center; justify-content:center; padding:20px;}
+.bv-lb-box{background:#fff; border-radius:10px; max-width:min(1000px,96vw); max-height:94vh; overflow:auto; padding:12px;}
+.bv-lb-box img{display:block; width:100%; height:auto; max-height:68vh; object-fit:contain; border-radius:6px; background:#111;}
+.bv-lb-cap{font-size:.86rem; padding:8px 4px 0;}
+.bv-lb-cap p{margin:3px 0;}
+.bv-lb-nav{display:flex; gap:8px; justify-content:flex-end; padding:8px 4px 2px;}

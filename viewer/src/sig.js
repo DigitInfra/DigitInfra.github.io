@@ -716,7 +716,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     const loadModel = async (ifcUrl) => {
       try {
         const { mount: mountViewer } = await import(/* @vite-ignore */ viewerUrl);
-        viewer = await mountViewer(ov.querySelector('.sg-ov-viewer'), { ifcUrl, wasmPath, context: contextFor(a, snap) });
+        viewer = await mountViewer(ov.querySelector('.sg-ov-viewer'), { ifcUrl, wasmPath, context: contextFor(a, snap), photos: photoOpt });
         if (overlay) overlay.viewer = viewer;
         assistant.refresh();
       } catch (err) {
@@ -911,6 +911,8 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     }
     return out;
   }
+  // inspection pictures in the 3D model (co-branded demonstrator); field photos are listed in photos/manifest.json
+  const photoOpt = GIP ? { manifestUrl: dataUrl.replace(/[^/]*$/, 'photos/manifest.json') } : null;
   const loadCatalog = () => (catalogP ||= Promise.all([import('./parts.js'), fetch(dataUrl.replace(/[^/]*$/, 'parts.json')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
     .then(([m, d]) => { catalog = m.createCatalog(d); return catalog; }));
   const focusMap = (code) => { showTab('map').then(() => setTimeout(() => { map.invalidateSize(); select(code, true); }, 80)); };
@@ -954,7 +956,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       openDoc: (id) => showTab('ged').then((b) => b && b.openDoc(id)),
       mount3d: async (host, a, url, opts = {}) => {
         const { mount: mountViewer } = await import(/* @vite-ignore */ viewerUrl);
-        return mountViewer(host, { ...opts, ifcUrl: url, wasmPath, context: contextFor(a, { base: state.base, traffic: state.traffic, facilities: state.facilities }) });
+        return mountViewer(host, { ...opts, ifcUrl: url, wasmPath, photos: photoOpt, context: contextFor(a, { base: state.base, traffic: state.traffic, facilities: state.facilities }) });
       },
       catalog: () => catalog,
       fullscreen3d: (p, cv, url) => (cv.d ? open3dVersions(cv.asset, p.id, cv.v.ver, url) : open3d(cv.asset)),
