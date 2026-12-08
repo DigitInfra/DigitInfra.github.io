@@ -986,6 +986,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       const [proj, collab, ged] = await Promise.all([getBoard('proj'), getBoard('collab'), getBoard('ged')]);
       if (collab) collab.count('');
       return (await import('./home.js')).createHomeBoard(ui.body_home, {
+        topEl: GIP ? ui.body_homeTop : null,
         lang, esc, store, tv, money, pct, ranked: () => ranked, allowed, scoped: GOUVSET,
         projects: () => (proj ? proj.ensure() : []), docs: () => (ged ? ged.visible() : []), codeOf: (d) => (ged ? ged.codeOf(d) : d.code), revOf: (d, i) => (ged ? ged.revOf(d, i) : d.versions[i].ver),
         go: (k) => showTab(k), focus: focusMap,
@@ -1225,6 +1226,7 @@ const ICONS = {
 };
 function buildAppUI(root, keys, app = {}) {
   const site = app.siteBase || '';
+  const GIP = app.profileSet === 'gip';
   const co = app.cobrand;
   const wrap = document.createElement('div');
   wrap.className = `ga bv sg${co ? ' ga-cob' : ''}`;
@@ -1281,7 +1283,7 @@ function buildAppUI(root, keys, app = {}) {
     <main class="ga-main">
       <div class="ga-sub" data-r="patBar" role="tablist" hidden>${['map', 'assets', 'dash'].filter((k) => keys.includes(k)).map((k) => `<button type="button" role="tab" data-sub="${k}">${ICONS[k]}<span></span></button>`).join('')}</div>
       ${mapPane}
-      <section class="sd ga-pane hm" data-pane="home" hidden aria-labelledby="ga-home-l"><div class="sd-body"><div data-r="body_home"></div>${keys.includes('prof') ? '<div class="hm-dash" data-r="dashWrap"><h3 class="hm-dash-h" data-r="dashH"></h3><div data-r="body_prof"></div></div>' : ''}</div></section>
+      <section class="sd ga-pane hm${GIP ? ' hm-gip' : ''}" data-pane="home" hidden aria-labelledby="ga-home-l"><div class="sd-body">${GIP ? '<div data-r="body_homeTop"></div>' : ''}${GIP ? '' : '<div data-r="body_home"></div>'}${keys.includes('prof') ? '<div class="hm-dash" data-r="dashWrap"><h3 class="hm-dash-h" data-r="dashH"></h3><div data-r="body_prof"></div></div>' : ''}${GIP ? '<div data-r="body_home"></div>' : ''}</div></section>
       ${keys.slice(1).filter((k) => k !== 'prof').map((k) => `<section role="tabpanel" id="sg-pane-${k}" aria-labelledby="sg-tab-${k}" class="sd ga-pane" data-pane="${k}" hidden>
         <div class="sd-body" data-r="${k === 'dash' ? 'dash' : `body_${k}`}"></div></section>`).join('')}
     </main>`;

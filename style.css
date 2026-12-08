@@ -1170,3 +1170,14 @@ button.gd-chip{cursor:pointer;} button.gd-chip:hover{background:#DCE6F7;}
 .pj-neuf span{display:flex; align-items:center; justify-content:center; width:22px; height:22px; border:2px dashed #9C5BB5; border-radius:50%; background:rgba(255,255,255,.85); color:#9C5BB5; font-weight:700; font-size:.8rem;}
 @media (max-width:900px){ .gp-gate{grid-template-columns:1fr;} .gp-ph span{font-size:.6rem;} }
 .gp-fiche{padding:0;} .gp-fiche > .cc-note{margin-top:6px;}
+/* GIP home: banner above the dashboard, then À traiter / projects / tasks */
+.hm-banner{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 6px; padding:10px 14px; background:#FFF7E0; border-left:3px solid #E0A100; color:#5A4300; font-size:.9rem; border-radius:0 6px 6px 0;}
+.hm-banner .hm-dot{background:#E0A100; flex:none;}
+.hm-banner.is-urgent{background:#FBE9E9; border-left-color:#D64545; color:#7A2323;}
+.hm-banner.is-urgent .hm-dot{background:#D64545;}
+.hm-banner.is-none{background:#E6F5EE; border-left-color:#2E9E6B; color:#1F5A3C;}
+.hm-banner.is-none .hm-dot{background:#2E9E6B;}
+.hm-banner span:nth-child(2){flex:1 1 300px;}
+.hm-gip .hm-dash{margin-top:18px;}
+.hm-gip .hm-after{margin-top:28px; padding-top:22px; border-top:1px solid #E3E8F0;}
+.hm-alerts{scroll-margin-top:80px;}

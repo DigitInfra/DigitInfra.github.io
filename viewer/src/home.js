@@ -6,7 +6,7 @@ const S = {
   fr: {
     hello: (n) => `Bonjour ${n}`, today: (d) => `Nous sommes le ${d}.`, tasks: 'Mes tâches', noTask: 'Aucune tâche ouverte.', late: 'en retard', due: 'échéance',
     forYou: 'Mentions et discussions', noMsg: 'Rien de nouveau.', projects: 'Projets suivis', step: 'Étape', ready: 'Étape prête à être validée', issues: (n) => `${n} non-conformité(s) ou réserve(s) ouverte(s)`,
-    watch: 'À surveiller', alerts: 'À traiter (votre rôle dans le cycle)', noAlert: 'Rien en attente de votre part.', docs: 'Documents récents', noDoc: 'Aucun document.', go: 'Ouvrir', see: 'Voir tout',
+    watch: 'À surveiller', banner: (n, d) => `${n} action${n > 1 ? 's' : ''} vous attend${n > 1 ? 'ent' : ''} : ${d}`, bannerNone: 'Aucune action ne vous attend pour le moment.', seeDetail: 'Voir le détail', alerts: 'À traiter (votre rôle dans le cycle)', noAlert: 'Rien en attente de votre part.', docs: 'Documents récents', noDoc: 'Aucun document.', go: 'Ouvrir', see: 'Voir tout',
     w: {
       ministre: ['Coût annuel de l’inaction', 'Inaction évitée par le programme', 'Ouvrages critiques'],
       crit: 'Ouvrages critiques hors enveloppe', oldInsp: 'Inspections de plus de 6 mois', nc: 'Non-conformités et réserves ouvertes', yield: 'Rendement du programme', prog: 'Avancement des projets', journal: 'Dernières modifications du registre', none: 'Rien à signaler.',
@@ -15,7 +15,7 @@ const S = {
   en: {
     hello: (n) => `Hello ${n}`, today: (d) => `Today is ${d}.`, tasks: 'My tasks', noTask: 'No open task.', late: 'overdue', due: 'due',
     forYou: 'Mentions and discussions', noMsg: 'Nothing new.', projects: 'Followed projects', step: 'Step', ready: 'Step ready to be validated', issues: (n) => `${n} open non-conformity(ies) or snag(s)`,
-    watch: 'To watch', alerts: 'To handle (your role in the cycle)', noAlert: 'Nothing waiting for you.', docs: 'Recent documents', noDoc: 'No document.', go: 'Open', see: 'See all',
+    watch: 'To watch', banner: (n, d) => `${n} action${n > 1 ? 's' : ''} waiting for you: ${d}`, bannerNone: 'Nothing is waiting for you right now.', seeDetail: 'See details', alerts: 'To handle (your role in the cycle)', noAlert: 'Nothing waiting for you.', docs: 'Recent documents', noDoc: 'No document.', go: 'Open', see: 'See all',
     w: {
       ministre: ['Annual cost of inaction', 'Inaction avoided by the programme', 'Critical assets'],
       crit: 'Critical assets outside the envelope', oldInsp: 'Inspections older than 6 months', nc: 'Open non-conformities and snags', yield: 'Programme return', prog: 'Project progress', journal: 'Latest register changes', none: 'Nothing to report.',
@@ -29,7 +29,7 @@ export function createHomeBoard(el, ctx) {
   const today = () => new Date().toISOString().slice(0, 10);
   const mem = (id) => MEMBERS.find((m) => m.id === id) || { name: id };
   const nm = (o) => (o ? o[lang()] : '');
-  const card = (title, body, more) => `<section class="hm-card"><header><h4 class="bv-h">${esc(title)}</h4>${more ? `<button type="button" class="sg-link" data-go="${more}">${esc(s('see'))}</button>` : ''}</header>${body}</section>`;
+  const card = (title, body, more, cls = '') => `<section class="hm-card${cls ? ` ${cls}` : ''}"><header><h4 class="bv-h">${esc(title)}</h4>${more ? `<button type="button" class="sg-link" data-go="${more}">${esc(s('see'))}</button>` : ''}</header>${body}</section>`;
   const monthsSince = (ym) => { if (!ym) return 99; const [y, m] = ym.split('-').map(Number); const d = new Date(); return d.getFullYear() * 12 + d.getMonth() + 1 - (y * 12 + m); };
 
   function render() {
@@ -90,6 +90,22 @@ export function createHomeBoard(el, ctx) {
     const docHtml = docs.length ? `<ul class="hm-list">${docs.map((d) => `<li><span class="hm-doc mono">${esc(d.type)}</span><div><button type="button" class="sg-link" data-doc="${d.id}">${esc(nm(d.title))}</button><small class="mono">${esc(ctx.codeOf ? ctx.codeOf(d) : d.code)} · ${esc(ctx.revOf ? ctx.revOf(d, d.versions.length - 1) : d.versions.at(-1).ver)} · ${esc(d.versions.at(-1).date)}</small></div></li>`).join('')}</ul>` : `<p class="bv-muted">${esc(s('noDoc'))}</p>`;
 
     const dateTxt = new Intl.DateTimeFormat(lang() === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+    if (ctx.topEl && AL) { // GIP set: greeting and one-line banner above the dashboard; then À traiter, projects followed, tasks
+      const K = lang() === 'en'
+        ? { ver: ['deliverable to check', 'deliverables to check'], acc: ['deliverable to accept', 'deliverables to accept'], rev: ['deliverable to revise', 'deliverables to revise'], pip: ['PIP opinion or decision', 'PIP opinions or decisions'], val: ['step to validate', 'steps to validate'], susp: ['suspended project', 'suspended projects'], conf: ['dispute over 30 days', 'disputes over 30 days'], rep: ['half-yearly report', 'half-yearly reports'], ppt: ['PPT review', 'PPT reviews'] }
+        : { ver: ['livrable à vérifier', 'livrables à vérifier'], acc: ['livrable à accepter', 'livrables à accepter'], rev: ['livrable à reprendre', 'livrables à reprendre'], pip: ['avis ou décision PIP', 'avis ou décisions PIP'], val: ['étape à valider', 'étapes à valider'], susp: ['projet suspendu', 'projets suspendus'], conf: ['conflit de plus de 30 jours', 'conflits de plus de 30 jours'], rep: ['rapport semestriel', 'rapports semestriels'], ppt: ['examen du PPT', 'examens du PPT'] };
+      const cnt = {}; for (const x of AL) cnt[x.k] = (cnt[x.k] || 0) + 1;
+      const detail = Object.keys(K).filter((k) => cnt[k]).map((k) => `${cnt[k]} ${K[k][cnt[k] > 1 ? 1 : 0]}`).join(', ');
+      const urgent = cnt.conf || cnt.susp;
+      ctx.topEl.innerHTML = `<header class="hm-head"><h2>${esc(s('hello')(first))}</h2><p>${esc(me[lang()])} · ${esc(s('today')(dateTxt))}</p></header>
+        <p class="hm-banner${AL.length ? '' : ' is-none'}${urgent ? ' is-urgent' : ''}" role="status"><span class="hm-dot"></span><span>${esc(AL.length ? s('banner')(AL.length, detail) : s('bannerNone'))}</span>${AL.length ? `<button type="button" class="sg-link" data-jump>${esc(s('seeDetail'))} ↓</button>` : ''}</p>`;
+      el.innerHTML = `<div class="hm-grid hm-strip hm-after">
+        ${card(s('alerts'), AL.length ? `<ul class="hm-list">${AL.map((x) => `<li><span class="hm-dot" style="background:${x.k === 'conf' || x.k === 'susp' ? '#D64545' : x.k === 'pip' || x.k === 'val' ? '#3B5FC0' : '#E0A100'}"></span><div>${x.pid ? `<button type="button" class="sg-link" data-proj="${esc(x.pid)}" data-ptab="quality">${esc(x.txt)}</button>` : `<button type="button" class="sg-link" data-pview="${esc(x.view)}">${esc(x.txt)}</button>`}</div></li>`).join('')}</ul>` : `<p class="bv-muted">${esc(s('noAlert'))}</p>`, '', 'hm-alerts')}
+        ${card(s('projects'), projHtml, ctx.allowed('proj') ? 'proj' : '')}
+        ${card(s('tasks'), taskHtml, ctx.allowed('collab') ? 'collab' : '')}
+      </div>`;
+      return;
+    }
     el.innerHTML = `<header class="hm-head"><h2>${esc(s('hello')(first))}</h2><p>${esc(me[lang()])} · ${esc(s('today')(dateTxt))}</p></header>
       <div class="hm-grid hm-strip">
         ${AL ? card(s('alerts'), AL.length ? `<ul class="hm-list">${AL.slice(0, 7).map((x) => `<li><span class="hm-dot" style="background:${x.k === 'conf' || x.k === 'susp' ? '#D64545' : x.k === 'pip' || x.k === 'val' ? '#3B5FC0' : '#E0A100'}"></span><div>${x.pid ? `<button type="button" class="sg-link" data-proj="${esc(x.pid)}" data-ptab="quality">${esc(x.txt)}</button>` : `<button type="button" class="sg-link" data-pview="${esc(x.view)}">${esc(x.txt)}</button>`}</div></li>`).join('')}</ul>${AL.length > 7 ? `<p class="bv-muted">+ ${AL.length - 7}</p>` : ''}` : `<p class="bv-muted">${esc(s('noAlert'))}</p>`, '') : ''}
@@ -100,6 +116,7 @@ export function createHomeBoard(el, ctx) {
         ${card(s('docs'), docHtml, 'ged')}
       </div>`;
   }
+  if (ctx.topEl) ctx.topEl.addEventListener('click', (e) => { if (e.target.closest('[data-jump]')) { const c = el.querySelector('.hm-alerts'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
   el.addEventListener('click', (e) => {
     const g = e.target.closest('[data-go]'); if (g) { ctx.go(g.dataset.go); return; }
     const p = e.target.closest('[data-proj]'); if (p) { ctx.openProject(p.dataset.proj, p.dataset.ptab); return; }
