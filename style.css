@@ -1246,3 +1246,6 @@ button.gd-chip{cursor:pointer;} button.gd-chip:hover{background:#DCE6F7;}
 .bv-lb-cap{font-size:.86rem; padding:8px 4px 0;}
 .bv-lb-cap p{margin:3px 0;}
 .bv-lb-nav{display:flex; gap:8px; justify-content:flex-end; padding:8px 4px 2px;}
+.sf-alert{margin:8px 0; padding:7px 10px; background:#FDECEC; border-left:4px solid #D64545; color:#7A1F1F; font-size:.82rem; font-weight:600; line-height:1.35;}
+.sf-alert[hidden]{display:none;}
+.sf-ico{color:#D64545; font-weight:700; cursor:help;}

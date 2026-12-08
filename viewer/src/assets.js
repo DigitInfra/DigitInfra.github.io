@@ -2,6 +2,7 @@
 import { kpis } from './charts.js';
 import { MEMBERS } from './store.js';
 import { inHdm, iriOf, defaultIri } from './hdm.js';
+import { safetyAlert, safetyAlertHtml } from './safety.js';
 
 const S = {
   fr: {
@@ -98,7 +99,7 @@ export function createAssetBoard(el, ctx) {
       <tr><th>${esc(s('flood'))}</th><td class="mono">${nf(a.flood, 2)}</td></tr><tr><th>${esc(s('sol'))}</th><td>${esc(tv(a.sol))}</td></tr>
       <tr><th>${esc(s('pop'))}</th><td class="mono">${fmt(a.pop)}</td></tr><tr><th>${esc(s('equip'))}</th><td class="mono">${a.equip}</td></tr>
       <tr><th>${esc(s('flows'))}</th><td class="mono">${a._flows.length ? `${a._flows.length} · ${fmt(Math.round(a._through / 10) * 10)} t/${lang() === 'en' ? 'yr' : 'an'}` : esc(s('none'))}</td></tr></table>` : '';
-    return `${ctxRows}<h5 class="pl-h5">${esc(s('prevH'))}</h5><table class="bv-kv">
+    return `${ctxRows}<h5 class="pl-h5">${esc(s('prevH'))}</h5>${ctx.gip ? safetyAlertHtml({ ...a, note: Number(f.note) }, lang(), esc) : ''}<table class="bv-kv">
       <tr><th>${esc(s('effNow'))}</th><td class="mono">${nf(im.eff * 100)} %</td></tr>
       <tr><th>${esc(s('effAfter'))}</th><td class="mono">${nf(im.eff_rehab * 100)} %</td></tr>
       <tr><th>${esc(s('verdict'))}</th><td><span class="bv-badge" style="--c:${ctx.VERDICT_C[im.verdict]}">${esc(tv(im.verdict))}</span></td></tr>
@@ -122,7 +123,7 @@ export function createAssetBoard(el, ctx) {
         <label class="sd-f"><span class="bv-l">${esc(s('codeF'))}</span><input type="text" data-f="code" value="${esc(f.code)}" maxlength="12"></label>
         <div class="sd-f"><span class="bv-l">${esc(s('posF'))}</span><div class="pl-pos"><span class="mono">${f.lat == null ? esc(s('notPicked')) : esc(s('picked')(f.lat, f.lon))}</span>
           <button type="button" class="bv-btn" data-act="pick">${esc(s('pick'))}</button></div></div>` : ''}
-      <label class="sd-f"><span class="bv-l">${esc(s('note'))}</span><select data-f="note">${[1, 2, 3, 4].map((n) => `<option value="${n}"${Number(f.note) === n ? ' selected' : ''}>${n} — ${esc(tv(['', 'Bon', 'Moyen', 'Dégradé', 'Critique'][n]))}</option>`).join('')}</select>${ctx.gip ? `<small class="pl-hint">${esc(lang() === 'en' ? '4 Critical only if the defect implies an imminent safety risk; otherwise 3 Poor at most.' : '4 Critique uniquement si le désordre implique un risque sécuritaire imminent ; sinon 3 Dégradé au plus.')}</small>` : ''}</label>
+      <label class="sd-f"><span class="bv-l">${esc(s('note'))}</span><select data-f="note">${[1, 2, 3, 4].map((n) => `<option value="${n}"${Number(f.note) === n ? ' selected' : ''}>${n} — ${esc(tv(['', 'Bon', 'Moyen', 'Dégradé', 'Critique'][n]))}</option>`).join('')}</select>${ctx.gip ? `<small class="pl-hint">${esc(lang() === 'en' ? '4 Critical only if the defect implies an imminent safety risk (including a track whose cut isolates villages); otherwise 3 Poor at most.' : '4 Critique uniquement si le désordre implique un risque sécuritaire imminent (y compris une piste dont la coupure isole des villages) ; sinon 3 Dégradé au plus.')}</small>` : ''}</label>
       ${ctx.gip && inHdm(add ? { famille: f.famille } : ctx.assets().find((x) => x.code === form.code) || {}) ? `<label class="sd-f"><span class="bv-l">${esc(s('iriF'))}</span><input type="number" min="0.5" max="30" step="0.1" data-f="iri" value="${esc(f.iri ?? '')}" placeholder="${esc(String(defaultIri({ famille: f.famille || (ctx.assets().find((x) => x.code === form.code) || {}).famille, note: Number(f.note), code: form.code || f.code || '' }) ?? ''))}">
         <small class="pl-hint">${esc(s('iriHint')(String(defaultIri({ famille: f.famille || (ctx.assets().find((x) => x.code === form.code) || {}).famille, note: Number(f.note), code: form.code || f.code || '' }) ?? '—')))}</small></label>` : ''}
       <label class="sd-f"><span class="bv-l">${esc(s('costF'))}</span><input type="number" min="0" step="10000000" data-f="cout" value="${esc(f.cout)}"${insp ? ' disabled' : ''}>
@@ -153,7 +154,7 @@ export function createAssetBoard(el, ctx) {
       <div class="bv-table-wrap sd-wrap"><table class="bv-table pf-table"><thead><tr><th>${esc(s('code'))}</th><th>${esc(s('asset'))}</th><th>${esc(s('fam'))}</th><th>${esc(s('cond'))}</th>${ctx.gip ? '<th class="num">IRI</th>' : ''}
         <th class="num">${esc(s('cost'))}</th><th class="num">${esc(s('tmja'))}</th><th>${esc(s('insp'))}</th><th>${esc(s('status'))}</th><th>${esc(s('act'))}</th></tr></thead><tbody>
         ${A.map((a) => `<tr${form && form.code === a.code ? ' class="pl-cur"' : ''}><td><button type="button" class="sg-link mono" data-go="${esc(a.code)}" title="${esc(s('see'))}">${esc(a.code)}</button></td><td>${esc(tv(a.type))}</td><td>${esc(tv(a.famille))}</td>
-          <td><span class="bv-badge" style="--c:${ETAT_C[a.etat]}">${esc(tv(a.etat))}</span></td>${ctx.gip ? `<td class="num mono">${iriOf(a) == null ? '—' : iriOf(a).toLocaleString(lang() === 'en' ? 'en-GB' : 'fr-FR')}</td>` : ''}<td class="num mono">${fmt(a.cout)}</td><td class="num mono">${a.tmja == null ? '—' : fmt(a.tmja)}</td><td class="mono">${esc(a.inspection || '—')}</td>
+          <td><span class="bv-badge" style="--c:${ETAT_C[a.etat]}">${esc(tv(a.etat))}</span>${ctx.gip && safetyAlert(a, lang()) ? ` <span class="sf-ico" title="${esc(safetyAlert(a, lang()))}" aria-label="${esc(safetyAlert(a, lang()))}">⚠</span>` : ''}</td>${ctx.gip ? `<td class="num mono">${iriOf(a) == null ? '—' : iriOf(a).toLocaleString(lang() === 'en' ? 'en-GB' : 'fr-FR')}</td>` : ''}<td class="num mono">${fmt(a.cout)}</td><td class="num mono">${a.tmja == null ? '—' : fmt(a.tmja)}</td><td class="mono">${esc(a.inspection || '—')}</td>
           <td>${a._added ? `<span class="pl-tag pl-add">${esc(s('sAdd'))}</span>` : a._mod ? `<span class="pl-tag pl-mod">${esc(s('sMod'))}</span>` : `<span class="bv-muted">${esc(s('sOrig'))}</span>`}</td>
           <td>${canEdit ? `<button type="button" class="sg-link" data-edit="${esc(a.code)}">${esc(s('edit'))}</button>` : ''}${a._added && canAdd ? ` · <button type="button" class="sg-link" data-del="${esc(a.code)}">${esc(s('del'))}</button>` : ''}</td></tr>`).join('')}
       </tbody></table></div>

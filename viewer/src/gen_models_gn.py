@@ -33,6 +33,19 @@ for k, txt in {"beton": ["Armatures corrodées avec perte de section importante,
                "appui": ["Appareil d'appui écrasé ou déplacé, risque d'instabilité du tablier"]}.items():
     G.DES[k] = (G.DES[k][0], G.DES[k][1], txt, G.DES[k][3])
 SAFETY = {"beton", "hydro", "chaussee", "metal", "macon", "conduite", "armco", "appui"}
+# A rural track whose cut isolates villages (long yearly closures: no rescue, no medical evacuation) carries an imminent safety
+# risk too: on such tracks the running surface can be rated Critique, with a defect text that says so.
+G.DES["laterite"] = (G.DES["laterite"][0], G.DES["laterite"][1],
+                     ["Bourbiers et ornières profondes, piste coupée en saison des pluies : villages isolés, secours et évacuations impossibles"], G.DES["laterite"][3])
+G.DES["terre"] = (G.DES["terre"][0], G.DES["terre"][1],
+                  ["Plateforme coupée par l'eau : villages isolés, secours et évacuations impossibles"], G.DES["terre"][3])
+ISOLATION_DAYS = 30
+
+
+def isolating(a):
+    """Rural track whose yearly closures (≥ ISOLATION_DAYS days) cut villages off from rescue and medical evacuation."""
+    days = next((k.get("v", 0) for k in a.get("impact", {}).get("kpis", []) if k.get("fr") == "Jours de coupure par an"), 0)
+    return a["type"].startswith("Piste") and days >= ISOLATION_DAYS
 G.UNIT.update({"laterite": 0.8, "terre": 0.6, "fosse": 0.4, "signal": 0.15, "armco": 0.9, "appui": 0.7})
 G.FAM.update({"laterite": "Chaussée", "terre": "Chaussée", "fosse": "Assainissement routier", "signal": "Équipement de sécurité",
               "armco": "Hydraulique", "appui": "Structure"})
@@ -187,7 +200,7 @@ if __name__ == "__main__":
         TYPES[a["type"]](M)
         for el, _, _, _ in M.elements:
             el.Tag = f"{a['code']}-{el.Tag}"
-        vals = G.assign(a, M.elements, cost_key="CoutEstimeGNF", step=1_000_000, safety=SAFETY)
+        vals = G.assign(a, M.elements, cost_key="CoutEstimeGNF", step=1_000_000, safety=SAFETY | ({"laterite", "terre"} if isolating(a) else set()))
         M.finish(os.path.join(OUT, f"{a['code']}.ifc"), vals)
         s = sum(v["CoutEstimeGNF"] for v in vals)
         print(f"{a['code']:6s} {a['type']:34s} n={len(vals):2d} worst={max(v['NoteEtat'] for v in vals)} note={a['note']} cost_ok={s == a['cout']}")

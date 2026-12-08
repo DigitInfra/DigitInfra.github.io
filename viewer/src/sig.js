@@ -2,6 +2,7 @@
 import L from 'leaflet';
 import { createAssistant } from './assistant.js';
 import { iriTxt } from './hdm.js';
+import { safetyAlert, safetyAlertHtml } from './safety.js';
 import { createStore, MEMBERS, ACCESS, useProfileSet, MOA } from './store.js';
 import { impactGN, throughFrom } from './impact_gn.js';
 
@@ -413,6 +414,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       <p class="sg-pop-s">${esc(tv(a.famille))}</p>
       <p><span class="bv-badge" style="--c:${ETAT_C[a.etat]}">${esc(tv(a.etat))}</span>
          <span class="bv-badge" style="--c:${brk(a.score, SCORE_BREAKS)}">${esc(t('score'))} ${a.score}/100 · #${a.rank}</span></p>
+      ${GIP ? safetyAlertHtml(a, lang(), esc) : ''}
       <table class="bv-kv">
         <tr><th>${esc(t('cost'))}</th><td class="mono">${fmt(a.cout)}</td></tr>
         <tr><th>${esc(t('inaction'))}</th><td class="mono">${fmt(a.inaction)}</td></tr>
@@ -644,7 +646,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       }
       if (snap.base === 'none' && !snap.traffic && !snap.facilities) items.push({ label: t('ctxNote'), value: t('noLayer') });
       return {
-        items, scene: sc,
+        items, scene: sc, alert: GIP ? safetyAlert(a, lang()) : null,
         mini: (el) => {
           const mm = L.map(el, { zoomControl: false, attributionControl: false, scrollWheelZoom: false, minZoom: 13, maxZoom: 16 })
             .setView([a.lat, a.lon], 15);

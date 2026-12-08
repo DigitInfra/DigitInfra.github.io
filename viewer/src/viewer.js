@@ -271,10 +271,12 @@ export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraPr
     if (!c) return;
     ui.ctx.hidden = false;
     if (first) {
-      ui.ctx.innerHTML = `<h4 class="bv-h" data-c="h"></h4><div class="bv-mini" data-c="mini"></div><table class="bv-kv" data-c="kv"></table>`;
+      ui.ctx.innerHTML = `<h4 class="bv-h" data-c="h"></h4><p class="sf-alert" role="alert" data-c="alert" hidden></p><div class="bv-mini" data-c="mini"></div><table class="bv-kv" data-c="kv"></table>`;
       if (c.mini) c.mini(ui.ctx.querySelector('[data-c=mini]'));
     }
     ui.ctx.querySelector('[data-c=h]').textContent = t('ctx');
+    const al = ui.ctx.querySelector('[data-c=alert]');
+    al.hidden = !c.alert; al.textContent = c.alert ? `⚠ ${c.alert}` : '';
     ui.ctx.querySelector('[data-c=kv]').innerHTML = c.items.map((it) =>
       `<tr><th>${esc(it.label)}</th><td>${it.color ? `<span class="bv-badge" style="--c:${it.color}">${esc(it.value)}</span>` : esc(it.value)}</td></tr>`).join('');
   }
