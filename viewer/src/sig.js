@@ -27,7 +27,7 @@ const T = {
     floodCls: ['Faible', 'Modéré', 'Élevé', 'Très élevé'], fac: { 'École': 'École', 'Centre de santé': 'Centre de santé', 'Marché': 'Marché' },
     vpj: 'véh./j', hint: 'Cliquez sur un ouvrage ou sur une ligne du tableau.', noTraffic: 'non applicable',
     budgetNote: 'Les ouvrages sont retenus par ordre de score ; un ouvrage qui dépasse le reliquat est sauté au profit des suivants.',
-    navHome: 'Accueil', navPat: 'Patrimoine', subMap: 'Carte', subAssets: 'Registre', subDash: 'Priorisation', myDash: 'Mon tableau de bord', navMap: 'Carte', navDash: 'Scénarios', navProf: 'Tableaux de bord', navAssets: 'Patrimoine', navProj: 'Projets', navCollab: 'Collaboration', spaces: 'Espaces accessibles', views: 'Vues de tableau de bord', noView: 'aucune', search: 'Rechercher un ouvrage', demoBadge: 'Démonstration · données fictives', switchProfile: 'Changer de profil', rights: 'Vos droits', readOnly: 'consultation et commentaires', ranking: 'Classement détaillé', site: 'Site DigitInfra', otherZone: 'Démonstrateur Bénin', menu: 'Menu', tabMap: 'Carte et classement', tabDash: 'Tableau de bord des scénarios', tabProf: 'Vues par profil', tabAssets: 'Patrimoine et mises à jour', tabProj: 'Projets et qualité', tabCollab: 'Espace collaboratif', talk: 'Échanges', pickMsg: 'Cliquez sur la carte pour placer le nouvel ouvrage (Échap pour annuler).', modNote: 'Données mises à jour après la production de la maquette : les coûts des éléments peuvent différer.', addNote: 'Ouvrage ajouté : sa maquette IFC reste à produire.', navGed: 'Documents (GED)', projLayer: 'Projets en cours', projOf: 'Projet en cours', neufL: 'Ouvrage projeté', stepL: 'Étape', progress: 'Avancement des étapes', docsL: 'Documents du projet', noDocs: 'Aucun document.', ver3d: 'Maquette 3D', verPick: 'Version de la maquette', openProj: 'Espace projet', openGed: 'Tous les documents', moreDocs: (n) => `+ ${n} autre(s)`, open3dV: 'Ouvrir la version en 3D',
+    navHome: 'Accueil', navHelp: 'Aide', helpHere: 'Aide sur cet espace', navPat: 'Patrimoine', subMap: 'Carte', subAssets: 'Registre', subDash: 'Priorisation', myDash: 'Mon tableau de bord', navMap: 'Carte', navDash: 'Scénarios', navProf: 'Tableaux de bord', navAssets: 'Patrimoine', navProj: 'Projets', navCollab: 'Collaboration', spaces: 'Espaces accessibles', views: 'Vues de tableau de bord', noView: 'aucune', search: 'Rechercher un ouvrage', demoBadge: 'Démonstration · données fictives', switchProfile: 'Changer de profil', rights: 'Vos droits', readOnly: 'consultation et commentaires', ranking: 'Classement détaillé', site: 'Site DigitInfra', otherZone: 'Démonstrateur Bénin', menu: 'Menu', tabMap: 'Carte et classement', tabDash: 'Tableau de bord des scénarios', tabProf: 'Vues par profil', tabAssets: 'Patrimoine et mises à jour', tabProj: 'Projets et qualité', tabCollab: 'Espace collaboratif', talk: 'Échanges', pickMsg: 'Cliquez sur la carte pour placer le nouvel ouvrage (Échap pour annuler).', modNote: 'Données mises à jour après la production de la maquette : les coûts des éléments peuvent différer.', addNote: 'Ouvrage ajouté : sa maquette IFC reste à produire.', navGed: 'Documents (GED)', projLayer: 'Projets en cours', projOf: 'Projet en cours', neufL: 'Ouvrage projeté', stepL: 'Étape', progress: 'Avancement des étapes', docsL: 'Documents du projet', noDocs: 'Aucun document.', ver3d: 'Maquette 3D', verPick: 'Version de la maquette', openProj: 'Espace projet', openGed: 'Tous les documents', moreDocs: (n) => `+ ${n} autre(s)`, open3dV: 'Ouvrir la version en 3D',
   },
   en: {
     colorBy: 'Colour assets by', base: 'Base layer', none: 'None', traffic: 'Traffic', facilities: 'Facilities',
@@ -50,7 +50,7 @@ const T = {
     floodCls: ['Low', 'Moderate', 'High', 'Very high'], fac: { 'École': 'School', 'Centre de santé': 'Health centre', 'Marché': 'Market' },
     vpj: 'veh./day', hint: 'Click an asset or a table row.', noTraffic: 'not applicable',
     budgetNote: 'Assets are selected by score; an asset exceeding the remaining amount is skipped in favour of the next ones.',
-    navHome: 'Home', navPat: 'Assets', subMap: 'Map', subAssets: 'Register', subDash: 'Prioritisation', myDash: 'My dashboard', navMap: 'Map', navDash: 'Scenarios', navProf: 'Dashboards', navAssets: 'Assets', navProj: 'Projects', navCollab: 'Collaboration', spaces: 'Available spaces', views: 'Dashboard views', noView: 'none', search: 'Search an asset', demoBadge: 'Demonstration · fictitious data', switchProfile: 'Switch profile', rights: 'Your rights', readOnly: 'view and comment', ranking: 'Detailed ranking', site: 'DigitInfra website', otherZone: 'Benin demonstrator', menu: 'Menu', tabMap: 'Map and ranking', tabDash: 'Scenario dashboard', tabProf: 'Profile views', tabAssets: 'Assets and updates', tabProj: 'Projects and quality', tabCollab: 'Collaborative space', talk: 'Discussions', pickMsg: 'Click on the map to place the new asset (Esc to cancel).', modNote: 'Data updated after the model was produced: element costs may differ.', addNote: 'Added asset: its IFC model is still to be produced.', navGed: 'Documents (EDMS)', projLayer: 'Ongoing projects', projOf: 'Ongoing project', neufL: 'Planned asset', stepL: 'Step', progress: 'Step progress', docsL: 'Project documents', noDocs: 'No document.', ver3d: '3D model', verPick: 'Model version', openProj: 'Project space', openGed: 'All documents', moreDocs: (n) => `+ ${n} more`, open3dV: 'Open this version in 3D',
+    navHome: 'Home', navHelp: 'Help', helpHere: 'Help on this space', navPat: 'Assets', subMap: 'Map', subAssets: 'Register', subDash: 'Prioritisation', myDash: 'My dashboard', navMap: 'Map', navDash: 'Scenarios', navProf: 'Dashboards', navAssets: 'Assets', navProj: 'Projects', navCollab: 'Collaboration', spaces: 'Available spaces', views: 'Dashboard views', noView: 'none', search: 'Search an asset', demoBadge: 'Demonstration · fictitious data', switchProfile: 'Switch profile', rights: 'Your rights', readOnly: 'view and comment', ranking: 'Detailed ranking', site: 'DigitInfra website', otherZone: 'Benin demonstrator', menu: 'Menu', tabMap: 'Map and ranking', tabDash: 'Scenario dashboard', tabProf: 'Profile views', tabAssets: 'Assets and updates', tabProj: 'Projects and quality', tabCollab: 'Collaborative space', talk: 'Discussions', pickMsg: 'Click on the map to place the new asset (Esc to cancel).', modNote: 'Data updated after the model was produced: element costs may differ.', addNote: 'Added asset: its IFC model is still to be produced.', navGed: 'Documents (EDMS)', projLayer: 'Ongoing projects', projOf: 'Ongoing project', neufL: 'Planned asset', stepL: 'Step', progress: 'Step progress', docsL: 'Project documents', noDocs: 'No document.', ver3d: '3D model', verPick: 'Model version', openProj: 'Project space', openGed: 'All documents', moreDocs: (n) => `+ ${n} more`, open3dV: 'Open this version in 3D',
   },
 };
 const CRIT = [
@@ -969,6 +969,9 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       collabRef = b;
       return b;
     },
+    help: async () => (await import('./help.js')).createHelpBoard(ui.body_help, {
+      lang, esc, store, access: () => access(), openProject: (id) => openProjectSpace(id), startTour: () => import('./help.js').then((m) => m.startTour(lang)),
+    }),
     ged: async () => {
       await loadCatalog();
       const projList = () => (boards.proj ? boards.proj.ensure() : (store.state.projects || []));
@@ -1070,7 +1073,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
   });
   /* --- application shell (full-screen platform) */
   const access = () => (app && store ? ACCESS[store.me().role] || ACCESS.admin : null);
-  const allowed = (k) => { const a = access(); return !a || a.spaces.includes(k); };
+  const allowed = (k) => { if (k === 'help') return GIP; const a = access(); return !a || a.spaces.includes(k); };
   function applyAccess() {
     if (!app) return;
     for (const b of ui.tabBtns) b.hidden = !allowed(b.dataset.tab);
@@ -1088,6 +1091,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     for (const b of ui.subBtns) b.querySelector('span').textContent = t(SUB[b.dataset.sub]);
     if (ui.dashH) ui.dashH.textContent = t('myDash');
     for (const b of ui.tabBtns) { b.querySelector('span').textContent = t(b.dataset.nav); b.title = t(b.dataset.nav); }
+    if (ui.helpBtn) { ui.helpBtn.title = t('helpHere'); ui.helpBtn.setAttribute('aria-label', t('helpHere')); }
     ui.search.placeholder = t('search'); ui.search.setAttribute('aria-label', t('search'));
     ui.searchList.innerHTML = A.map((a) => `<option value="${esc(a.code)}">${esc(tv(a.type))}</option>`).join('');
     ui.demo.textContent = t('demoBadge'); ui.demo.title = t('disclaimer');
@@ -1135,6 +1139,20 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     document.addEventListener('click', (e) => { if (!e.target.closest('.ga-prof')) { ui.whoMenu.hidden = true; ui.who.setAttribute('aria-expanded', 'false'); } });
     ui.whoMenu.addEventListener('click', (e) => { if (e.target.closest('[data-act=switch]')) { ui.whoMenu.hidden = true; app.onSwitch && app.onSwitch(); } });
     if (store) store.subscribe((w) => { renderShell(); if (w === 'user') applyAccess(); });
+    if (GIP && ui.helpBtn) { // contextual help: opens the help section of the current space
+      const SEC = { home: 'home', map: 'map', assets: 'assets', dash: 'dash', proj: 'proj', collab: 'collab', ged: 'ged', help: 'role' };
+      ui.helpBtn.addEventListener('click', () => { const sec = SEC[tab] || 'role'; showTab('help').then((b) => b && b.open(sec)); });
+    }
+    if (GIP && store) { // guided tour at a profile's first sign-in in this browser
+      const tourKey = () => `gin2co-tour-gip-${store.me().id}`;
+      const maybeTour = () => setTimeout(() => {
+        if (tab !== 'home' || root.closest('[hidden]') || document.querySelector('.tour')) return;
+        try { if (localStorage.getItem(tourKey())) return; localStorage.setItem(tourKey(), '1'); } catch { return; }
+        import('./help.js').then((m) => m.startTour(lang));
+      }, 1200);
+      store.subscribe((w) => { if (w === 'user') maybeTour(); });
+      maybeTour();
+    }
   }
   new MutationObserver(() => {
     renderShell();
@@ -1212,7 +1230,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
 
 const initials = (n) => { const w = n.replace(/[()]/g, ' ').split(/\s+/).filter((x) => x.length > 2 && !/^(fictif|fictive)$/i.test(x)); return (w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2)).toUpperCase(); };
 const TAB_LAB = { map: 'tabMap', dash: 'tabDash', prof: 'tabProf', assets: 'tabAssets', proj: 'tabProj', collab: 'tabCollab' };
-const NAV_LAB = { home: 'navHome', ged: 'navGed', map: 'navMap', dash: 'navDash', prof: 'navProf', assets: 'navAssets', proj: 'navProj', collab: 'navCollab' };
+const NAV_LAB = { help: 'navHelp', home: 'navHome', ged: 'navGed', map: 'navMap', dash: 'navDash', prof: 'navProf', assets: 'navAssets', proj: 'navProj', collab: 'navCollab' };
 const ico = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICONS = {
   home: ico('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
@@ -1223,6 +1241,7 @@ const ICONS = {
   proj: ico('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 12l2 2 4-4"/><path d="M9 17h6"/>'),
   collab: ico('<path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2h-6v-2"/>'),
   ged: ico('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16h5"/>'),
+  help: ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/>'),
 };
 function buildAppUI(root, keys, app = {}) {
   const site = app.siteBase || '';
@@ -1277,6 +1296,7 @@ function buildAppUI(root, keys, app = {}) {
       ${co ? `<div class="ga-co">${co.fr ? `<small><span data-fr-only>${co.fr}</span><span data-en-only>${co.en}</span></small>` : ''}${co.logos.map((l) => `<img src="${l.src}" alt="${l.alt}">`).join('')}</div>` : ''}
       <div class="ga-search"><input type="search" list="ga-codes" data-r="search" autocomplete="off"><datalist id="ga-codes" data-r="searchList"></datalist></div>
       <span class="ga-demo" data-r="demo" tabindex="0"></span>
+      ${GIP ? '<button type="button" class="ga-helpbtn" data-r="helpBtn">?</button>' : ''}
       <div class="lang-toggle ga-lang"><button data-lang-btn="fr" class="active">FR</button><button data-lang-btn="en">EN</button></div>
       <div class="ga-prof"><button type="button" class="ga-who" data-r="who" aria-haspopup="true" aria-expanded="false"></button><div class="ga-menu" data-r="whoMenu" hidden></div></div>
     </header>
@@ -1297,7 +1317,7 @@ function buildAppUI(root, keys, app = {}) {
   return ui;
 }
 function buildUI(root, extras, app) {
-  if (app) return buildAppUI(root, ['map', 'dash', ...extras, 'ged'], app);
+  if (app) return buildAppUI(root, ['map', 'dash', ...extras, 'ged', ...(app.profileSet === 'gip' ? ['help'] : [])], app);
   const wrap = document.createElement('div');
   wrap.className = 'bv sg';
   const keys = ['map', 'dash', ...extras];
