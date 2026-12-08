@@ -1217,3 +1217,7 @@ button.gd-chip{cursor:pointer;} button.gd-chip:hover{background:#DCE6F7;}
   .ga-nav:has([data-tab=help]) .ga-item{min-width:0; flex:1 1 0; padding:6px 2px; font-size:.6rem;}
   .ga-nav:has([data-tab=help]) .ga-item span{overflow:hidden; text-overflow:ellipsis; max-width:100%;}
 }
+.gp-piece{margin:6px 0 10px; font-size:.86rem;}
+.gp-hdmf{max-width:none; margin-top:8px;}
+.gp-hdmf input[type=number]{flex:0 1 120px;}
+.gp-hdmf input[type=text]{flex:1 1 220px;}

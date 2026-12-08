@@ -1,6 +1,7 @@
 // GIN²CO — GIS decision-support demo (Leaflet + OpenStreetMap basemap, fictitious asset data)
 import L from 'leaflet';
 import { createAssistant } from './assistant.js';
+import { iriTxt } from './hdm.js';
 import { createStore, MEMBERS, ACCESS, useProfileSet, MOA } from './store.js';
 import { impactGN, throughFrom } from './impact_gn.js';
 
@@ -212,7 +213,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     const a = {
       code: def.code, name: `${def.type} ${def.code}`, famille: def.famille, type: def.type, lat: def.lat, lon: def.lon,
       note: def.note, etat: NOTE_ETAT[def.note], annee: def.annee || '—', cout: def.cout, financement: def.financement,
-      tmja: def.tmja, pop: cx.pop, flood: cx.flood, sol: cx.sol, equip: cx.equip, inspection: def.inspection, obs: def.obs || '',
+      tmja: def.tmja, pop: cx.pop, flood: cx.flood, sol: cx.sol, equip: cx.equip, inspection: def.inspection, obs: def.obs || '', iri: def.iri ?? null,
       _added: true, _through: through, _hh: through / 3.2, _flows: cx.flows.map((f) => ({ id: f.id, t: f.t })),
       _origin: cx.flows.length ? { fr: names('bname'), en: names('bname_en') } : null,
     };
@@ -224,7 +225,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     Object.assign(a, { _through: throughFrom(a), _hh: a.impact.hh, _hhKpi: (a.impact.kpis[3] || {}).v, _flows: a.impact.flows, _origin: o ? { fr: o.txt, en: o.txt_en } : null });
   }
   function applyFields(a, f) {
-    for (const k of ['note', 'cout', 'tmja', 'inspection', 'financement', 'obs']) if (f[k] !== undefined) a[k] = f[k];
+    for (const k of ['note', 'cout', 'tmja', 'inspection', 'financement', 'obs', 'iri']) if (f[k] !== undefined) a[k] = f[k];
     a.etat = NOTE_ETAT[a.note];
     if (GN) Object.assign(a, impactGN(a));
   }
@@ -415,6 +416,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
         <tr><th>${esc(t('source'))}</th><td>${esc(tv(a.financement))}</td></tr>
         <tr><th>${esc(t('fin'))}</th><td>${a.funded ? esc(t('yes')) : esc(t('no'))}</td></tr>
         <tr><th>${esc(t('tmja'))}</th><td class="mono">${a.tmja == null ? esc(t('noTraffic')) : fmt(a.tmja)}</td></tr>
+        ${GIP ? `<tr><th>IRI</th><td class="mono">${esc(iriTxt(a, lang()))}</td></tr>` : ''}
         <tr><th>${esc(t('pop'))}</th><td class="mono">${fmt(a.pop)}</td></tr>
         <tr><th>${esc(t('flood'))}</th><td>${esc(floodCls(a.flood))}</td></tr>
         <tr><th>${esc(t('sol'))}</th><td>${esc(tv(a.sol))}</td></tr>
@@ -888,7 +890,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     const out = [];
     for (const code of p.codes) {
       const a = ALL.find((x) => x.code === code); if (!a) continue;
-      const f = { inspection: ym, obs: `${lang() === 'en' ? 'Works received under' : 'Travaux réceptionnés au titre de'} ${p.code}` };
+      const f = { inspection: ym, iri: null, obs: `${lang() === 'en' ? 'Works received under' : 'Travaux réceptionnés au titre de'} ${p.code}` };
       if (a.note !== 1) { f.note = 1; f.cout = Math.round(a.cout * 0.65 / (0.35 + 0.3 * a.note) / 1e7) * 1e7; }
       const d = store.state.added.find((x) => x.code === code);
       if (d) Object.assign(d, f); else store.state.edits[code] = { ...(store.state.edits[code] || {}), ...f };
@@ -926,7 +928,8 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       const typesOf = (fam) => [...new Set(ORIG.filter((a) => a.famille === fam).map((a) => a.type))];
       return (await import('./assets.js')).createAssetBoard(ui.body_assets, {
         lang, tv, fmt, money, esc, Z, ETAT_C, VERDICT_C, store, FAM_C: () => FAM_C, FIN_C: () => FIN_C,
-        assets: () => A, typesOf, preview: previewAsset, contextAt, focus: focusMap,
+        assets: () => A, typesOf, preview: previewAsset, contextAt, focus: focusMap, gip: GIP,
+        projectOf: (code) => { const p = projOfAsset(code); return p ? p.code || p.id : ''; },
         saveEdit: (code, fields, what) => {
           const d = store.state.added.find((x) => x.code === code);
           if (d) Object.assign(d, fields); else store.state.edits[code] = { ...(store.state.edits[code] || {}), ...fields };

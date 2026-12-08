@@ -8,6 +8,7 @@ import { STEPS, PHASES, plan, worksChecks, CST, L, pcode } from './projects.js';
 import { MEMBERS, ACTOR } from './store.js';
 import { createPPT } from './ppt.js';
 import { createCCIP } from './ccip.js';
+import { inHdm } from './hdm.js';
 
 export const MIN = { tp: 'MTP', agri: 'MAG' };
 export const ALIGN = {
@@ -17,7 +18,7 @@ export const ALIGN = {
 };
 const DST = { s0: '#8A9BB0', s1: '#3B5FC0', ver: '#0E9AA5', a1: '#2E9E6B', arch: '#6B7280' };
 const AV_C = { conf: '#2E9E6B', res: '#E0A100', nc: '#D64545', fav: '#2E9E6B', def: '#D64545', ins: '#2E9E6B', ajourn: '#E0A100', rejet: '#D64545' };
-export const GIP_VER = 3; // bump to reseed the stored projects (asset edits are kept)
+export const GIP_VER = 4; // bump to reseed the stored projects (asset edits are kept)
 const idx = (k) => STEPS.findIndex((x) => x.k === k);
 const SEED_DAY = '2026-11-30';
 
@@ -123,7 +124,7 @@ function seed(assets) {
     const p = { id: o.id, code: o.code, name: o.name, codes: o.codes, moa: o.moa, start: o.start, step: o.upto, pct: 0, steps, hist: [], grand: !!o.grand, team: o.team || ['m13'],
       align: o.align || 'autre', alignOk: o.upto > idx('faisa'), neuf: o.neuf || null, avis, avisHist: [], susp: null, closed: null, rejected: null,
       fin: { src: o.ptf ? 'ptf' : 'bnd', ptf: o.ptf || null, annee: o.upto > pipI ? Number((avis.dgip ? avis.dgip.when : dates[pipI + 1]).slice(0, 4)) : null, inscrit: 0, engage: 0, decaisse: 0, ...(o.fin || {}) },
-      fiche: { obj: o.obj || '', compl: o.compl || '', risk: o.risk || '', cout: o.cout || 0 }, anneeCible: o.anneeCible || null };
+      fiche: { obj: o.obj || '', compl: o.compl || '', risk: o.risk || '', cout: o.cout || 0 }, anneeCible: o.anneeCible || null, hdm: o.hdm || null };
     if (p.fin.annee && !p.fin.inscrit) p.fin.inscrit = cost(o.codes) || p.fiche.cout;
     if (o.partial) o.partial(p, steps[o.upto]);
     return p;
@@ -142,7 +143,7 @@ function seed(assets) {
         ];
         s.c = s.c.map((c, i) => ({ s: ['ok', 'ok', 'res', 'todo'][i] || 'todo', note: i === 2 ? 'Réserve ACGP : appareils d’appui posés avec un défaut de calage côté aval ; reprise planifiée avant le 15/12.' : '' }));
       } }),
-    mk({ id: 'P3', code: 'MTP-25-002', name: L('Renforcement de la section RN-03', 'Strengthening of road section RN-03'), codes: ['RN-03'], moa: 'tp', start: '2025-01', upto: idx('dao'), grand: true, team: ['m13'], align: 'autre', ptf: 'Banque mondiale',
+    mk({ id: 'P3', hdm: { van: 6100000000, trie: 17.2, scen: 'Renforcement en béton bitumineux, comparé à l’entretien courant seul', when: '2025-08-20', by: NAME.btap }, code: 'MTP-25-002', name: L('Renforcement de la section RN-03', 'Strengthening of road section RN-03'), codes: ['RN-03'], moa: 'tp', start: '2025-01', upto: idx('dao'), grand: true, team: ['m13'], align: 'autre', ptf: 'Banque mondiale',
       fin: { engage: 900000000, decaisse: 800000000 }, obj: 'Remettre la chaussée à niveau sur la section la plus dégradée de l’axe.',
       partial: (p, s) => { s.d[0] = { st: 's1', idx: 1, vi: 0, av: [], acc: null }; s.c[1] = { s: 'todo', note: 'Contrôle ACGP de la procédure avant l’avis de non-objection du partenaire.' }; } }),
     mk({ id: 'P2', code: 'MTP-26-001', name: L('Remplacement des buses OA-02 et OA-04', 'Replacing culverts OA-02 and OA-04'), codes: ['OA-02', 'OA-04'], moa: 'tp', start: '2026-01', upto: idx('apd'), team: ['m13', 'm7'], align: 'autre',
@@ -155,7 +156,7 @@ function seed(assets) {
         ];
         s.c = s.c.map((c, i) => ({ s: i === 1 ? 'nc' : i === 0 ? 'ok' : 'todo', note: i === 1 ? 'Propriétés d’état et de coût absentes sur 6 éléments de la maquette.' : '' }));
       } }),
-    mk({ id: 'P5', code: 'MTP-26-002', name: L('Remise à niveau de l’axe RN-05 / RN-07', 'Upgrading of the RN-05 / RN-07 axis'), codes: ['RN-05', 'RN-07'], moa: 'tp', start: '2026-01', upto: pi, grand: true, team: ['m13'], align: 'rabat', ptf: 'BID',
+    mk({ id: 'P5', hdm: { van: 21400000000, trie: 24.8, scen: 'Rechargement et reprise de l’assainissement, comparé au statu quo', when: '2026-11-12', by: NAME.btap }, code: 'MTP-26-002', name: L('Remise à niveau de l’axe RN-05 / RN-07', 'Upgrading of the RN-05 / RN-07 axis'), codes: ['RN-05', 'RN-07'], moa: 'tp', start: '2026-01', upto: pi, grand: true, team: ['m13'], align: 'rabat', ptf: 'BID',
       obj: 'Remettre à niveau l’axe de rabattement des flux vers le corridor ; supprimer les coupures de la section en remblai sur zone basse.', risk: 'Section en remblai sur vases : tassements ; emprises à libérer.',
       partial: (p) => { p.avis = { btap: { v: 'fav', by: NAME.btap, when: '2026-11-18', motif: 'Maturité suffisante ; étude de faisabilité et APD complets.' }, acgp: { v: 'conf', by: NAME.acgp, when: '2026-11-25', motif: 'Études et estimation contrôlées.' } }; } }),
     mk({ id: 'P4', code: 'MAG-26-001', name: L('Aménagement de la piste PR-07', 'Upgrading of rural track PR-07'), codes: ['PR-07'], moa: 'agri', start: '2026-07', upto: idx('faisa'), team: ['m13'], align: 'desenc',
@@ -191,6 +192,10 @@ export function createProjectBoard(el, ctx) {
   const openIssues = (p) => p.steps.reduce((acc, st) => acc + st.c.filter((c) => c.s === 'nc' || c.s === 'res').length, 0);
   const validatedCount = (p) => p.steps.filter((x) => x.v).length;
   const closed = (p) => !!(p.closed || p.rejected);
+  const hdmScope = (p) => { const A_ = p.codes.map(assetOf).filter(Boolean); return { inn: A_.filter(inHdm), out: A_.filter((a) => !inHdm(a)), neufOut: !!(p.neuf && p.neuf.famille === 'Ouvrages d’art') }; };
+  const canHdm = (p) => !closed(p) && (store.can('avisBTAP') || store.can('manageProject'));
+  const hdmLine = (p) => { const L_ = lang() === 'en', h = p.hdm; if (!h) return '';
+    return `${L_ ? 'NPV' : 'VAN'} <b class="mono">${esc(money(h.van))}</b> · ${L_ ? 'EIRR' : 'TRIE'} <b class="mono">${esc(h.trie.toLocaleString(L_ ? 'en-GB' : 'fr-FR'))} %</b> · ${esc(h.scen)} <small class="bv-muted">(${esc(h.by)}, <span class="mono">${esc(h.when)}</span>)</small>`; };
   const phaseOf = (p) => (p.closed ? 4 : STEPS[Math.min(p.step, STEPS.length - 1)].ph);
   const inPIP = (p) => !!(p.avis && p.avis.dgip && p.avis.dgip.v === 'ins');
   const rev = (d) => (d.st === 'a1' || d.st === 'arch' ? 'C01' : `P${String(d.idx).padStart(2, '0')}`);
@@ -214,7 +219,7 @@ export function createProjectBoard(el, ctx) {
     newProject: (o) => {
       const p = { id: `P${projects().length + 1}${Date.now() % 1000}`, code: o.code, name: o.name, codes: o.codes, moa: o.moa, start: today().slice(0, 7), step: 0, pct: 0, steps: blankSteps(o.codes.map((c) => (assetOf(c) || {}).type).filter(Boolean).concat(o.neuf ? [o.neuf.type] : [])),
         hist: [], grand: false, team: ['m13'], align: o.align || 'autre', alignOk: false, neuf: o.neuf || null, avis: {}, avisHist: [], susp: null, closed: null, rejected: null,
-        fin: { src: 'bnd', ptf: null, annee: null, inscrit: 0, engage: 0, decaisse: 0 }, fiche: { obj: '', compl: '', risk: '', cout: o.cout || 0 }, anneeCible: o.annee };
+        fin: { src: 'bnd', ptf: null, annee: null, inscrit: 0, engage: 0, decaisse: 0 }, fiche: { obj: '', compl: '', risk: '', cout: o.cout || 0 }, anneeCible: o.annee, hdm: null };
       projects().push(p); return p;
     },
     render: () => render(),
@@ -293,7 +298,12 @@ export function createProjectBoard(el, ctx) {
       </section>`;
     };
     const okAvis = a.btap && ['fav', 'res'].includes(a.btap.v) && a.acgp && a.acgp.v === 'conf';
+    const L_ = lang() === 'en', sc = hdmScope(p);
+    const piece = sc.inn.length ? (p.hdm ? `<p class="gp-piece">${esc(L_ ? 'Supporting document — HDM economic appraisal:' : 'Pièce — évaluation économique HDM :')} ${hdmLine(p)}</p>`
+      : `<p class="gp-piece pj-warn">${esc(L_ ? `HDM economic appraisal not entered for the road sections (${sc.inn.map((x) => x.code).join(', ')}); see the project sheet.` : `Évaluation économique HDM non renseignée pour les sections routières (${sc.inn.map((x) => x.code).join(', ')}) ; voir la fiche projet.`)}</p>`)
+      : `<p class="gp-piece bv-muted">${esc(L_ ? 'No road section: HDM appraisal not applicable; GIN²CO impact analysis in the project sheet.' : 'Aucune section routière : évaluation HDM sans objet ; analyse d’impact GIN²CO dans la fiche projet.')}</p>`;
     return `<h5 class="pl-h5">${esc(s('gateH'))}</h5><p class="cc-note">${esc(s('gateIntro'))}</p>
+      ${piece}
       <div class="ps-grid gp-gate">${card('btap', s('avisBTAP'), 'avisBTAP', ['fav', 'res', 'def'], true)}${card('acgp', s('avisACGP'), 'avisACGP', ['conf', 'nc'], true)}${card('dgip', s('decDGIP'), 'decidePIP', ['ins', 'ajourn', 'rejet'], okAvis, s('dgipWait'))}</div>
       ${(p.avisHist || []).length ? `<p class="bv-muted">${esc(lang() === 'en' ? 'Earlier passages at the gate:' : 'Passages antérieurs à la porte :')} ${p.avisHist.map((h) => Object.entries(h).map(([k, v]) => `${act(k)} ${s('gv')[v.v]} (${v.when})`).join(', ')).join(' | ')}</p>` : ''}`;
   }
@@ -386,6 +396,13 @@ export function createProjectBoard(el, ctx) {
       ${row(L_ ? 'Result indicators' : 'Indicateurs de résultats', p.neuf ? `${L_ ? 'Flows that would use the crossing' : 'Flux qui emprunteraient le franchissement'} : ${esc(ctx.fmt(through))} t/${L_ ? 'yr' : 'an'} ${H}` : `${L_ ? 'Efficiency before → after' : 'Efficacité avant → après'} : ${esc(effTxt)}<br>${L_ ? 'Closure days' : 'Jours de coupure'} : ${esc(cut)}<br>${L_ ? 'Tonnage carried' : 'Tonnage acheminé'} : ${esc(ctx.fmt(ton))} t/${L_ ? 'yr' : 'an'}`, L_ ? 'impact (register)' : 'impact (registre)')}
       ${row(L_ ? 'Risks' : 'Risques', `${p.neuf && cx ? `${L_ ? 'Flood hazard' : 'Aléa inondation'} ${Math.round(cx.flood * 100)} % · ${esc(tv(cx.sol))}` : A_.map((x) => `${x.code} : ${L_ ? 'flood' : 'aléa'} ${Math.round(x.flood * 100)} % · ${esc(tv(x.sol))}`).join(' ; ')}<br>${txt('risk')}`, `${S2.map} + ${S2.sect}`)}
       ${p.neuf && cx ? row(L_ ? 'Territorial context' : 'Contexte territorial', `${L_ ? 'Population (600 m)' : 'Population (maille 600 m)'} ${esc(ctx.fmt(cx.pop))} · ${L_ ? 'facilities within 500 m' : 'équipements à 500 m'} ${cx.equip} · ${L_ ? 'traffic' : 'trafic'} ${cx.tmjaHint == null ? '—' : esc(ctx.fmt(cx.tmjaHint))} · ${L_ ? 'flows' : 'flux'} ${cx.flows.length} ${H}`, S2.map) : ''}
+      ${(() => { const sc = hdmScope(p);
+        const form = canHdm(p) && (sc.inn.length) ? `<div class="gp-av gp-hdmf"><input type="number" step="0.1" data-hdm="van" placeholder="${esc(L_ ? 'NPV (bn GNF)' : 'VAN (Md GNF)')}" value="${p.hdm ? p.hdm.van / 1e9 : ''}"><input type="number" step="0.1" data-hdm="trie" placeholder="${esc(L_ ? 'EIRR (%)' : 'TRIE (%)')}" value="${p.hdm ? p.hdm.trie : ''}"><input type="text" data-hdm="scen" maxlength="160" placeholder="${esc(L_ ? 'Option retained (vs. base case)' : 'Scénario retenu (comparé au scénario de référence)')}" value="${esc(p.hdm ? p.hdm.scen : '')}"><button type="button" class="bv-btn" data-hdmsave>${esc(L_ ? 'Record' : 'Enregistrer')}</button></div><p class="pl-err" data-hdmerr role="alert"></p>` : '';
+        const val = sc.inn.length ? `${p.hdm ? hdmLine(p) : `<span class="bv-muted">${esc(L_ ? 'Not entered yet' : 'Non renseignée')}</span>`}${form}` : `<span class="bv-muted">${esc(L_ ? 'Not applicable: no road section in this project' : 'Sans objet : aucune section routière dans ce projet')}</span>`;
+        const outs = [...sc.out.map((x) => `${x.code} (${tv(x.type)})`), ...(sc.neufOut ? [`${s('neufL')} (${tv(p.neuf.type)})`] : [])];
+        const comp = `${outs.length ? `${esc(L_ ? 'Structures, whose deterioration HDM does not model' : 'Ouvrages d’art, dont HDM ne modélise pas la dégradation')} : ${esc(outs.join(' ; '))} — ${esc(L_ ? 'followed by condition rating, cost of inaction and 3D model' : 'suivis par la note d’état, le coût de l’inaction et la maquette 3D')}.<br>` : ''}${esc(L_ ? 'Farm flows and households served (beneficiaries above), not covered by HDM road user costs.' : 'Flux agricoles et ménages desservis (bénéficiaires ci-dessus), non couverts par les coûts d’usagers de HDM.')}<br>${esc(L_ ? `Governance and traceability: ${Object.keys(p.avis || {}).length} gate opinion(s), ${p.hist.length} journal entr${p.hist.length > 1 ? 'ies' : 'y'}.` : `Gouvernance et traçabilité : ${Object.keys(p.avis || {}).length} avis à la porte PIP, ${p.hist.length} entrée(s) au journal.`)}`;
+        return row(L_ ? 'Economic appraisal (HDM)' : 'Évaluation économique (HDM)', val, L_ ? 'HDM study (fictitious)' : 'étude HDM (fictive)') + row(L_ ? 'Beyond HDM (GIN²CO)' : 'Hors périmètre HDM (GIN²CO)', comp, 'GIN²CO');
+      })()}
       ${row(s('avisBTAP'), av('btap'), 'BTAP')}
       ${row(s('avisACGP'), av('acgp'), 'ACGP')}
       ${row(s('decDGIP'), av('dgip'), 'DGIP')}
@@ -505,6 +522,13 @@ export function createProjectBoard(el, ctx) {
       p.susp = { by: store.me().name, when: store.stamp().slice(0, 10), motif: m }; hist(p, s('logSusp')(m)); commit(); return;
     }
     if (e.target.closest('[data-lift]')) { p.susp = null; hist(p, s('logLift')); commit(); return; }
+    if (e.target.closest('[data-hdmsave]')) {
+      const g = (k) => el.querySelector(`[data-hdm="${k}"]`).value.trim();
+      const van = Number(g('van').replace(',', '.')), trie = Number(g('trie').replace(',', '.')), scen = g('scen');
+      if (!g('van') || !g('trie') || !scen || !Number.isFinite(van) || !Number.isFinite(trie)) { el.querySelector('[data-hdmerr]').textContent = lang() === 'en' ? 'Enter the NPV, the EIRR and the option retained.' : 'Indiquez la VAN, le TRIE et le scénario retenu.'; return; }
+      p.hdm = { van: Math.round(van * 1e9), trie, scen, when: store.stamp().slice(0, 10), by: store.me().name };
+      hist(p, lang() === 'en' ? `HDM appraisal recorded: NPV ${money(p.hdm.van)}, EIRR ${trie} %` : `Évaluation HDM enregistrée : VAN ${money(p.hdm.van)}, TRIE ${trie} %`); commit(); return;
+    }
     if (e.target.closest('[data-alignok]')) { p.alignOk = true; hist(p, lang() === 'en' ? 'Strategic alignment confirmed by BTAP' : 'Alignement stratégique confirmé par le BTAP'); commit(); return; }
     if (e.target.closest('[data-validate]')) {
       p.steps[p.step].v = { by: store.me().name, when: store.stamp() };
