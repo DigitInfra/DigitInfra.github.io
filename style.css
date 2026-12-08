@@ -1221,3 +1221,15 @@ button.gd-chip{cursor:pointer;} button.gd-chip:hover{background:#DCE6F7;}
 .gp-hdmf{max-width:none; margin-top:8px;}
 .gp-hdmf input[type=number]{flex:0 1 120px;}
 .gp-hdmf input[type=text]{flex:1 1 220px;}
+/* reports */
+.rp{max-width:1100px;}
+.rp-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; margin-bottom:18px;}
+.rp-card{display:flex; flex-direction:column; padding:14px 16px;}
+.rp-card header{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+.rp-card p{font-size:.86rem; margin:6px 0;}
+.rp-card .rp-go{margin-top:auto; max-width:none; padding-top:8px;}
+.rp-card .rp-go select{flex:1 1 160px;}
+.rp-fmt{font-size:.68rem; font-weight:700; padding:2px 8px; border-radius:8px; white-space:nowrap;}
+.rp-docx{background:#E3EBFA; color:#2D4A99;}
+.rp-xlsx{background:#E6F5EE; color:#1F7A50;}
+.rp-card.is-pre{outline:2px solid #E0A100;}

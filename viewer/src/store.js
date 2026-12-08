@@ -90,13 +90,17 @@ export const ACTOR = {
   sect: { fr: 'Ministère sectoriel', en: 'Sector ministry' }, btap: { fr: 'BTAP', en: 'BTAP' }, acgp: { fr: 'ACGP', en: 'ACGP' }, dgip: { fr: 'DGIP', en: 'DGIP' },
   ccip: { fr: 'CCIP', en: 'CCIP' }, gouv: { fr: 'Gouvernance', en: 'Governance' }, ptf: { fr: 'Partenaire financier', en: 'Financial partner' },
   bet: { fr: 'Bureau d’études', en: 'Design consultant' }, entreprise: { fr: 'Entreprise', en: 'Contractor' }, controle: { fr: 'Bureau de contrôle', en: 'Supervision engineer' },
+  ageroute: { fr: 'AGEROUTE (maître d’ouvrage délégué)', en: 'AGEROUTE (delegated project owner)' }, ansr: { fr: 'Agence nationale de surveillance des routes', en: 'National road monitoring agency' },
   admin: { fr: 'Administration', en: 'Administration' },
 };
 const GIP = {
   members: [
     { id: 'm1', name: 'Fatoumata Camara', role: 'sect', level: 4, org: 'MTP', perim: 'tp', fr: 'Ministère des Travaux publics — directrice du patrimoine', en: 'Ministry of Public Works — asset director' },
     { id: 'm2', name: 'Ibrahima Sow', role: 'sect', level: 4, org: 'MTP', perim: 'tp', fr: 'Ministère des Travaux publics — BSD, ingénieur d’entretien', en: 'Ministry of Public Works — strategy office, maintenance engineer' },
+    { id: 'm17', name: 'Mohamed Keïta', role: 'sect', level: 4, org: 'DNI', perim: 'tp', fr: 'Direction nationale des infrastructures — programmation et suivi technique des projets routiers', en: 'National directorate of infrastructure — programming and technical monitoring of road projects' },
     { id: 'm12', name: 'Mamadou Sylla', role: 'sect', level: 4, org: 'MAG', perim: 'agri', fr: 'Ministère de l’Agriculture — BSD, chargé des pistes rurales', en: 'Ministry of Agriculture — strategy office, rural tracks' },
+    { id: 'm18', name: 'Mariam Soumah', role: 'ageroute', level: 4, org: 'AGEROUTE', perim: 'mod', fr: 'AGEROUTE — cheffe de projet, maîtrise d’ouvrage déléguée (passation, travaux, réceptions)', en: 'AGEROUTE — project manager, delegated project ownership (procurement, works, acceptance)' },
+    { id: 'm19', name: 'Alseny Camara', role: 'ansr', level: 3, org: 'ANSR', perim: 'all', fr: 'Agence nationale de surveillance des routes — inspections et état du réseau', en: 'National road monitoring agency — inspections and network condition' },
     { id: 'm5', name: 'Aminata Touré', role: 'btap', level: 3, org: 'BTAP', perim: 'all', fr: 'BTAP — chargée de la maturation des projets', en: 'BTAP — project preparation officer' },
     { id: 'm4', name: 'Jean Haba', role: 'acgp', level: 3, org: 'ACGP', perim: 'all', fr: 'ACGP — ingénieur chargé du contrôle de conformité', en: 'ACGP — compliance control engineer' },
     { id: 'm14', name: 'Oumar Bangoura', role: 'dgip', level: 3, org: 'DGIP', perim: 'all', fr: 'DGIP — chef de division programmation et suivi', en: 'DGIP — head of programming and monitoring' },
@@ -114,6 +118,8 @@ const GIP = {
   access: {
     sect: { spaces: ['home', 'map', 'assets', 'dash', 'proj', 'collab', 'ged'], views: ['mo', 'tech'] },
     btap: { spaces: ['home', 'map', 'assets', 'dash', 'proj', 'collab', 'ged'], views: ['mo'] },
+    ageroute: { spaces: ['home', 'map', 'assets', 'dash', 'proj', 'collab', 'ged'], views: ['mo', 'tech'] },
+    ansr: { spaces: ['home', 'map', 'assets', 'dash', 'proj', 'collab', 'ged'], views: ['tech', 'audit'] },
     acgp: { spaces: ['home', 'map', 'assets', 'proj', 'collab', 'ged'], views: ['audit', 'tech'] },
     dgip: { spaces: ['home', 'map', 'assets', 'dash', 'proj', 'collab', 'ged'], views: ['ministre'] },
     ccip: { spaces: ['home', 'map', 'assets', 'proj', 'collab', 'ged'], views: ['ministre'] },
@@ -125,12 +131,12 @@ const GIP = {
     admin: { spaces: ['home', 'map', 'assets', 'dash', 'proj', 'collab', 'ged'], views: ['ministre', 'mo', 'tech', 'bailleur', 'audit'] },
   },
   rights: {
-    editAsset: ['sect'], addAsset: ['sect'], manageData: ['admin'], manageProject: ['sect'],
+    editAsset: ['sect'], inspect: ['ansr'], addAsset: ['sect'], manageData: ['admin'], manageProject: ['sect'], delegate: ['ageroute'],
     proposeIdea: ['sect', 'btap'], keepPPT: ['btap'], avisBTAP: ['btap'], avisACGP: ['acgp'], suspend: ['acgp'], decidePIP: ['dgip'],
-    reportProgress: ['sect', 'entreprise'], publishReport: ['dgip'], seizeCCIP: ['sect', 'btap', 'acgp', 'dgip'], arbitrate: ['ccip'],
-    checkQuality: ['sect', 'acgp', 'controle'], assignTask: ['sect', 'btap', 'acgp', 'bet', 'controle'],
-    uploadDoc: ['sect', 'btap', 'acgp', 'dgip', 'ccip', 'bet', 'entreprise', 'controle'], publishDoc: ['sect', 'dgip', 'ccip'],
-    comment: ['sect', 'btap', 'acgp', 'dgip', 'ccip', 'gouv', 'ptf', 'bet', 'entreprise', 'controle'],
+    reportProgress: ['sect', 'ageroute', 'entreprise'], publishReport: ['dgip'], seizeCCIP: ['sect', 'ageroute', 'btap', 'acgp', 'dgip'], arbitrate: ['ccip'],
+    checkQuality: ['sect', 'acgp', 'controle'], assignTask: ['sect', 'ageroute', 'btap', 'acgp', 'bet', 'controle'],
+    uploadDoc: ['sect', 'ageroute', 'ansr', 'btap', 'acgp', 'dgip', 'ccip', 'bet', 'entreprise', 'controle'], publishDoc: ['sect', 'ageroute', 'dgip', 'ccip'],
+    comment: ['sect', 'ageroute', 'ansr', 'btap', 'acgp', 'dgip', 'ccip', 'gouv', 'ptf', 'bet', 'entreprise', 'controle'],
   },
 };
 export let PROFILE_SET = 'default';

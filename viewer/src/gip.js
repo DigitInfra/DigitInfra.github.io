@@ -18,8 +18,11 @@ export const ALIGN = {
 };
 const DST = { s0: '#8A9BB0', s1: '#3B5FC0', ver: '#0E9AA5', a1: '#2E9E6B', arch: '#6B7280' };
 const AV_C = { conf: '#2E9E6B', res: '#E0A100', nc: '#D64545', fav: '#2E9E6B', def: '#D64545', ins: '#2E9E6B', ajourn: '#E0A100', rejet: '#D64545' };
-export const GIP_VER = 4; // bump to reseed the stored projects (asset edits are kept)
+export const GIP_VER = 5; // bump to reseed the stored projects (asset edits are kept)
 const idx = (k) => STEPS.findIndex((x) => x.k === k);
+// delegated project ownership (AGEROUTE for road projects): it takes the sector ministry's place for procurement, works and
+// provisional acceptance; the ministry keeps identification, formulation, final acceptance and maintenance
+export const need = (p, i, r) => (r === 'sect' && p && p.mod && STEPS[i].ph === 3 && STEPS[i].k !== 'rd' ? p.mod : r);
 const SEED_DAY = '2026-11-30';
 
 const S = {
@@ -94,13 +97,13 @@ const S = {
 };
 
 /* --- seed: 6 projects (the 7th code, MAG-26-002, is an idea in the PPT) */
-const NAME = { sect: { tp: 'Fatoumata Camara', agri: 'Mamadou Sylla' }, btap: 'Aminata Touré', acgp: 'Jean Haba', dgip: 'Oumar Bangoura', ccip: 'Secrétariat du CCIP (fictif)', controle: 'Bureau de contrôle (fictif)', entreprise: 'Entreprise de travaux (fictive)', bet: 'Bureau d’études (fictif)' };
+const NAME = { ageroute: 'Mariam Soumah', ansr: 'Alseny Camara', sect: { tp: 'Fatoumata Camara', agri: 'Mamadou Sylla' }, btap: 'Aminata Touré', acgp: 'Jean Haba', dgip: 'Oumar Bangoura', ccip: 'Secrétariat du CCIP (fictif)', controle: 'Bureau de contrôle (fictif)', entreprise: 'Entreprise de travaux (fictive)', bet: 'Bureau d’études (fictif)' };
 export const whoOf = (role, moa = 'tp') => (role === 'sect' ? NAME.sect[moa] : NAME[role] || role);
 const blankDeliv = (def) => def.deliv.map(() => ({ st: 's0', idx: 1, vi: 0, av: [], acc: null }));
 export function blankSteps(types) {
   return STEPS.map((st) => ({ d: blankDeliv(st), c: (st.checks || worksChecks(types)).map(() => ({ s: 'todo', note: '' })), v: null }));
 }
-const accepted = (def, i, moa, when) => def.deliv.map((d) => ({ st: 'a1', idx: 1, vi: d.ver.length, av: d.ver.map((r) => ({ role: r, v: 'conf', by: whoOf(r, moa), when, motif: '' })), acc: { by: whoOf(d.acc, moa), when } }));
+const accepted = (def, i, moa, when, mod) => def.deliv.map((d) => ({ st: 'a1', idx: 1, vi: d.ver.length, av: d.ver.map((r) => ({ role: r, v: 'conf', by: whoOf(r, moa), when, motif: '' })), acc: { by: whoOf(need({ mod }, i, d.acc), moa), when } }));
 
 function seed(assets) {
   const byCode = Object.fromEntries(assets.map((a) => [a.code, a]));
@@ -111,9 +114,9 @@ function seed(assets) {
     const dates = plan(o.start);
     for (let i = 0; i < o.upto; i++) {
       const when = `${dates[i + 1]}-15` <= SEED_DAY ? `${dates[i + 1]}-15` : `2026-11-${String(2 + i).padStart(2, '0')}`; // seeded validations never in the future
-      steps[i].d = accepted(STEPS[i], i, o.moa, when);
+      steps[i].d = accepted(STEPS[i], i, o.moa, when, o.mod);
       steps[i].c = steps[i].c.map(() => ({ s: 'ok', note: '' }));
-      steps[i].v = { by: whoOf(STEPS[i].val, o.moa), when };
+      steps[i].v = { by: whoOf(need({ mod: o.mod }, i, STEPS[i].val), o.moa), when };
     }
     const pipI = idx('pip');
     const avis = {};
@@ -121,7 +124,7 @@ function seed(assets) {
       const w = `${dates[pipI + 1]}-10` <= SEED_DAY ? `${dates[pipI + 1]}-10` : '2026-11-20';
       Object.assign(avis, { btap: { v: 'fav', by: NAME.btap, when: w, motif: '' }, acgp: { v: 'conf', by: NAME.acgp, when: w, motif: '' }, dgip: { v: 'ins', by: NAME.dgip, when: w, motif: '' } });
     }
-    const p = { id: o.id, code: o.code, name: o.name, codes: o.codes, moa: o.moa, start: o.start, step: o.upto, pct: 0, steps, hist: [], grand: !!o.grand, team: o.team || ['m13'],
+    const p = { id: o.id, mod: o.mod || null, code: o.code, name: o.name, codes: o.codes, moa: o.moa, start: o.start, step: o.upto, pct: 0, steps, hist: [], grand: !!o.grand, team: o.team || ['m13'],
       align: o.align || 'autre', alignOk: o.upto > idx('faisa'), neuf: o.neuf || null, avis, avisHist: [], susp: null, closed: null, rejected: null,
       fin: { src: o.ptf ? 'ptf' : 'bnd', ptf: o.ptf || null, annee: o.upto > pipI ? Number((avis.dgip ? avis.dgip.when : dates[pipI + 1]).slice(0, 4)) : null, inscrit: 0, engage: 0, decaisse: 0, ...(o.fin || {}) },
       fiche: { obj: o.obj || '', compl: o.compl || '', risk: o.risk || '', cout: o.cout || 0 }, anneeCible: o.anneeCible || null, hdm: o.hdm || null };
@@ -131,19 +134,19 @@ function seed(assets) {
   };
   const ti = idx('travaux'), pi = idx('pip');
   return [
-    mk({ id: 'P1', code: 'MTP-25-001', name: L('Réhabilitation du pont OA-01', 'Rehabilitation of bridge OA-01'), codes: ['OA-01'], moa: 'tp', start: '2025-01', upto: ti, grand: true, team: ['m13', 'm6', 'm7'], align: 'autre', ptf: 'BAD',
+    mk({ id: 'P1', mod: 'ageroute', code: 'MTP-25-001', name: L('Réhabilitation du pont OA-01', 'Rehabilitation of bridge OA-01'), codes: ['OA-01'], moa: 'tp', start: '2025-01', upto: ti, grand: true, team: ['m13', 'm6', 'm7'], align: 'autre', ptf: 'BAD',
       fin: { engage: 11800000000, decaisse: 7100000000 }, obj: 'Rétablir la circulation des poids lourds sur le franchissement et supprimer les limitations de charge.', risk: 'Travaux en site estuarien : accès aux appuis selon la marée.',
       partial: (p, s) => {
         p.pct = 60;
         s.d = [
-          { st: 'a1', idx: 1, vi: 2, av: [{ role: 'controle', v: 'conf', by: NAME.controle, when: '2026-05-20', motif: '' }, { role: 'acgp', v: 'conf', by: NAME.acgp, when: '2026-05-28', motif: '' }], acc: { by: NAME.sect.tp, when: '2026-06-02' } },
+          { st: 'a1', idx: 1, vi: 2, av: [{ role: 'controle', v: 'conf', by: NAME.controle, when: '2026-05-20', motif: '' }, { role: 'acgp', v: 'conf', by: NAME.acgp, when: '2026-05-28', motif: '' }], acc: { by: NAME.ageroute, when: '2026-06-02' } },
           { st: 's1', idx: 3, vi: 0, av: [], acc: null },
           { st: 'ver', idx: 1, vi: 2, av: [{ role: 'controle', v: 'conf', by: NAME.controle, when: '2026-10-02', motif: '' }, { role: 'acgp', v: 'res', by: NAME.acgp, when: '2026-10-09', motif: 'Essais à 90 jours à joindre' }], acc: null },
           { st: 's0', idx: 2, vi: 0, av: [{ role: 'controle', v: 'nc', by: NAME.controle, when: '2026-11-03', motif: 'Quantités de la situation n° 4 supérieures au métré contradictoire' }], acc: null },
         ];
         s.c = s.c.map((c, i) => ({ s: ['ok', 'ok', 'res', 'todo'][i] || 'todo', note: i === 2 ? 'Réserve ACGP : appareils d’appui posés avec un défaut de calage côté aval ; reprise planifiée avant le 15/12.' : '' }));
       } }),
-    mk({ id: 'P3', hdm: { van: 6100000000, trie: 17.2, scen: 'Renforcement en béton bitumineux, comparé à l’entretien courant seul', when: '2025-08-20', by: NAME.btap }, code: 'MTP-25-002', name: L('Renforcement de la section RN-03', 'Strengthening of road section RN-03'), codes: ['RN-03'], moa: 'tp', start: '2025-01', upto: idx('dao'), grand: true, team: ['m13'], align: 'autre', ptf: 'Banque mondiale',
+    mk({ id: 'P3', mod: 'ageroute', hdm: { van: 6100000000, trie: 17.2, scen: 'Renforcement en béton bitumineux, comparé à l’entretien courant seul', when: '2025-08-20', by: NAME.btap }, code: 'MTP-25-002', name: L('Renforcement de la section RN-03', 'Strengthening of road section RN-03'), codes: ['RN-03'], moa: 'tp', start: '2025-01', upto: idx('dao'), grand: true, team: ['m13'], align: 'autre', ptf: 'Banque mondiale',
       fin: { engage: 900000000, decaisse: 800000000 }, obj: 'Remettre la chaussée à niveau sur la section la plus dégradée de l’axe.',
       partial: (p, s) => { s.d[0] = { st: 's1', idx: 1, vi: 0, av: [], acc: null }; s.c[1] = { s: 'todo', note: 'Contrôle ACGP de la procédure avant l’avis de non-objection du partenaire.' }; } }),
     mk({ id: 'P2', code: 'MTP-26-001', name: L('Remplacement des buses OA-02 et OA-04', 'Replacing culverts OA-02 and OA-04'), codes: ['OA-02', 'OA-04'], moa: 'tp', start: '2026-01', upto: idx('apd'), team: ['m13', 'm7'], align: 'autre',
@@ -156,7 +159,7 @@ function seed(assets) {
         ];
         s.c = s.c.map((c, i) => ({ s: i === 1 ? 'nc' : i === 0 ? 'ok' : 'todo', note: i === 1 ? 'Propriétés d’état et de coût absentes sur 6 éléments de la maquette.' : '' }));
       } }),
-    mk({ id: 'P5', hdm: { van: 21400000000, trie: 24.8, scen: 'Rechargement et reprise de l’assainissement, comparé au statu quo', when: '2026-11-12', by: NAME.btap }, code: 'MTP-26-002', name: L('Remise à niveau de l’axe RN-05 / RN-07', 'Upgrading of the RN-05 / RN-07 axis'), codes: ['RN-05', 'RN-07'], moa: 'tp', start: '2026-01', upto: pi, grand: true, team: ['m13'], align: 'rabat', ptf: 'BID',
+    mk({ id: 'P5', mod: 'ageroute', hdm: { van: 21400000000, trie: 24.8, scen: 'Rechargement et reprise de l’assainissement, comparé au statu quo', when: '2026-11-12', by: NAME.btap }, code: 'MTP-26-002', name: L('Remise à niveau de l’axe RN-05 / RN-07', 'Upgrading of the RN-05 / RN-07 axis'), codes: ['RN-05', 'RN-07'], moa: 'tp', start: '2026-01', upto: pi, grand: true, team: ['m13'], align: 'rabat', ptf: 'BID',
       obj: 'Remettre à niveau l’axe de rabattement des flux vers le corridor ; supprimer les coupures de la section en remblai sur zone basse.', risk: 'Section en remblai sur vases : tassements ; emprises à libérer.',
       partial: (p) => { p.avis = { btap: { v: 'fav', by: NAME.btap, when: '2026-11-18', motif: 'Maturité suffisante ; étude de faisabilité et APD complets.' }, acgp: { v: 'conf', by: NAME.acgp, when: '2026-11-25', motif: 'Études et estimation contrôlées.' } }; } }),
     mk({ id: 'P4', code: 'MAG-26-001', name: L('Aménagement de la piste PR-07', 'Upgrading of rural track PR-07'), codes: ['PR-07'], moa: 'agri', start: '2026-07', upto: idx('faisa'), team: ['m13'], align: 'desenc',
@@ -222,7 +225,7 @@ export function createProjectBoard(el, ctx) {
         fin: { src: 'bnd', ptf: null, annee: null, inscrit: 0, engage: 0, decaisse: 0 }, fiche: { obj: '', compl: '', risk: '', cout: o.cout || 0 }, anneeCible: o.annee, hdm: null };
       projects().push(p); return p;
     },
-    render: () => render(),
+    render: () => render(), openReports: ctx.openReports,
   };
   const ppt = createPPT(ctx, api);
   let lastUser = null;
@@ -272,7 +275,8 @@ export function createProjectBoard(el, ctx) {
 
   /* --- deliverables circuit */
   function delivRow(p, i, j) {
-    const def = STEPS[i].deliv[j], d = p.steps[i].d[j], role = myRole();
+    const def0 = STEPS[i].deliv[j], d = p.steps[i].d[j], role = myRole();
+    const def = { ...def0, prod: def0.prod.map((r) => need(p, i, r)), acc: need(p, i, def0.acc) };
     const ed = editable(p, i);
     const last = d.av.at(-1);
     let action = '';
@@ -299,9 +303,9 @@ export function createProjectBoard(el, ctx) {
     };
     const okAvis = a.btap && ['fav', 'res'].includes(a.btap.v) && a.acgp && a.acgp.v === 'conf';
     const L_ = lang() === 'en', sc = hdmScope(p);
-    const piece = sc.inn.length ? (p.hdm ? `<p class="gp-piece">${esc(L_ ? 'Supporting document — HDM economic appraisal:' : 'Pièce — évaluation économique HDM :')} ${hdmLine(p)}</p>`
-      : `<p class="gp-piece pj-warn">${esc(L_ ? `HDM economic appraisal not entered for the road sections (${sc.inn.map((x) => x.code).join(', ')}); see the project sheet.` : `Évaluation économique HDM non renseignée pour les sections routières (${sc.inn.map((x) => x.code).join(', ')}) ; voir la fiche projet.`)}</p>`)
-      : `<p class="gp-piece bv-muted">${esc(L_ ? 'No road section: HDM appraisal not applicable; GIN²CO impact analysis in the project sheet.' : 'Aucune section routière : évaluation HDM sans objet ; analyse d’impact GIN²CO dans la fiche projet.')}</p>`;
+    const piece = sc.inn.length ? (p.hdm ? `<p class="gp-piece">${esc(L_ ? 'Supporting document — economic appraisal:' : 'Pièce — évaluation économique :')} ${hdmLine(p)}</p>`
+      : `<p class="gp-piece pj-warn">${esc(L_ ? `Economic appraisal (NPV, EIRR) not entered for the road sections (${sc.inn.map((x) => x.code).join(', ')}); see the project sheet.` : `Évaluation économique (VAN, TRIE) non renseignée pour les sections routières (${sc.inn.map((x) => x.code).join(', ')}) ; voir la fiche projet.`)}</p>`)
+      : `<p class="gp-piece bv-muted">${esc(L_ ? 'No road section: impact analysis in the project sheet.' : 'Aucune section routière : analyse d’impact dans la fiche projet.')}</p>`;
     return `<h5 class="pl-h5">${esc(s('gateH'))}</h5><p class="cc-note">${esc(s('gateIntro'))}</p>
       ${piece}
       <div class="ps-grid gp-gate">${card('btap', s('avisBTAP'), 'avisBTAP', ['fav', 'res', 'def'], true)}${card('acgp', s('avisACGP'), 'avisACGP', ['conf', 'nc'], true)}${card('dgip', s('decDGIP'), 'decidePIP', ['ins', 'ajourn', 'rejet'], okAvis, s('dgipWait'))}</div>
@@ -334,7 +338,7 @@ export function createProjectBoard(el, ctx) {
       const label = def.k === 'ident' ? s('validateIdent') : def.k === 'rd' ? s('entBtn') : s('validate');
       valid = `${bl.length ? `<p class="pj-warn">${esc(s('blockers'))}${esc(bl.join(' ; '))}</p>` : ''}
         ${def.k === 'rd' ? `<p class="cc-note">${esc(s('entIntro'))}</p>` : ''}
-        ${role === def.val ? `<button type="button" class="btn btn-primary" ${def.k === 'rd' ? 'data-ent' : 'data-validate'}${bl.length ? ' disabled' : ''}>${esc(label)}</button>` : `<p class="bv-muted">${esc(s('noRight')(act(def.val)))}</p>`}`;
+        ${role === need(p, i, def.val) ? `<button type="button" class="btn btn-primary" ${def.k === 'rd' ? 'data-ent' : 'data-validate'}${bl.length ? ' disabled' : ''}>${esc(label)}</button>` : `<p class="bv-muted">${esc(s('noRight')(act(need(p, i, def.val))))}</p>`}`;
     }
     const canPct = def.k === 'travaux' && editable(p, i) && !p.susp && store.can('reportProgress');
     return `<section class="pj-detail" aria-label="${esc(pcode(p))}">${head}
@@ -383,6 +387,7 @@ export function createProjectBoard(el, ctx) {
       ${row(L_ ? 'Title' : 'Intitulé', esc(nm(p.name)), S2.sect)}
       ${row(L_ ? 'Sector' : 'Secteur', esc(ctx.moaLabel ? ctx.moaLabel(p.moa) : p.moa), S2.auto)}
       ${row(s('owner'), esc(ctx.moaLabel ? ctx.moaLabel(p.moa) : p.moa), S2.auto)}
+      ${p.moa === 'tp' ? row(L_ ? 'Delegated project owner' : 'Maîtrise d’ouvrage déléguée', canEd ? `<select data-mod><option value="">${esc(L_ ? 'None' : 'Aucune')}</option><option value="ageroute"${p.mod === 'ageroute' ? ' selected' : ''}>AGEROUTE</option></select> <small class="bv-muted">${esc(L_ ? 'procurement, works and provisional acceptance' : 'passation, travaux et réception provisoire')}</small>` : esc(p.mod ? 'AGEROUTE' : (L_ ? 'None' : 'Aucune')), S2.sect) : ''}
       ${row(L_ ? 'Location' : 'Localisation', `<span class="mono">${esc(loc)}</span>`, S2.map)}
       ${row(L_ ? 'Objectives' : 'Objectifs', txt('obj'), S2.sect)}
       ${row(L_ ? 'Components' : 'Composantes', `${A_.length ? A_.map((x) => `<button type="button" class="sg-link mono" data-go="${esc(x.code)}">${esc(x.code)}</button> ${esc(tv(x.type))}`).join(' ; ') : `${esc(s('neufL'))} : ${esc(tv(p.neuf.type))} ${H}`}<br>${txt('compl')}`, `${S2.reg} + ${S2.sect}`)}
@@ -400,8 +405,8 @@ export function createProjectBoard(el, ctx) {
         const form = canHdm(p) && (sc.inn.length) ? `<div class="gp-av gp-hdmf"><input type="number" step="0.1" data-hdm="van" placeholder="${esc(L_ ? 'NPV (bn GNF)' : 'VAN (Md GNF)')}" value="${p.hdm ? p.hdm.van / 1e9 : ''}"><input type="number" step="0.1" data-hdm="trie" placeholder="${esc(L_ ? 'EIRR (%)' : 'TRIE (%)')}" value="${p.hdm ? p.hdm.trie : ''}"><input type="text" data-hdm="scen" maxlength="160" placeholder="${esc(L_ ? 'Option retained (vs. base case)' : 'Scénario retenu (comparé au scénario de référence)')}" value="${esc(p.hdm ? p.hdm.scen : '')}"><button type="button" class="bv-btn" data-hdmsave>${esc(L_ ? 'Record' : 'Enregistrer')}</button></div><p class="pl-err" data-hdmerr role="alert"></p>` : '';
         const val = sc.inn.length ? `${p.hdm ? hdmLine(p) : `<span class="bv-muted">${esc(L_ ? 'Not entered yet' : 'Non renseignée')}</span>`}${form}` : `<span class="bv-muted">${esc(L_ ? 'Not applicable: no road section in this project' : 'Sans objet : aucune section routière dans ce projet')}</span>`;
         const outs = [...sc.out.map((x) => `${x.code} (${tv(x.type)})`), ...(sc.neufOut ? [`${s('neufL')} (${tv(p.neuf.type)})`] : [])];
-        const comp = `${outs.length ? `${esc(L_ ? 'Structures, whose deterioration HDM does not model' : 'Ouvrages d’art, dont HDM ne modélise pas la dégradation')} : ${esc(outs.join(' ; '))} — ${esc(L_ ? 'followed by condition rating, cost of inaction and 3D model' : 'suivis par la note d’état, le coût de l’inaction et la maquette 3D')}.<br>` : ''}${esc(L_ ? 'Farm flows and households served (beneficiaries above), not covered by HDM road user costs.' : 'Flux agricoles et ménages desservis (bénéficiaires ci-dessus), non couverts par les coûts d’usagers de HDM.')}<br>${esc(L_ ? `Governance and traceability: ${Object.keys(p.avis || {}).length} gate opinion(s), ${p.hist.length} journal entr${p.hist.length > 1 ? 'ies' : 'y'}.` : `Gouvernance et traçabilité : ${Object.keys(p.avis || {}).length} avis à la porte PIP, ${p.hist.length} entrée(s) au journal.`)}`;
-        return row(L_ ? 'Economic appraisal (HDM)' : 'Évaluation économique (HDM)', val, L_ ? 'HDM study (fictitious)' : 'étude HDM (fictive)') + row(L_ ? 'Beyond HDM (GIN²CO)' : 'Hors périmètre HDM (GIN²CO)', comp, 'GIN²CO');
+        const comp = `${outs.length ? `${esc(L_ ? 'Structures' : 'Ouvrages d’art')} : ${esc(outs.join(' ; '))} — ${esc(L_ ? 'followed by condition rating, cost of inaction and 3D model' : 'suivis par la note d’état, le coût de l’inaction et la maquette 3D')}.<br>` : ''}${esc(L_ ? 'Farm flows and households served: see beneficiaries above.' : 'Flux agricoles et ménages desservis : voir les bénéficiaires ci-dessus.')}<br>${esc(L_ ? `Governance and traceability: ${Object.keys(p.avis || {}).length} gate opinion(s), ${p.hist.length} journal entr${p.hist.length > 1 ? 'ies' : 'y'}.` : `Gouvernance et traçabilité : ${Object.keys(p.avis || {}).length} avis à la porte PIP, ${p.hist.length} entrée(s) au journal.`)}`;
+        return row(L_ ? 'Economic appraisal (NPV, EIRR)' : 'Évaluation économique (VAN, TRIE)', val, L_ ? 'economic study, e.g. HDM (fictitious)' : 'étude économique, par ex. HDM (fictive)') + row(L_ ? 'GIN²CO analysis' : 'Apport GIN²CO', comp, 'GIN²CO');
       })()}
       ${row(s('avisBTAP'), av('btap'), 'BTAP')}
       ${row(s('avisACGP'), av('acgp'), 'ACGP')}
@@ -418,7 +423,7 @@ export function createProjectBoard(el, ctx) {
       <header class="ps-head"><button type="button" class="sg-link" data-ps-back>${esc(space.label('back'))}</button>
         <div class="ps-title"><span class="ps-id mono">${esc(pcode(p))}</span><h2>${esc(nm(p.name))}</h2><span class="ps-moa">${esc(s('ministry'))} : ${esc(ctx.moaLabel ? ctx.moaLabel(p.moa) : p.moa)}</span>${badges(p)}</div>
         <p class="ps-meta">${p.codes.length ? `${esc(s('assetsL'))} : ${p.codes.map((c) => `<button type="button" class="sg-link mono" data-go="${esc(c)}">${esc(c)}</button>`).join(' ')}` : `${esc(s('neufL'))} : ${esc(tv(p.neuf.type))}`} · ${esc(nm(PHASES[phaseOf(p)]))}${closed(p) ? '' : ` — ${esc(s('step'))} ${cur + 1}/${STEPS.length} ${esc(nm(STEPS[cur].n))}`} · ${esc(s('amount'))} <span class="mono">${esc(money(amountOf(p)))}</span>
-          · ${esc(nm(ALIGN[p.align]))} · <button type="button" class="sg-link" data-ps-map>${esc(space.label('onMap'))}</button></p>
+          · ${esc(nm(ALIGN[p.align]))} · <button type="button" class="sg-link" data-ps-map>${esc(space.label('onMap'))}</button>${ctx.openReports ? ` · <button type="button" class="sg-link" data-ps-rep>${esc(lang() === 'en' ? 'Project reports' : 'Rapports du projet')}</button>` : ''}</p>
         ${stepper(p, false)}</header>
       <nav class="ps-tabs" role="tablist">${tabs.map((k) => `<button type="button" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'is-on' : ''}" data-ps-tab="${k}">${esc(T[k])}${n[k] ? ` <span>${n[k]}</span>` : ''}</button>`).join('')}</nav>
       <div class="ps-body">${tab === 'quality' ? detail(p) : tab === 'fiche' ? fiche(p) : space.body(tab, p)}</div></div>`;
@@ -494,6 +499,7 @@ export function createProjectBoard(el, ctx) {
     if (op) { sel = op.dataset.open; viewStep = null; tab = 'summary'; render(); el.scrollIntoView?.({ block: 'start' }); return; }
     if (e.target.closest('[data-ps-back]')) { sel = null; render(); return; }
     if (e.target.closest('[data-ps-map]')) { ctx.focusProject(sel); return; }
+    if (e.target.closest('[data-ps-rep]')) { ctx.openReports({ id: 'avancement', pid: sel }); return; }
     const tb = e.target.closest('[data-ps-tab]'); if (tb) { tab = tb.dataset.psTab; render(); return; }
     const p = sel && find(sel);
     if (!p) return;
@@ -527,7 +533,7 @@ export function createProjectBoard(el, ctx) {
       const van = Number(g('van').replace(',', '.')), trie = Number(g('trie').replace(',', '.')), scen = g('scen');
       if (!g('van') || !g('trie') || !scen || !Number.isFinite(van) || !Number.isFinite(trie)) { el.querySelector('[data-hdmerr]').textContent = lang() === 'en' ? 'Enter the NPV, the EIRR and the option retained.' : 'Indiquez la VAN, le TRIE et le scénario retenu.'; return; }
       p.hdm = { van: Math.round(van * 1e9), trie, scen, when: store.stamp().slice(0, 10), by: store.me().name };
-      hist(p, lang() === 'en' ? `HDM appraisal recorded: NPV ${money(p.hdm.van)}, EIRR ${trie} %` : `Évaluation HDM enregistrée : VAN ${money(p.hdm.van)}, TRIE ${trie} %`); commit(); return;
+      hist(p, lang() === 'en' ? `Economic appraisal recorded: NPV ${money(p.hdm.van)}, EIRR ${trie} %` : `Évaluation économique enregistrée : VAN ${money(p.hdm.van)}, TRIE ${trie} %`); commit(); return;
     }
     if (e.target.closest('[data-alignok]')) { p.alignOk = true; hist(p, lang() === 'en' ? 'Strategic alignment confirmed by BTAP' : 'Alignement stratégique confirmé par le BTAP'); commit(); return; }
     if (e.target.closest('[data-validate]')) {
@@ -551,6 +557,7 @@ export function createProjectBoard(el, ctx) {
     } else if (e.target.dataset.cnote != null) { st.c[Number(e.target.dataset.cnote)].note = e.target.value; commit(); }
     else if (e.target.hasAttribute('data-pct')) { p.pct = Number(e.target.value); hist(p, s('logPct')(p.pct)); commit(); }
     else if (e.target.dataset.fiche) { p.fiche[e.target.dataset.fiche] = e.target.value; commit(); }
+    else if (e.target.hasAttribute('data-mod')) { p.mod = e.target.value || null; hist(p, `${lang() === 'en' ? 'Delegated project owner' : 'Maîtrise d’ouvrage déléguée'} : ${p.mod ? 'AGEROUTE' : '—'}`); commit(); }
     else if (e.target.hasAttribute('data-align')) { p.align = e.target.value; p.alignOk = false; hist(p, `${lang() === 'en' ? 'Alignment' : 'Alignement'} : ${nm(ALIGN[p.align])}`); commit(); }
   });
   el.addEventListener('input', (e) => { if (e.target.hasAttribute('data-pct')) e.target.nextElementSibling.textContent = `${e.target.value} %`; });
@@ -563,7 +570,7 @@ export function createProjectBoard(el, ctx) {
       if (closed(p)) continue;
       const i = p.step, def = STEPS[i];
       p.steps[i].d.forEach((d, j) => {
-        const dv = def.deliv[j];
+        const dv0 = def.deliv[j], dv = { ...dv0, prod: dv0.prod.map((r) => need(p, i, r)), acc: need(p, i, dv0.acc) };
         if (d.st === 's1' && dv.ver[d.vi] === role) out.push({ k: 'ver', pid: p.id, txt: `${pcode(p)} · ${L_ ? 'deliverable to check' : 'livrable à vérifier'} : ${nm(dv)} (${rev(d)})` });
         if (d.st === 'ver' && dv.acc === role) out.push({ k: 'acc', pid: p.id, txt: `${pcode(p)} · ${L_ ? 'deliverable to accept' : 'livrable à accepter'} : ${nm(dv)}` });
         if (d.st === 's0' && dv.prod.includes(role) && d.idx > 1) out.push({ k: 'rev', pid: p.id, txt: `${pcode(p)} · ${L_ ? 'deliverable to revise' : 'livrable à reprendre'} : ${nm(dv)} (${rev(d)})` });
@@ -574,13 +581,51 @@ export function createProjectBoard(el, ctx) {
         if (role === 'acgp' && !a.acgp) out.push({ k: 'pip', pid: p.id, txt: `${pcode(p)} · ${L_ ? 'project sheet to examine (ACGP opinion)' : 'fiche projet à instruire (avis ACGP)'}` });
         if (role === 'dgip' && !a.dgip) out.push({ k: 'pip', pid: p.id, txt: `${pcode(p)} · ${L_ ? 'PIP decision pending' : 'décision d’inscription au PIP en attente'}` });
       }
-      if (role === def.val && !def.gate && !blockers(p, i).length && !p.steps[i].v) out.push({ k: 'val', pid: p.id, txt: `${pcode(p)} · ${L_ ? 'step ready to validate' : 'étape prête à valider'} : ${nm(def.n)}` });
+      if (role === need(p, i, def.val) && !def.gate && !blockers(p, i).length && !p.steps[i].v) out.push({ k: 'val', pid: p.id, txt: `${pcode(p)} · ${L_ ? 'step ready to validate' : 'étape prête à valider'} : ${nm(def.n)}` });
       if (p.susp && ['sect', 'acgp', 'dgip'].includes(role)) out.push({ k: 'susp', pid: p.id, txt: `${pcode(p)} · ${L_ ? 'suspended by ACGP' : 'suspendu par l’ACGP'} : ${p.susp.motif}` });
     }
     return out.concat(ccip.alerts(role), ppt.alerts(role));
   }
 
+  // plain-text project sheet (annex 3) and cycle data, for the Word and workbook reports
+  function ficheRows(p) {
+    const L_ = lang() === 'en', H = L_ ? '[ASSUMPTION]' : '[HYPOTHÈSE]';
+    const A_ = p.codes.map(assetOf).filter(Boolean);
+    const cx = p.neuf && ctx.contextAt ? ctx.contextAt(p.neuf) : null;
+    const hh = A_.reduce((x, a) => x + ((a.impact && a.impact.hh) || 0), 0);
+    const ton = A_.reduce((x, a) => x + ((kpiOf(a, /^Produits agricoles/) || {}).v || 0), 0);
+    const through = cx ? cx.flows.reduce((x, f) => x + f.t, 0) : 0;
+    const remaining = STEPS.slice(closed(p) ? STEPS.length : p.step).reduce((x, st) => x + st.m, 0);
+    const docsF = ctx.ged && ctx.ged() ? ctx.ged().docsFor(p.id).filter((d) => d.phase === 'faisa') : [];
+    const fin = p.fin || {}, a = p.avis || {};
+    const av = (k) => (a[k] ? `${s('gv')[a[k].v]} — ${a[k].by}, ${a[k].when}${a[k].motif ? ` — ${a[k].motif}` : ''}` : s('pending'));
+    const moa = ctx.moaLabel ? ctx.moaLabel(p.moa) : p.moa;
+    const sc = hdmScope(p);
+    return [
+      ['Code', pcode(p)], [L_ ? 'Title' : 'Intitulé', nm(p.name)], [L_ ? 'Sector' : 'Secteur', moa], [s('owner'), moa],
+      ...(p.moa === 'tp' ? [[L_ ? 'Delegated project owner' : 'Maîtrise d’ouvrage déléguée', p.mod ? 'AGEROUTE' : (L_ ? 'None' : 'Aucune')]] : []),
+      [L_ ? 'Location' : 'Localisation', p.neuf ? `${p.neuf.lat.toFixed(4)}, ${p.neuf.lon.toFixed(4)}` : A_.map((x) => `${x.code} (${x.lat.toFixed(4)}, ${x.lon.toFixed(4)})`).join(' ; ')],
+      [L_ ? 'Objectives' : 'Objectifs', p.fiche.obj || '—'],
+      [L_ ? 'Components' : 'Composantes', `${A_.length ? A_.map((x) => `${x.code} ${tv(x.type)}`).join(' ; ') : `${s('neufL')} : ${tv(p.neuf.type)} ${H}`}${p.fiche.compl ? ` — ${p.fiche.compl}` : ''}`],
+      [L_ ? 'Beneficiaries' : 'Bénéficiaires', p.neuf ? `${ctx.fmt(Math.round(through / 3.2))} ${L_ ? 'households' : 'ménages'} · ${ctx.fmt(through)} t/${L_ ? 'yr' : 'an'} ${H}` : `${ctx.fmt(hh)} ${L_ ? 'farm households' : 'ménages agricoles'} · ${ctx.fmt(ton)} t/${L_ ? 'yr' : 'an'}`],
+      [L_ ? 'Total cost' : 'Coût total', `${money(amountOf(p))}${p.neuf ? ` ${H}` : ''}`],
+      [L_ ? 'Funding' : 'Financement', `${fin.src === 'ptf' ? `${L_ ? 'Financial partner' : 'Partenaire financier'} : ${fin.ptf}` : (L_ ? 'National investment budget' : 'Budget national de développement')}${fin.annee ? ` · PIP ${fin.annee} · ${L_ ? 'entered' : 'inscrit'} ${money(fin.inscrit)} · ${L_ ? 'committed' : 'engagé'} ${money(fin.engage)} · ${L_ ? 'disbursed' : 'décaissé'} ${money(fin.decaisse)}` : ''}`],
+      [L_ ? 'Duration' : 'Durée', `${remaining} ${L_ ? 'months (remaining steps)' : 'mois (étapes restantes)'}`],
+      [L_ ? 'Maturity' : 'État de maturation', `${nm(PHASES[phaseOf(p)])}${closed(p) ? '' : ` — ${nm(STEPS[p.step].n)}`}`],
+      [L_ ? 'Feasibility study' : 'Étude de faisabilité', docsF.map((d) => nm(d.title)).join(' ; ') || '—'],
+      [L_ ? 'Strategic alignment' : 'Alignement stratégique', `${nm(ALIGN[p.align])}${p.alignOk ? (L_ ? ' — checked by BTAP' : ' — vérifié par le BTAP') : ''}`],
+      [L_ ? 'Economic appraisal (NPV, EIRR)' : 'Évaluation économique (VAN, TRIE)', sc.inn.length ? (p.hdm ? `${L_ ? 'NPV' : 'VAN'} ${money(p.hdm.van)} · ${L_ ? 'EIRR' : 'TRIE'} ${p.hdm.trie.toLocaleString(L_ ? 'en-GB' : 'fr-FR')} % · ${p.hdm.scen} (${p.hdm.by}, ${p.hdm.when})` : (L_ ? 'Not entered' : 'Non renseignée')) : (L_ ? 'Not applicable (no road section)' : 'Sans objet (aucune section routière)')],
+      [L_ ? 'Result indicators' : 'Indicateurs de résultats', p.neuf ? `${ctx.fmt(through)} t/${L_ ? 'yr' : 'an'} ${H}` : A_.map((x) => `${x.code} : ${L_ ? 'efficiency' : 'efficacité'} ${Math.round(x.impact.eff * 100)} % → ${Math.round((x.impact.eff_rehab || x.impact.eff) * 100)} % ; ${L_ ? 'closure' : 'coupure'} ${(kpiOf(x, /^Jours de coupure/) || {}).v ?? '—'} j`).join(' | ')],
+      [L_ ? 'Risks' : 'Risques', `${p.neuf && cx ? `${L_ ? 'flood' : 'aléa'} ${Math.round(cx.flood * 100)} % · ${tv(cx.sol)}` : A_.map((x) => `${x.code} : ${L_ ? 'flood' : 'aléa'} ${Math.round(x.flood * 100)} % · ${tv(x.sol)}`).join(' ; ')}${p.fiche.risk ? ` — ${p.fiche.risk}` : ''}`],
+      [s('avisBTAP'), av('btap')], [s('avisACGP'), av('acgp')], [s('decDGIP'), av('dgip')],
+      [L_ ? 'Dates and signatures' : 'Dates et signatures', p.steps.map((x, i) => (x.v ? `${nm(STEPS[i].n)} : ${x.v.by}, ${String(x.v.when).slice(0, 10)}` : '')).filter(Boolean).join(' ; ') || '—'],
+    ];
+  }
+  const reportApi = () => ({ ficheRows, need, blockers, rev, closed, inPIP, phaseOf, amountOf, openIssues, checksOf, alertsFor: (p) => alerts().filter((x) => x.pid === p.id),
+    ccip: () => ccip.data(), ideas: () => ppt.ideas(), DST_L: s('dst'), AV_L: s('av'), GV_L: s('gv'), ST_L: s('st'), act, plan });
+
   return {
+    report: reportApi,
     render, ensure: vis, all: projects, leave: () => space.leave(), alerts, code: (id) => pcode(find(id)), find,
     open(id, t = 'summary', ver = null) { const p = find(id); sel = p ? p.id : id; viewStep = null; tab = SPACE_TABS.includes(t) || t === 'fiche' ? t : 'summary'; if (ver) space.setVersion(ver); render(); },
     proposeFrom(code) { sel = null; view = 'ppt'; render(); ppt.startIdea(code); },

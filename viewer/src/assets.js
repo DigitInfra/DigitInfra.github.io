@@ -1,15 +1,14 @@
 // GIN²CO — asset register: update existing assets, add new ones, journal of changes (demonstration, stored in the browser)
 import { kpis } from './charts.js';
 import { MEMBERS } from './store.js';
-import { inHdm, iriOf, defaultIri, hdmCsv, downloadCsv } from './hdm.js';
+import { inHdm, iriOf, defaultIri } from './hdm.js';
 
 const S = {
   fr: {
     you: 'Vous êtes', demo: 'Démonstration : membres et données fictifs. Les modifications restent dans ce navigateur ; exportez-les pour les conserver ou les transmettre.',
     noStore: 'Le navigateur n’autorise pas l’enregistrement local : les modifications seront perdues au rechargement.',
-    rights: 'Vos droits', rightsList: { editAsset: 'modifier les ouvrages', addAsset: 'ajouter des ouvrages', manageData: 'importer, exporter, réinitialiser', manageProject: 'créer et piloter les projets', validateStep: 'valider les étapes', checkQuality: 'renseigner les contrôles qualité', assignTask: 'attribuer des tâches', comment: 'commenter et proposer', proposeIdea: 'proposer des idées de projet', keepPPT: 'tenir le PPT (doublons, rétention)', avisBTAP: 'rendre l’avis BTAP', avisACGP: 'rendre l’avis ACGP', suspend: 'suspendre un projet', decidePIP: 'décider l’inscription au PIP', reportProgress: 'rendre compte de l’avancement', publishReport: 'publier le rapport semestriel', seizeCCIP: 'saisir le CCIP', arbitrate: 'arbitrer les conflits' }, readOnly: 'consultation seule',
+    rights: 'Vos droits', rightsList: { editAsset: 'modifier les ouvrages', addAsset: 'ajouter des ouvrages', manageData: 'importer, exporter, réinitialiser', manageProject: 'créer et piloter les projets', validateStep: 'valider les étapes', checkQuality: 'renseigner les contrôles qualité', assignTask: 'attribuer des tâches', comment: 'commenter et proposer', proposeIdea: 'proposer des idées de projet', keepPPT: 'tenir le PPT (doublons, rétention)', avisBTAP: 'rendre l’avis BTAP', avisACGP: 'rendre l’avis ACGP', suspend: 'suspendre un projet', decidePIP: 'décider l’inscription au PIP', reportProgress: 'rendre compte de l’avancement', publishReport: 'publier le rapport semestriel', seizeCCIP: 'saisir le CCIP', arbitrate: 'arbitrer les conflits', delegate: 'conduire la passation, les travaux et les réceptions (maîtrise d’ouvrage déléguée)', inspect: 'inspecter les ouvrages (état, IRI, date d’inspection)' }, readOnly: 'consultation seule',
     iriF: 'IRI (m/km) — uni de la chaussée', iriHint: (v) => `Vide : valeur déduite de la note d’état (${v}, fictive)`, errIri: 'Indiquez un IRI entre 0,5 et 30 m/km.', iriW: 'IRI',
-    hdmExp: 'Exporter pour HDM (CSV)', hdmNote: 'Export des sections au format tableur, à adapter au gabarit d’import HDM du pays : longueur, largeur et part de poids lourds sont à compléter ; les ouvrages d’art sont signalés hors périmètre HDM. Données fictives.',
     add: '+ Ajouter un ouvrage', exp: 'Exporter (JSON)', imp: 'Importer', reset: 'Réinitialiser la démonstration',
     resetQ: 'Effacer toutes les modifications enregistrées dans ce navigateur et revenir aux données d’origine ?', impErr: 'Fichier non reconnu : il doit provenir de l’export de cette page.',
     kAssets: 'Ouvrages au registre', kMod: 'Ouvrages mis à jour', kAdd: 'Ouvrages ajoutés', kLast: 'Dernière mise à jour', never: 'aucune',
@@ -32,9 +31,8 @@ const S = {
   en: {
     you: 'You are', demo: 'Demonstration: fictitious members and data. Changes stay in this browser; export them to keep or share them.',
     noStore: 'This browser does not allow local storage: changes will be lost on reload.',
-    rights: 'Your rights', rightsList: { editAsset: 'update assets', addAsset: 'add assets', manageData: 'import, export, reset', manageProject: 'create and run projects', validateStep: 'validate steps', checkQuality: 'record quality checks', assignTask: 'assign tasks', comment: 'comment and suggest', proposeIdea: 'propose project ideas', keepPPT: 'keep the PPT (duplicates, retention)', avisBTAP: 'give the BTAP opinion', avisACGP: 'give the ACGP opinion', suspend: 'suspend a project', decidePIP: 'decide PIP entry', reportProgress: 'report progress', publishReport: 'publish the half-yearly report', seizeCCIP: 'refer to the CCIP', arbitrate: 'arbitrate disputes' }, readOnly: 'read only',
+    rights: 'Your rights', rightsList: { editAsset: 'update assets', addAsset: 'add assets', manageData: 'import, export, reset', manageProject: 'create and run projects', validateStep: 'validate steps', checkQuality: 'record quality checks', assignTask: 'assign tasks', comment: 'comment and suggest', proposeIdea: 'propose project ideas', keepPPT: 'keep the PPT (duplicates, retention)', avisBTAP: 'give the BTAP opinion', avisACGP: 'give the ACGP opinion', suspend: 'suspend a project', decidePIP: 'decide PIP entry', reportProgress: 'report progress', publishReport: 'publish the half-yearly report', seizeCCIP: 'refer to the CCIP', arbitrate: 'arbitrate disputes', delegate: 'run procurement, works and acceptance (delegated ownership)', inspect: 'inspect assets (condition, IRI, inspection date)' }, readOnly: 'read only',
     iriF: 'IRI (m/km) — pavement roughness', iriHint: (v) => `Empty: value derived from the condition rating (${v}, fictitious)`, errIri: 'Enter an IRI between 0.5 and 30 m/km.', iriW: 'IRI',
-    hdmExp: 'Export for HDM (CSV)', hdmNote: 'Export of sections as a spreadsheet, to adapt to the country’s HDM import template: length, width and heavy-vehicle share are to be completed; structures are flagged out of HDM scope. Fictitious data.',
     add: '+ Add an asset', exp: 'Export (JSON)', imp: 'Import', reset: 'Reset the demonstration',
     resetQ: 'Erase all changes stored in this browser and return to the original data?', impErr: 'File not recognised: it must come from this page’s export.',
     kAssets: 'Assets in the register', kMod: 'Assets updated', kAdd: 'Assets added', kLast: 'Last update', never: 'none',
@@ -111,6 +109,7 @@ export function createAssetBoard(el, ctx) {
   function formHtml() {
     if (!form) return '';
     const f = form.f, add = form.mode === 'add';
+    const insp = !add && !store.can('editAsset') && store.can('inspect'); // road monitoring agency: condition, IRI, inspection date and note only
     const fams = Object.keys(ctx.FAM_C());
     const types = ctx.typesOf(f.famille);
     const sug = add ? suggestCost(f.type, Number(f.note)) : null;
@@ -126,12 +125,12 @@ export function createAssetBoard(el, ctx) {
       <label class="sd-f"><span class="bv-l">${esc(s('note'))}</span><select data-f="note">${[1, 2, 3, 4].map((n) => `<option value="${n}"${Number(f.note) === n ? ' selected' : ''}>${n} — ${esc(tv(['', 'Bon', 'Moyen', 'Dégradé', 'Critique'][n]))}</option>`).join('')}</select></label>
       ${ctx.gip && inHdm(add ? { famille: f.famille } : ctx.assets().find((x) => x.code === form.code) || {}) ? `<label class="sd-f"><span class="bv-l">${esc(s('iriF'))}</span><input type="number" min="0.5" max="30" step="0.1" data-f="iri" value="${esc(f.iri ?? '')}" placeholder="${esc(String(defaultIri({ famille: f.famille || (ctx.assets().find((x) => x.code === form.code) || {}).famille, note: Number(f.note), code: form.code || f.code || '' }) ?? ''))}">
         <small class="pl-hint">${esc(s('iriHint')(String(defaultIri({ famille: f.famille || (ctx.assets().find((x) => x.code === form.code) || {}).famille, note: Number(f.note), code: form.code || f.code || '' }) ?? '—')))}</small></label>` : ''}
-      <label class="sd-f"><span class="bv-l">${esc(s('costF'))}</span><input type="number" min="0" step="10000000" data-f="cout" value="${esc(f.cout)}">
+      <label class="sd-f"><span class="bv-l">${esc(s('costF'))}</span><input type="number" min="0" step="10000000" data-f="cout" value="${esc(f.cout)}"${insp ? ' disabled' : ''}>
         ${sug ? `<small class="pl-hint">${esc(s('suggest')(fmt(sug)))} <button type="button" class="sg-link" data-act="usecost" data-v="${sug}">${esc(s('useIt'))}</button></small>` : ''}</label>
-      <label class="sd-f"><span class="bv-l">${esc(s('tmjaF'))}</span><input type="number" min="0" step="10" data-f="tmja" value="${esc(f.tmja ?? '')}">
+      <label class="sd-f"><span class="bv-l">${esc(s('tmjaF'))}</span><input type="number" min="0" step="10" data-f="tmja" value="${esc(f.tmja ?? '')}"${insp ? ' disabled' : ''}>
         ${add && f.tmjaHint != null ? `<small class="pl-hint">${esc(s('tmjaHint')(fmt(f.tmjaHint)))} <button type="button" class="sg-link" data-act="usetmja" data-v="${f.tmjaHint}">${esc(s('useIt'))}</button></small>` : ''}</label>
       <label class="sd-f"><span class="bv-l">${esc(s('inspF'))}</span><input type="month" data-f="inspection" value="${esc(f.inspection || '')}" max="${today()}"></label>
-      <label class="sd-f"><span class="bv-l">${esc(s('finF'))}</span><select data-f="financement">${fins.map((x) => `<option value="${esc(x)}"${x === f.financement ? ' selected' : ''}>${esc(tv(x))}</option>`).join('')}</select></label>
+      <label class="sd-f"><span class="bv-l">${esc(s('finF'))}</span><select data-f="financement"${insp ? ' disabled' : ''}>${fins.map((x) => `<option value="${esc(x)}"${x === f.financement ? ' selected' : ''}>${esc(tv(x))}</option>`).join('')}</select></label>
       <label class="sd-f"><span class="bv-l">${esc(s('obsF'))}</span><textarea rows="2" data-f="obs" maxlength="400">${esc(f.obs || '')}</textarea></label>
       <p class="pl-err" data-err role="alert"></p>
       <div class="sd-actions"><button type="button" class="sg-link" data-act="cancel">${esc(s('cancel'))}</button><button type="button" class="btn btn-primary" data-act="save">${esc(s('save'))}</button></div>
@@ -141,15 +140,14 @@ export function createAssetBoard(el, ctx) {
   function render() {
     const A = ctx.assets();
     const log = store.state.log.filter((l) => l.kind === 'asset');
-    const canEdit = store.can('editAsset'), canAdd = store.can('addAsset'), canData = store.can('manageData');
+    const canEdit = store.can('editAsset') || store.can('inspect'), canAdd = store.can('addAsset'), canData = store.can('manageData');
     el.innerHTML = `${userStrip(store, lang, esc, ['editAsset', 'addAsset', 'manageData'])}
       <div class="pl-bar">${canAdd ? `<button type="button" class="btn btn-primary" data-act="add">${esc(s('add'))}</button>` : ''}
         <button type="button" class="bv-btn" data-act="export">${esc(s('exp'))}</button>
-        ${ctx.gip ? `<button type="button" class="bv-btn" data-act="hdm" title="${esc(s('hdmNote'))}">${esc(s('hdmExp'))}</button>` : ''}
+        ${ctx.openReports ? `<button type="button" class="bv-btn" data-act="reports">${esc(lang() === 'en' ? 'Asset reports' : 'Rapports du patrimoine')}</button>` : ''}
         ${canData ? `<label class="bv-btn pl-file">${esc(s('imp'))}<input type="file" accept="application/json,.json" data-act="import" hidden></label>
         <button type="button" class="sg-link" data-act="reset">${esc(s('reset'))}</button>` : ''}</div>
       ${kpis([{ v: String(A.length), l: s('kAssets') }, { v: String(A.filter((a) => a._mod).length), l: s('kMod'), tone: 'warn' }, { v: String(A.filter((a) => a._added).length), l: s('kAdd'), tone: 'ok' }, { v: log.length ? log[log.length - 1].when : s('never'), l: s('kLast') }])}
-      ${ctx.gip ? `<p class="cc-note">${esc(s('hdmNote'))}</p>` : ''}
       ${formHtml()}
       <h4 class="bv-h sd-h">${esc(s('regH'))}</h4>
       <div class="bv-table-wrap sd-wrap"><table class="bv-table pf-table"><thead><tr><th>${esc(s('code'))}</th><th>${esc(s('asset'))}</th><th>${esc(s('fam'))}</th><th>${esc(s('cond'))}</th>${ctx.gip ? '<th class="num">IRI</th>' : ''}
@@ -252,9 +250,7 @@ export function createAssetBoard(el, ctx) {
       const blob = new Blob([store.exportJSON()], { type: 'application/json' });
       const u = URL.createObjectURL(blob); const aEl = document.createElement('a');
       aEl.href = u; aEl.download = `gin2co-${Z.cur === 'GNF' ? 'guinee' : 'benin'}-donnees.json`; aEl.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
-    } else if (act === 'hdm') {
-      downloadCsv(hdmCsv(ctx.assets(), { lang: lang(), tv, projectOf: ctx.projectOf }), `GIN2CO-sections-HDM-${today()}.csv`);
-      store.activity('PATRIMOINE', lang() === 'en' ? 'Sections exported for HDM' : 'Sections exportées pour HDM', 'asset');
+    } else if (act === 'reports') { ctx.openReports({ id: 'etat' });
     } else if (act === 'reset') { if (confirm(s('resetQ'))) store.reset(); }
   });
   return { render, startAdd, startEdit, noModel: () => s('no3d') };

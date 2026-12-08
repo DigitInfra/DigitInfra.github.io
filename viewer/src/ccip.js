@@ -119,35 +119,18 @@ export function createCCIP(ctx, api) {
         <div class="sd-actions"><button type="button" class="sg-link" data-kcancel>${esc(s('cancel'))}</button><button type="button" class="btn btn-primary" data-ksend>${esc(s('send'))}</button></div></div></section>`
         : `<p><button type="button" class="btn btn-primary" data-knew>${esc(s('seize'))}</button></p>`) : ''}`;
 
-    // yearly assessment
     const P = api.projects();
-    const firstPass = (moa) => {
-      let n = 0, ok = 0;
-      for (const p of P.filter((x) => x.moa === moa)) for (const [i, x] of p.steps.entries()) x.d.forEach((d, j) => { const a = d.av.find((v) => v.role === 'acgp'); if (a) { n += 1; if (a.v === 'conf') ok += 1; } void i; void j; });
-      return n ? ok / n : null;
-    };
-    const handled = (role) => P.reduce((a, p) => a + p.steps.reduce((b, x) => b + x.d.reduce((c, d) => c + d.av.filter((v) => v.role === role).length, 0), 0), 0) + P.filter((p) => p.avis && p.avis[role]).length;
-    const produced = (moa) => P.filter((p) => p.moa === moa).reduce((a, p) => a + p.steps.reduce((b, x) => b + x.d.filter((d) => d.st === 'a1' || d.st === 'arch').length, 0), 0);
-    const DELAY = { MTP: 18, MAG: 24, BTAP: 12, ACGP: 9, DGIP: 21 };
-    const y = String(new Date().getFullYear());
-    const repOk = st().reports.filter((r) => r.per.startsWith(y) || r.per === `${Number(y) - 1}-S2`).length;
-    const rowsE = [
-      ['MTP', produced('tp'), firstPass('tp'), DELAY.MTP, '—'], ['MAG', produced('agri'), firstPass('agri'), DELAY.MAG, '—'],
-      ['BTAP', handled('btap'), null, DELAY.BTAP, '—'], ['ACGP', handled('acgp'), null, DELAY.ACGP, '—'], ['DGIP', handled('dgip'), null, DELAY.DGIP, `${repOk} / 2`],
-    ].map(([a, n, q, dl, r]) => { const cert = q == null ? dl <= 15 : q >= 0.8 && dl <= 20;
-      return `<tr><td><b>${esc(a)}</b></td><td class="mono num">${n}</td><td class="mono num">${pctTxt(q)}</td><td class="mono num">${dl} ${lang() === 'en' ? 'd' : 'j'}</td><td class="mono">${esc(r)}</td><td><span class="bv-badge" style="--c:${cert ? '#2E9E6B' : '#8A9BB0'}">${esc(cert ? s('cert') : s('noCert'))}</span></td></tr>`; });
-
-    // consolidated PIP
-    const PIP = P.filter(api.inPIP);
-    const groups = {};
-    for (const p of PIP) { const k = `${p.fin.annee}|${api.MIN[p.moa]}|${p.fin.src === 'ptf' ? `${s('ptf')} (${p.fin.ptf})` : s('bnd')}`; (groups[k] ||= []).push(p); }
-    const pipRows = Object.entries(groups).sort().map(([k, xs]) => { const [yy, m, src] = k.split('|'); const t = (f) => xs.reduce((a, p) => a + (p.fin[f] || 0), 0);
-      return `<tr><td class="mono">${esc(yy)}</td><td>${esc(m)}</td><td>${esc(src)}</td><td class="mono">${xs.map((p) => `<span title="${esc(nm(p.name))}">${esc(pcode(p))}</span>`).join(', ')}</td><td class="mono num">${esc(money(t('inscrit')))}</td><td class="mono num">${esc(money(t('engage')))}</td><td class="mono num">${esc(money(t('decaisse')))}</td></tr>`; });
+    const D = data();
+    const rowsE = D.evalRows.map((r) => `<tr><td><b>${esc(r.actor)}</b></td><td class="mono num">${r.n}</td><td class="mono num">${pctTxt(r.q)}</td><td class="mono num">${r.delay} ${lang() === 'en' ? 'd' : 'j'}</td><td class="mono">${esc(r.rep)}</td><td><span class="bv-badge" style="--c:${r.cert ? '#2E9E6B' : '#8A9BB0'}">${esc(r.cert ? s('cert') : s('noCert'))}</span></td></tr>`);
+    const PIP = D.pip;
+    const pipRows = D.pipGroups.map((g) => `<tr><td class="mono">${esc(g.year)}</td><td>${esc(g.min)}</td><td>${esc(g.src)}</td><td class="mono">${g.projects.map((p) => `<span title="${esc(nm(p.name))}">${esc(pcode(p))}</span>`).join(', ')}</td><td class="mono num">${esc(money(g.inscrit))}</td><td class="mono num">${esc(money(g.engage))}</td><td class="mono num">${esc(money(g.decaisse))}</td></tr>`);
+    void P;
 
     const per = curPer();
     const hasCur = st().reports.some((r) => r.per === per);
     return `<div class="gp-ccip"><p class="sd-intro">${esc(s('intro'))}</p><p class="cc-note">${esc(s('fict'))}</p>
       ${role === 'gouv' ? `<p class="pf-msg">${esc(s('readOnly'))}</p>` : ''}
+      ${api.openReports ? `<p><button type="button" class="bv-btn" data-rp-pip>${esc(lang() === 'en' ? 'PIP reports (half-yearly report, CCIP dashboard)' : 'Rapports du PIP (rapport semestriel, tableau de bord CCIP)')}</button></p>` : ''}
       ${kpis([{ v: String(I.filter((x) => x.ok === true).length), l: `${s('met')} / 6`, tone: 'ok' }, { v: String(I.filter((x) => x.ok === false).length), l: s('notMet'), tone: 'warn' }, { v: String(openC.length), l: s('open'), tone: openC.some((c) => dd(c.date, today) > 30) ? 'alert' : '' }, { v: String(PIP.length), l: 'PIP' }])}
       <h4 class="bv-h sd-h">${esc(s('indH'))}</h4>
       <div class="bv-table-wrap"><table class="bv-table pf-table gp-ind"><thead><tr>${s('cols').map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>
@@ -166,8 +149,37 @@ export function createCCIP(ctx, api) {
     </div>`;
   }
 
+  // plain data, shared by the view and the reports
+  function data() {
+    const P = api.projects();
+    const firstPass = (moa) => {
+      let n = 0, ok = 0;
+      for (const p of P.filter((x) => x.moa === moa)) for (const x of p.steps) x.d.forEach((d) => { const a = d.av.find((v) => v.role === 'acgp'); if (a) { n += 1; if (a.v === 'conf') ok += 1; } });
+      return n ? ok / n : null;
+    };
+    const handled = (role) => P.reduce((a, p) => a + p.steps.reduce((b, x) => b + x.d.reduce((c, d) => c + d.av.filter((v) => v.role === role).length, 0), 0), 0) + P.filter((p) => p.avis && p.avis[role]).length;
+    const produced = (moa) => P.filter((p) => p.moa === moa).reduce((a, p) => a + p.steps.reduce((b, x) => b + x.d.filter((d) => d.st === 'a1' || d.st === 'arch').length, 0), 0);
+    const DELAY = { MTP: 18, MAG: 24, BTAP: 12, ACGP: 9, DGIP: 21 };
+    const y = String(new Date().getFullYear());
+    const repOk = st().reports.filter((r) => r.per.startsWith(y) || r.per === `${Number(y) - 1}-S2`).length;
+    const evalRows = [
+      ['MTP', produced('tp'), firstPass('tp'), DELAY.MTP, '—'], ['MAG', produced('agri'), firstPass('agri'), DELAY.MAG, '—'],
+      ['BTAP', handled('btap'), null, DELAY.BTAP, '—'], ['ACGP', handled('acgp'), null, DELAY.ACGP, '—'], ['DGIP', handled('dgip'), null, DELAY.DGIP, `${repOk} / 2`],
+    ].map(([actor, n, q, delay, rep]) => ({ actor, n, q, delay, rep, cert: q == null ? delay <= 15 : q >= 0.8 && delay <= 20 }));
+    const pip = P.filter(api.inPIP);
+    const groups = {};
+    for (const p of pip) { const k = `${p.fin.annee}|${api.MIN[p.moa]}|${p.fin.src === 'ptf' ? `${s('ptf')} (${p.fin.ptf})` : s('bnd')}`; (groups[k] ||= []).push(p); }
+    const pipGroups = Object.entries(groups).sort().map(([k, xs]) => { const [year, min, src] = k.split('|'); const t = (f) => xs.reduce((a, p) => a + (p.fin[f] || 0), 0);
+      return { year, min, src, projects: xs, inscrit: t('inscrit'), engage: t('engage'), decaisse: t('decaisse') }; });
+    const I = indicators();
+    const ind = s('ind').map((r, i) => ({ label: r[0], target: r[1], calc: r[2], owner: r[3], value: I[i].v, ok: I[i].ok }));
+    const today = api.today();
+    const conflicts = st().conflicts.map((c) => ({ ...c, days: dd(c.date, c.res || today), late: !c.res && dd(c.date, today) > 30 }));
+    return { ind, evalRows, pip, pipGroups, conflicts, reports: st().reports, protocols: st().protocols.map((p) => ({ ...p, stLabel: s('pst')[p.st] })), labels: { met: s('met'), notMet: s('notMet'), follow: s('follow'), noData: s('noData') } };
+  }
   function onClick(e) {
     const root = e.target.closest('.gp-ccip'); if (!root) return false;
+    if (e.target.closest('[data-rp-pip]')) { api.openReports({ id: 'semestriel' }); return true; }
     if (e.target.closest('[data-knew]')) { seizing = true; api.render(); return true; }
     if (e.target.closest('[data-kcancel]')) { seizing = false; api.render(); return true; }
     if (e.target.closest('[data-ksend]')) {
@@ -202,5 +214,5 @@ export function createCCIP(ctx, api) {
     if (role === 'dgip' && !st().reports.some((r) => r.per === per)) out.push({ k: 'rep', view: 'ccip', txt: L_ ? `Half-yearly report ${per} to publish` : `Rapport semestriel ${per} à publier` });
     return out;
   }
-  return { html, onClick, onChange: () => false, alerts };
+  return { html, onClick, onChange: () => false, alerts, data };
 }
