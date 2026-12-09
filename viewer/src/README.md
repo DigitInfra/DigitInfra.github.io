@@ -98,3 +98,7 @@ Un élément est noté 4 Critique si et seulement si son désordre implique un r
 - Début de l'historique : à l'intégration de l'ouvrage dans le système pour les ouvrages existants, à la programmation du projet pour les ouvrages créés par un projet.
 - `ai.js`, `sigbox.js`, `signal.js` : signalements des usagers, page publique `demo-ondrg/signaler.html` ouverte par QR code, interprétation par IA. Voir `ARCHITECTURE-IA-SIGNALEMENTS.md`.
 - `gen_conditions.py` : produit `gn/conditions.json` (état de chaque élément IFC) à partir des maquettes.
+
+
+## Drone et satellite (télédétection)
+Onglet « Drone et satellite » de l'espace Entretien (`tele.js`) : campagnes de drone (détections rattachées aux éléments de la maquette, mesures comparées à la campagne précédente), passages radar Sentinel-1 (zones en eau, avec une fausse alerte rejetée) et série d'interférométrie (InSAR) sur un remblai. Chaque détection devient une observation au format `gin2co.observation/1.1`, contrôlée par l'ANSR dans la même file que les signalements des usagers. Un risque imminent nouveau déclenche une alerte automatique et un bandeau « en attente de constat » (fiche de la carte, vue 3D) ; la note d'état ne change qu'après le constat. La carte propose la couche « Zones en eau détectées (satellite radar) ». Un bouton simule l'arrivée d'un passage radar ou d'un vol de drone pour montrer la chaîne complète. Toutes les données sont fictives.

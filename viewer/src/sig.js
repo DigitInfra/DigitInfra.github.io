@@ -3,6 +3,7 @@ import L from 'leaflet';
 import { createAssistant } from './assistant.js';
 import { iriTxt } from './hdm.js';
 import { safetyAlert, safetyAlertHtml } from './safety.js';
+import { autoAlerts } from './tele.js';
 import { createStore, MEMBERS, ACCESS, useProfileSet, MOA } from './store.js';
 import { impactGN, throughFrom } from './impact_gn.js';
 
@@ -285,6 +286,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
   const trafficLayer = L.layerGroup();
   const facLayer = L.layerGroup();
   const basinLayer = L.layerGroup();
+  const floodLayer = L.layerGroup();
   const impactLayer = L.layerGroup().addTo(map);
   const assetLayer = L.layerGroup().addTo(map);
   const markers = new Map();
@@ -334,7 +336,28 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
         .addTo(group);
     }
   }
+  /* areas under water detected by satellite radar (co-branded demonstrator, fictitious) */
+  function fillFloods(group) {
+    if (!GIP || !state.floods) return;
+    getBoard('maint').then((b) => {
+      if (!b || !state.floods) return;
+      group.clearLayers();
+      const T = b.tele();
+      T.passes.forEach((p, k) => {
+        for (const code of p.assets) {
+          const a = A.find((x) => x.code === code); if (!a) continue;
+          const r = (code.charCodeAt(code.length - 1) % 5) / 10, ry = 0.0035 + r * 0.004, rx = 0.006 + r * 0.006, rot = 0.5 + r;
+          const pts = Array.from({ length: 28 }, (_, i) => { const t = (i / 28) * Math.PI * 2, x = Math.cos(t) * rx * (1 + 0.15 * Math.sin(3 * t)), y = Math.sin(t) * ry; return [a.lat + x * Math.sin(rot) + y * Math.cos(rot), a.lon + x * Math.cos(rot) - y * Math.sin(rot)]; });
+          L.polygon(pts, { color: p.live ? '#D64545' : '#1F5FA8', weight: p.live ? 2 : 1, dashArray: p.live ? '6 4' : null, fillColor: '#2B6CB0', fillOpacity: k === 0 ? 0.42 : 0.25 })
+            .bindTooltip(`${esc(lang() === 'en' ? 'Water detected' : 'Zone en eau détectée')} — ${esc(p.sensor)}, ${esc(p.date)} — ${esc(code)}`, { className: 'sg-tip', sticky: true })
+            .addTo(group);
+        }
+      });
+    }).catch((err) => console.error(err));
+  }
   function drawContext() {
+    floodLayer.clearLayers(); fillFloods(floodLayer);
+    state.floods ? floodLayer.addTo(map) : floodLayer.remove();
     trafficLayer.clearLayers(); facLayer.clearLayers(); basinLayer.clearLayers();
     fillTraffic(trafficLayer); fillFac(facLayer); fillBasins(basinLayer);
     state.basins ? basinLayer.addTo(map) : basinLayer.remove();
@@ -414,7 +437,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       <p class="sg-pop-s">${esc(tv(a.famille))}</p>
       <p><span class="bv-badge" style="--c:${ETAT_C[a.etat]}">${esc(tv(a.etat))}</span>
          <span class="bv-badge" style="--c:${brk(a.score, SCORE_BREAKS)}">${esc(t('score'))} ${a.score}/100 · #${a.rank}</span></p>
-      ${GIP ? safetyAlertHtml(a, lang(), esc) : ''}
+      ${GIP ? safetyAlertHtml(a, lang(), esc) : ''}${GIP ? autoAlertHtml(a) : ''}
       <table class="bv-kv">
         <tr><th>${esc(t('cost'))}</th><td class="mono">${fmt(a.cout)}</td></tr>
         <tr><th>${esc(t('inaction'))}</th><td class="mono">${fmt(a.inaction)}</td></tr>
@@ -663,7 +686,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       }
       if (snap.base === 'none' && !snap.traffic && !snap.facilities) items.push({ label: t('ctxNote'), value: t('noLayer') });
       return {
-        items, scene: sc, alert: GIP ? safetyAlert(a, lang()) : null,
+        items, scene: sc, alert: GIP ? [safetyAlert(a, lang()), autoAlertTxt(a)].filter(Boolean).join(' ') || null : null,
         mini: (el) => {
           const mm = L.map(el, { zoomControl: false, attributionControl: false, scrollWheelZoom: false, minZoom: 13, maxZoom: 16 })
             .setView([a.lat, a.lon], 15);
@@ -682,6 +705,14 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       };
     };
   }
+
+  function autoAlertTxt(a) {
+    const al = autoAlerts(store.state.maint, a.code); if (!al.length) return null;
+    const x = al[0], src = x.src === 'drone' ? 'drone' : x.sensor;
+    return lang() === 'en' ? `Automatic alert (${src}, ${x.alert.when}): restriction or closure recommended — waiting for a technician’s inspection.`
+      : `Alerte automatique (${src}, ${x.alert.when}) : restriction ou fermeture recommandée — en attente du constat d’un technicien.`;
+  }
+  function autoAlertHtml(a) { const t = autoAlertTxt(a); return t ? `<p class="sf-alert sf-auto" role="alert"><span aria-hidden="true">⚠</span> ${esc(t)}</p>` : ''; }
 
   /* documents of an asset, its parts of works and elements, across all projects and the asset folder of the GED */
   async function docLinks(a) {
@@ -717,6 +748,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       return `<div class="ps-eldocs ov-elh"><h4 class="bv-h">${esc(L('Historique de l’élément', 'Element history'))}</h4>
         <ul>${h.vers.slice().reverse().map((v) => `<li><span class="mono">v${v.v} · ${esc(String(v.when).slice(0, 10))}</span> — ${esc(L('note', 'rating'))} ${v.nt} <small>(${esc(v.src)})</small></li>`).join('')}
         ${h.recs.map((r) => `<li><span class="mono">${esc(r.id)}</span> ${esc(r.t)} — ${esc(r.st)} <small>(v${r.v}, ${esc(String(r.when).slice(0, 10))})</small></li>`).join('')}</ul>
+        ${(h.obs || []).length ? `<h5 class="pl-h5">${esc(L('Observations et signalements', 'Observations and reports'))} (${h.obs.length})</h5><ul class="ov-obs">${h.obs.map((o) => `<li>${o.img ? `<img src="${o.img}" alt="">` : ''}<span><span class="mono">${esc(o.id)}</span> ${esc(o.src)} — ${esc(o.st)}${o.alert ? ' <b class="mt-warn">⚠</b>' : ''} <small>${esc(String(o.when).slice(0, 10))}</small></span></li>`).join('')}</ul>` : ''}
         <p><button type="button" class="sg-link" data-ovmt="1" data-ovel="${esc(code)}">${esc(L('Historique complet et entretien', 'Full history and maintenance'))} →</button></p></div>`;
     };
     return { assetHtml, elementHtml };
@@ -822,6 +854,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     const bopts = [['none', t('none')], ['pop', lang() === 'en' ? 'Population density' : 'Densité de population'], ['flood', t('flood')], ['sol', lang() === 'en' ? 'Geotechnics' : 'Géotechnique']];
     ui.base.innerHTML = bopts.map(([v, l]) => `<option value="${v}"${v === state.base ? ' selected' : ''}>${esc(l)}</option>`).join('');
     ui.trafficCb.checked = state.traffic; ui.facCb.checked = state.facilities; ui.basinCb.checked = state.basins;
+    if (ui.floodCb) { ui.floodCb.checked = !!state.floods; ui.floodLab(); }
     ui.basinLabel.textContent = Z.basins[lang() === 'en' ? 1 : 0];
     if (ui.projLabel) ui.projLabel.textContent = t('projLayer');
     ui.weightsH.textContent = t('weights');
@@ -873,6 +906,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       html += '</ul>';
     }
     if (state.basins) html += `<ul class="bv-legend-list sg-leg">${item('#7BC47F', Z.basins[lang() === 'en' ? 1 : 0], ';border-radius:50%')}${data.flowpaths ? item('#2E7D32', t('flowsLeg')) + item('#7A5CC2', lang() === 'en' ? 'Markets and exits' : 'Marchés et sorties', ';border-radius:50%') : ''}</ul>`;
+    if (state.floods) html += `<ul class="bv-legend-list sg-leg">${item('#2B6CB0', lang() === 'en' ? 'Water detected by radar (Sentinel-1)' : 'Zone en eau détectée par radar (Sentinel-1)')}${item('#D64545', lang() === 'en' ? 'Latest pass (dashed outline)' : 'Dernier passage (contour pointillé)')}</ul>`;
     if (state.traffic || state.facilities) {
       html += '<ul class="bv-legend-list sg-leg">';
       if (state.traffic) html += item('#5C83B5', `${t('traffic')} (TMJA)`, ';border-radius:50%');
@@ -917,6 +951,15 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
   ui.trafficCb.addEventListener('change', () => { state.traffic = ui.trafficCb.checked; drawContext(); renderLegend(); });
   ui.facCb.addEventListener('change', () => { state.facilities = ui.facCb.checked; drawContext(); renderLegend(); });
   ui.basinCb.addEventListener('change', () => { state.basins = ui.basinCb.checked; drawContext(); renderLegend(); });
+  if (GIP) {
+    const lab = document.createElement('label'); lab.className = 'bv-field sg-cb';
+    lab.innerHTML = '<input type="checkbox" data-r="floodCb"><span data-flood-lab></span>';
+    ui.basinCb.closest('label').after(lab);
+    ui.floodCb = lab.querySelector('input');
+    const setLab = () => { lab.querySelector('[data-flood-lab]').textContent = lang() === 'en' ? 'Water detected by satellite (radar)' : 'Zones en eau détectées (satellite radar)'; };
+    setLab(); ui.floodLab = setLab;
+    ui.floodCb.addEventListener('change', () => { state.floods = ui.floodCb.checked; drawContext(); renderLegend(); });
+  }
   if (ui.projCb) ui.projCb.addEventListener('change', () => drawProjects());
   ui.weights.addEventListener('input', (e) => {
     const k = e.target.getAttribute('data-w');
@@ -1014,6 +1057,10 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
   const photoOpt = GIP ? { manifestUrl: dataUrl.replace(/[^/]*$/, 'photos/manifest.json') } : null;
   const loadCatalog = () => (catalogP ||= Promise.all([import('./parts.js'), fetch(dataUrl.replace(/[^/]*$/, 'parts.json')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
     .then(([m, d]) => { catalog = m.createCatalog(d); return catalog; }));
+  const showFloods = () => showTab('map').then(() => setTimeout(() => {
+    map.invalidateSize(); state.floods = true; if (ui.floodCb) ui.floodCb.checked = true; drawContext(); renderLegend();
+    getBoard('maint').then((b) => { const T = b && b.tele(); const codes = T ? [...new Set(T.passes.flatMap((p) => p.assets))] : []; const pts = codes.map((c) => A.find((x) => x.code === c)).filter(Boolean).map((a) => [a.lat, a.lon]); if (pts.length) map.fitBounds(pts, { padding: [60, 60], maxZoom: 12 }); });
+  }, 80));
   const focusMap = (code) => { showTab('map').then(() => setTimeout(() => { map.invalidateSize(); select(code, true); }, 80)); };
   const FACT = {
     dash: async () => (await import('./scenarios.js')).createScenarioBoard(ui.dash, {
@@ -1094,7 +1141,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
         updateAsset, regVers,
         report: (id, arg) => getBoard('reports').then((b) => b && b.generate(id, arg)),
         canReport: () => allowed('reports'), canMap: () => allowed('map'),
-        focus: focusMap, open3d: (code) => { const a = A.find((x) => x.code === code); if (a) showTab('map').then(() => setTimeout(() => open3d(a), 120)); },
+        focus: focusMap, showFloods, open3d: (code) => { const a = A.find((x) => x.code === code); if (a) showTab('map').then(() => setTimeout(() => open3d(a), 120)); },
         publicUrl: (code) => new URL(`signaler.html${code ? `?o=${encodeURIComponent(code)}` : ''}`, location.href).href,
       });
     },

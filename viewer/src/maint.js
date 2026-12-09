@@ -7,12 +7,13 @@
 import { L, MAINT_VER, GO_LIVE, RAIN, HEAVY, PROJECT_LIMIT, STATUS, STATUS_C, OPEN, OPS, opOf, catOf, ownerOf, ymOf, addMonths, monthsBetween,
   cur, stOf, isOpen, preventive, needs, plan, durOf, needsPlant, historyOf, elNote, SIG_ST, SIG_C, LANGS, seed } from './maintcore.js';
 import { interpret, rules, PROVIDERS, remoteConfig, SAMPLES, SCHEMA_VERSION } from './ai.js';
+import { seedTele, simulate, autoAlerts, satImage, insarChart, OBS_PROVIDERS, isObs } from './tele.js';
 import { readInbox, clearInbox, putMedia, mediaUrl, shrinkImage } from './sigbox.js';
 
 const T = {
   fr: {
     title: 'Entretien', intro: 'Programmation et suivi de l’entretien : alertes de visite pour l’entretien préventif, programme curatif sur 12 mois selon l’état, les moyens et les priorités, suivi des interventions, historique et signalements des usagers. Chaque mise à jour crée une version : rien n’est écrasé.',
-    tabs: { prev: 'Préventif — alertes', cur: 'Curatif — programme 12 mois', suivi: 'Suivi des interventions', hist: 'Historique', sig: 'Signalements des usagers' },
+    tabs: { prev: 'Préventif — alertes', cur: 'Curatif — programme 12 mois', suivi: 'Suivi des interventions', hist: 'Historique', tele: 'Drone et satellite', sig: 'Signalements et observations' },
     roles: 'Qui fait quoi', roleTxt: 'Observer : ANSR (visites, alertes, contrôle des signalements, réception de l’entretien courant). Décider : ministère propriétaire du réseau (DNI pour les Travaux publics, BSD pour l’Agriculture) ; AGEROUTE au-delà de 1 milliard GNF. Exécuter : entreprises ou régie. Contrôler : ANSR, ou bureau de contrôle pour les gros travaux. Au-delà de l’enveloppe d’entretien : idée de projet transmise au BTAP (porte PIP).',
     st: { late: 'En retard', due: 'Échue', soon: 'À venir (3 mois)', ok: 'À jour', planned: 'Programmée' },
     asset: 'Ouvrage', op: 'Opération', last: 'Dernière', interval: 'Intervalle', due: 'Échéance', status: 'Statut', why: 'Pourquoi', act: 'Action', all: 'Tous', months: 'mois',
@@ -46,7 +47,7 @@ const T = {
   },
   en: {
     title: 'Maintenance', intro: 'Maintenance programming and follow-up: visit alerts for preventive maintenance, a 12-month repair programme based on condition, resources and priorities, follow-up of interventions, history and user reports. Every update creates a version: nothing is overwritten.',
-    tabs: { prev: 'Preventive — alerts', cur: 'Repairs — 12-month programme', suivi: 'Intervention follow-up', hist: 'History', sig: 'User reports' },
+    tabs: { prev: 'Preventive — alerts', cur: 'Repairs — 12-month programme', suivi: 'Intervention follow-up', hist: 'History', tele: 'Drone and satellite', sig: 'Reports and observations' },
     roles: 'Who does what', roleTxt: 'Observe: ANSR (visits, alerts, review of user reports, acceptance of routine works). Decide: ministry owning the network (DNI for Public Works, BSD for Agriculture); AGEROUTE above GNF 1 billion. Execute: contractors or direct labour. Control: ANSR, or the supervision engineer for heavy works. Beyond the maintenance envelope: project idea referred to BTAP (PIP gate).',
     st: { late: 'Overdue', due: 'Due', soon: 'Upcoming (3 months)', ok: 'Up to date', planned: 'Scheduled' },
     asset: 'Asset', op: 'Operation', last: 'Last', interval: 'Interval', due: 'Due', status: 'Status', why: 'Why', act: 'Action', all: 'All', months: 'months',
@@ -88,6 +89,7 @@ export function createMaintBoard(el, ctx) {
   const me = () => store.me();
   const R = () => me().role;
   const now = () => new Date();
+  let simRun = null, srcF = '';
   let tab = 'prev', prevF = 'act', kindF = '', stF = 'open', mine = false, histCode = null, histEl = '', perimSel = null, open = null, msg = '', sigDraft = null;
   let elsCache = null;
 
@@ -116,6 +118,7 @@ export function createMaintBoard(el, ctx) {
       seedSigs(st.maint);
       seedProg(st.maint);
     }
+    if (!st.maint.tele) seedTele(st.maint, { elsOf, who, nm, E, stamp: () => store.stamp() });
     return st.maint;
   }
   const stamp = () => store.stamp();
@@ -182,6 +185,7 @@ export function createMaintBoard(el, ctx) {
     review: () => R() === 'ansr',
     report: () => ['usager', 'ansr'].includes(R()),
     ai: () => R() === 'admin',
+    sim: () => ['ansr', 'admin', 'sect'].includes(R()),
   };
 
   /* --- mutations (all append-only) */
@@ -376,6 +380,7 @@ export function createMaintBoard(el, ctx) {
 
   /* --- tab: user reports */
   const photoUrl = (sg, i) => (sg.photoSpec ? ctx.photo({ code: `${sg.id}-${i}`, name: aName(sg.asset), props: sg.photoSpec }, i ? 'detail' : 'overview') : null);
+  const srcLab = (sg) => (sg.src === 'drone' ? `${E() ? 'Drone · campaign' : 'Drone · campagne'} ${sg.mission}` : `Satellite · ${sg.sensor}${sg.pass ? ` · ${sg.pass}` : ''}`);
   function sigCard(sg, M) {
     const c = sg.vers[sg.vers.length - 1];
     const ai = sg.interp;
@@ -383,15 +388,17 @@ export function createMaintBoard(el, ctx) {
     const isO = open === `s:${sg.id}`;
     const reviewing = can.review() && ['interp', 'recu'].includes(c.st);
     const lg = LANGS.find((x) => x[0] === sg.lang);
-    const thumbs = sg.photoSpec ? [0, 1].map((i) => photoUrl(sg, i)).filter(Boolean).map((u) => `<img src="${u}" alt="${esc(E() ? 'Photo of the report (fictitious illustration)' : 'Photo du signalement (illustration fictive)')}">`).join('')
+    const thumbs = sg.sat ? [0, 1].map((i) => `<img src="${satImage(sg.sat, sg.id, i)}" alt="${esc(E() ? 'Satellite image (fictitious illustration)' : 'Image satellite (illustration fictive)')}">`).join('') : sg.photoSpec ? [0, 1].map((i) => photoUrl(sg, i)).filter(Boolean).map((u) => `<img src="${u}" alt="${esc(E() ? 'Photo of the report (fictitious illustration)' : 'Photo du signalement (illustration fictive)')}">`).join('')
       : (sg.photos || []).map((k) => `<img data-mt-media="${esc(k)}" alt="${esc(E() ? 'Photo sent by the user' : 'Photo envoyée par l’usager')}">`).join('');
     const audio = sg.audio ? `<audio controls data-mt-media="${esc(sg.audio)}"></audio>` : sg.voice ? `<p class="mt-voice">🎙 ${esc(s('voiceFict')(sg.voice))}</p>` : '';
     return `<article class="hm-card mt-sig" id="mt-${esc(sg.id)}"><header><h4 class="bv-h">${esc(sg.id)} · ${esc(aName(sg.asset))}</h4>${badge(nm(SIG_ST[c.st]), SIG_C[c.st])}</header>
-      <p class="mt-meta">${esc(sg.vers[0].when)} · ${esc(lg ? nm(lg[1]) : sg.lang)} · ${esc(sg.src === 'public' ? s('srcPublic') : s('srcApp'))} · ${esc(sg.by)}</p>
+      <p class="mt-meta">${esc(sg.vers[0].when)} · ${isObs(sg) ? `<b class="mt-src mt-src-${esc(sg.src)}">${esc(srcLab(sg))}</b>` : `${esc(lg ? nm(lg[1]) : sg.lang)} · ${esc(sg.src === 'public' ? s('srcPublic') : s('srcApp'))}`} · ${esc(sg.by)}</p>
+      ${sg.alert && c.st === 'interp' ? `<p class="sf-alert" role="alert"><span aria-hidden="true">⚠</span> ${esc(E() ? 'Automatic alert: restriction or closure recommended — waiting for a technician’s inspection' : 'Alerte automatique : restriction ou fermeture recommandée — en attente du constat d’un technicien')} (${esc(sg.alert.when)})</p>` : ''}
+      ${sg.sum ? `<p class="mt-obs">${esc(nm(sg.sum))}</p>` : ''}
       <div class="mt-media">${thumbs}</div>${audio}${sg.text ? `<blockquote>${esc(sg.text)}</blockquote>` : ''}
-      ${ai ? `<div class="mt-ai"><h5 class="pl-h5">${esc(s('aiH'))} <small>· ${esc(s('aiProv'))} : ${esc(nm(PROVIDERS[ai.provider]))}${ai.confidence != null ? ` · ${esc(s('conf'))} ${Math.round(ai.confidence * 100)} %` : ''}</small></h5>
+      ${ai ? `<div class="mt-ai"><h5 class="pl-h5">${esc(s('aiH'))} <small>· ${esc(s('aiProv'))} : ${esc(nm(PROVIDERS[ai.provider] || OBS_PROVIDERS[ai.provider]))}${ai.confidence != null ? ` · ${esc(s('conf'))} ${Math.round(ai.confidence * 100)} %` : ''}</small></h5>
         ${ai.translation && sg.lang !== 'fr' ? `<p><b>${esc(s('transl'))} :</b> « ${esc(ai.translation)} »</p>` : ''}
-        ${ai.ok ? `<table class="bv-kv"><tr><th>${esc(s('el'))}</th><td>${esc(ai.element ? elName(sg.asset, ai.element) : '—')}</td></tr><tr><th>${esc(s('defect'))}</th><td>${esc(nm(ai.defect))}</td></tr><tr><th>${esc(s('cond'))}</th><td>${ai.nt ? etat(ai.nt) : '—'}</td></tr><tr><th>${esc(s('risk'))}</th><td>${ai.risk ? `<b class="mt-warn">⚠ ${esc(s('yes'))}</b>` : esc(s('no'))}</td></tr><tr><th>${esc(s('action'))}</th><td>${esc(nm(ai.action))}</td></tr></table>` : ''}
+        ${ai.ok ? `<table class="bv-kv"><tr><th>${esc(s('el'))}</th><td>${esc(ai.element ? elName(sg.asset, ai.element) : '—')}</td></tr><tr><th>${esc(s('defect'))}</th><td>${esc(nm(ai.defect))}</td></tr>${ai.measure ? `<tr><th>${esc(E() ? 'Measurement' : 'Mesure')}</th><td>${esc(nm(ai.measure))}</td></tr>` : ''}<tr><th>${esc(s('cond'))}</th><td>${ai.nt ? etat(ai.nt) : '—'}</td></tr><tr><th>${esc(s('risk'))}</th><td>${ai.risk ? `<b class="mt-warn">⚠ ${esc(s('yes'))}</b>` : esc(s('no'))}</td></tr><tr><th>${esc(s('action'))}</th><td>${esc(nm(ai.action))}</td></tr></table>` : ''}
         ${(ai.why || []).length ? `<details><summary>${esc(s('reasons'))}</summary><ul>${ai.why.map((w) => `<li>${esc(nm(w))}</li>`).join('')}</ul></details>` : ''}</div>` : ''}
       ${sg.result ? `<p class="mt-res">✔ ${esc(E() ? 'Integrated' : 'Intégré')} : ${esc(sg.result.el ? elName(sg.asset, sg.result.el) : sg.asset)} — ${etat(sg.result.nt)}${sg.result.risk ? ' ⚠' : ''}</p>` : ''}
       ${reviewing ? (isO ? `<div class="mt-form mt-review" data-mt-review="${esc(sg.id)}"><h5 class="pl-h5">${esc(s('ctrl'))}</h5>
@@ -423,12 +430,13 @@ export function createMaintBoard(el, ctx) {
       const mineS = M.sigs.filter((x) => x.byId === me().id);
       return `<p class="sd-intro">${esc(s('sigIntro'))}</p><div class="mt-sgrid">${sigForm()}<div><h4 class="bv-h">${esc(s('sigMine'))} (${mineS.length})</h4>${mineS.slice().reverse().map((x) => sigCard(x, M)).join('') || `<p class="bv-muted">${esc(s('nothing'))}</p>`}</div></div>`;
     }
-    const S = M.sigs.filter((x) => vis.has(x.asset));
+    const S = M.sigs.filter((x) => vis.has(x.asset) && (!srcF || (srcF === 'usager' ? !isObs(x) : x.src === srcF)));
     const by = (k) => S.filter((x) => x.vers[x.vers.length - 1].st === k);
     const order = ['interp', 'recu', 'visite', 'valide', 'rejete'];
     const cfg = remoteConfig();
     return `<p class="sd-intro">${esc(s('sigIntro'))}</p>
       <div class="mt-kpis">${order.map((k) => `<span class="mt-kpi" style="--c:${SIG_C[k]}"><b>${by(k).length}</b><span>${esc(s('pipeline')[k])}</span></span>`).join('')}</div>
+      <div class="pl-bar mt-filters"><label>${esc(E() ? 'Source' : 'Source')} <select data-mt-f="src">${[['', E() ? 'All' : 'Toutes'], ['usager', E() ? 'Users and residents' : 'Usagers et populations'], ['drone', 'Drone'], ['satellite', 'Satellite']].map(([v, l]) => `<option value="${v}"${v === srcF ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
       <div class="mt-sgrid">${can.report() ? sigForm() : ''}<div class="mt-slist">${S.slice().sort((x, y) => order.indexOf(x.vers[x.vers.length - 1].st) - order.indexOf(y.vers[y.vers.length - 1].st) || (x.vers[0].when < y.vers[0].when ? 1 : -1)).map((x) => sigCard(x, M)).join('') || `<p class="bv-muted">${esc(s('nothing'))}</p>`}</div></div>
       <details class="mt-panel"><summary>${esc(s('qrH'))}</summary><p>${esc(s('qrIntro'))} <a href="${esc(ctx.publicUrl(''))}" target="_blank" rel="noopener">${esc(s('openPublic'))} ↗</a> · <button type="button" class="sg-link" data-mt-print>${esc(s('print'))}</button></p><div class="mt-qrs" data-mt-qrs></div></details>
       <details class="mt-panel"><summary>${esc(s('archH'))}</summary><p>${esc(s('archTxt'))}</p>
@@ -436,16 +444,80 @@ export function createMaintBoard(el, ctx) {
         <p class="bv-muted">${esc(s('schema'))} v${SCHEMA_VERSION} : transcript, translation_fr, element, part, defect, rating (1–4), imminent_risk, action, confidence, rationale[], model.</p></details>`;
   }
 
+  /* --- tab: drone and satellite (remote sensing) */
+  const lastSt = (x) => x.vers[x.vers.length - 1].st;
+  function renderTele(M) {
+    const vis = new Set(visibleAssets().map((a) => a.code));
+    const obs = M.sigs.filter((x) => isObs(x) && vis.has(x.asset));
+    const pend = obs.filter((x) => lastSt(x) === 'interp');
+    const alerts = autoAlerts(M).filter((x) => vis.has(x.asset));
+    const camps = M.tele.campaigns.filter((c) => vis.has(c.asset));
+    const passes = M.tele.passes.filter((p) => p.assets.some((a) => vis.has(a)));
+    const byId = (id) => M.sigs.find((x) => x.id === id);
+    const L2 = (fr, en) => (E() ? en : fr);
+    const pct = (v) => `${Math.round(v * 100)} %`;
+    const stB = (x) => badge(nm(SIG_ST[lastSt(x)]), SIG_C[lastSt(x)]);
+    const kpi = (n, l, c) => `<span class="mt-kpi" style="--c:${c}"><b>${n}</b><span>${esc(l)}</span></span>`;
+    const sim = simRun ? `<div class="tl-run" aria-live="polite"><h5 class="pl-h5">${esc(simRun.kind === 'radar' ? L2('Nouveau passage radar Sentinel-1', 'New Sentinel-1 radar pass') : L2('Nouveau vol de drone', 'New drone flight'))}</h5>
+        <ol class="tl-steps">${simRun.steps.map((st, i) => `<li class="${i < simRun.shown ? 'is-done' : i === simRun.shown ? 'is-now' : ''}">${i <= simRun.shown ? esc(nm(st)) : `<span class="bv-muted">${esc(L2('En attente', 'Waiting'))}…</span>`}</li>`).join('')}</ol>
+        ${simRun.shown >= simRun.steps.length ? `<p class="mt-res">✔ ${esc(L2('Chaîne terminée en', 'Chain completed in'))} ${simRun.steps.length} ${esc(L2('étapes', 'steps'))} : ${simRun.ids.map((id) => `<button type="button" class="sg-link" data-mt-go="s:${esc(id)}">${esc(id)}</button>`).join(', ')}</p>` : ''}</div>` : '';
+    const camp = (c) => {
+      const first = byId(c.det[0]);
+      const img = first && first.photoSpec ? photoUrl(first, 0) : null;
+      return `<article class="hm-card tl-camp"><header><h4 class="bv-h">${esc(c.id)} · ${esc(aName(c.asset))}</h4>${c.live ? badge(L2('Nouveau', 'New'), '#3B5FC0') : ''}</header>
+        <div class="tl-camp-b">${img ? `<img class="tl-ortho" src="${img}" alt="${esc(L2('Vue issue du vol (illustration fictive)', 'View from the flight (fictitious illustration)'))}">` : ''}
+        <div><p class="mt-meta">${esc(c.date)} · ${esc(nm(c.op))} · ${esc(L2('autorisation', 'authorisation'))} ${esc(c.auth)} (${esc(L2('fictive', 'fictitious'))})</p>
+        <p class="mt-meta">${c.imgs} ${esc(L2('images', 'images'))} · ${esc(c.gsd)} cm/pixel · ${esc(L2('orthophoto, nuage de points 3D, modèle maillé', 'orthophoto, 3D point cloud, mesh model'))}${c.prev ? ` · ${esc(L2('comparée à', 'compared with'))} ${esc(c.prev.id)} (${esc(c.prev.date)})` : ` · ${esc(L2('état de référence', 'baseline'))}`}</p>
+        <div class="mt-row"><button type="button" class="btn btn-ghost btn-sm" data-mt-3d="${esc(c.asset)}">${esc(L2('Voir dans la maquette 3D', 'Show in the 3D model'))}</button></div></div></div>
+        <div class="pf-tablewrap"><table class="bv-table"><thead><tr><th>${esc(s('el'))}</th><th>${esc(L2('Désordre détecté', 'Defect detected'))}</th><th>${esc(L2('Mesure sur les images', 'Measured on the images'))}</th><th>${esc(L2('Confiance', 'Confidence'))}</th><th>${esc(L2('Statut', 'Status'))}</th></tr></thead><tbody>
+        ${c.det.map(byId).filter(Boolean).map((x) => `<tr><td>${esc(elName(x.asset, x.interp.element))}${x.alert ? ' <b class="mt-warn">⚠</b>' : ''}</td><td>${esc(nm(x.interp.defect))}</td><td>${esc(nm(x.interp.measure))}</td><td class="num">${pct(x.interp.confidence)}</td><td>${stB(x)} ${lastSt(x) === 'interp' ? `<button type="button" class="sg-link" data-mt-go="s:${esc(x.id)}">${esc(s('ctrl'))}</button>` : ''}</td></tr>`).join('')}</tbody></table></div></article>`;
+    };
+    const ins = M.tele.insar && vis.has(M.tele.insar.asset) ? M.tele.insar : null;
+    const insObs = ins ? byId(ins.obs) : null;
+    return `<p class="sd-intro">${esc(L2('Les données de drones et de satellites arrivent automatiquement. Chaque détection est rattachée à l’ouvrage puis à l’élément de la maquette, devient une observation, et passe par le même contrôle que les signalements des usagers : un technicien de l’ANSR la valide avant toute modification du patrimoine. Un risque imminent déclenche une alerte immédiate.', 'Drone and satellite data arrive automatically. Each detection is matched to the asset then to the model element, becomes an observation, and goes through the same review as user reports: an ANSR technician validates it before the assets change. An imminent risk triggers an immediate alert.'))}</p>
+      <div class="mt-kpis">${kpi(pend.length, L2('Observations à contrôler', 'Observations to review'), '#E0A100')}${kpi(alerts.length, L2('Alertes automatiques en cours', 'Automatic alerts open'), '#D64545')}${kpi(camps.length, L2('Campagnes de drone', 'Drone campaigns'), '#3B5FC0')}${kpi(passes.length + (ins ? 1 : 0), L2('Analyses satellite', 'Satellite analyses'), '#00A0A8')}</div>
+      ${can.sim() ? `<section class="mt-panel tl-sim"><h4 class="bv-h">${esc(L2('Recevoir une nouvelle donnée (simulation)', 'Receive new data (simulation)'))}</h4>
+        <p class="bv-muted">${esc(L2('En exploitation, ces données arrivent seules. Ici, déclenchez une arrivée pour voir la chaîne complète : ingestion, stockage, rattachement, analyse, observation, tri, contrôle.', 'In operation these data arrive on their own. Here, trigger one to see the full chain: ingestion, storage, matching, analysis, observation, triage, review.'))}</p>
+        <div class="mt-row"><button type="button" class="btn btn-primary btn-sm" data-mt-sim="radar">${esc(L2('Passage radar Sentinel-1 (saison des pluies)', 'Sentinel-1 radar pass (rainy season)'))}</button><button type="button" class="btn btn-ghost btn-sm" data-mt-sim="drone">${esc(L2('Vol de drone sur OA-04', 'Drone flight over OA-04'))}</button></div>${sim}</section>` : ''}
+      ${alerts.length ? `<section class="tl-alerts"><h4 class="bv-h">${esc(L2('Alertes automatiques en attente de constat', 'Automatic alerts waiting for inspection'))}</h4><ul>${alerts.map((x) => `<li class="sf-alert"><span aria-hidden="true">⚠</span> <b>${esc(aName(x.asset))}</b> — ${esc(nm(x.interp.defect))} · ${esc(srcLab(x))} · ${esc(x.alert.when)} <button type="button" class="sg-link" data-mt-go="s:${esc(x.id)}">${esc(s('ctrl'))}</button></li>`).join('')}</ul></section>` : ''}
+      ${pend.length ? `<section><h4 class="bv-h">${esc(L2('Observations à contrôler', 'Observations to review'))} (${pend.length})</h4><div class="mt-slist">${pend.slice().sort((x, y) => (y.alert ? 1 : 0) - (x.alert ? 1 : 0) || (x.vers[0].when < y.vers[0].when ? 1 : -1)).map((x) => sigCard(x, M)).join('')}</div></section>` : ''}
+      <section><h4 class="bv-h">${esc(L2('Campagnes de drone', 'Drone campaigns'))}</h4>${camps.map(camp).join('') || `<p class="bv-muted">${esc(s('nothing'))}</p>`}</section>
+      <section><h4 class="bv-h">${esc(L2('Satellite', 'Satellite'))}</h4>
+        <div class="mt-row">${ctx.showFloods && ctx.canMap() ? `<button type="button" class="btn btn-ghost btn-sm" data-mt-floods>${esc(L2('Voir les zones inondées sur la carte', 'Show flooded areas on the map'))}</button>` : ''}</div>
+        <div class="pf-tablewrap"><table class="bv-table"><thead><tr><th>${esc(L2('Passage', 'Pass'))}</th><th>${esc(L2('Ouvrage', 'Asset'))}</th><th>${esc(L2('Détection', 'Detection'))}</th><th>${esc(L2('Confiance', 'Confidence'))}</th><th>${esc(L2('Statut', 'Status'))}</th></tr></thead><tbody>
+        ${passes.map((p) => p.obs.map(byId).filter((x) => x && vis.has(x.asset)).map((x, i) => `<tr>${i === 0 ? `<td rowspan="${p.obs.length}"><b>${esc(p.date)}</b><br><small>${esc(p.sensor)} · ${esc(L2('radar, à travers les nuages', 'radar, through clouds'))}</small></td>` : ''}<td>${esc(aName(x.asset))}</td><td>${esc(nm(x.interp.defect))}<br><small>${esc(nm(x.interp.measure))}</small></td><td class="num">${pct(x.interp.confidence)}</td><td>${stB(x)}${lastSt(x) !== 'interp' && x.vers[x.vers.length - 1].note ? `<br><small>${esc(x.vers[x.vers.length - 1].note)}</small>` : ''}${lastSt(x) === 'interp' ? ` <button type="button" class="sg-link" data-mt-go="s:${esc(x.id)}">${esc(s('ctrl'))}</button>` : ''}</td></tr>`).join('')).join('')}</tbody></table></div>
+        ${ins ? `<article class="hm-card tl-insar"><header><h4 class="bv-h">${esc(L2('Tassement du remblai mesuré par radar', 'Embankment settlement measured by radar'))} · ${esc(aName(ins.asset))}</h4>${insObs ? stB(insObs) : ''}</header>
+          <p class="mt-meta">${esc(L2('Interférométrie radar Sentinel-1, déplacement vertical cumulé depuis décembre 2025 (une mesure tous les 6 jours, moyenne mensuelle).', 'Sentinel-1 radar interferometry, cumulative vertical displacement since December 2025 (one measurement every 6 days, monthly mean).'))}</p>
+          ${insarChart(ins, esc, E)}
+          <p>${esc(L2('Le remblai a tassé de 14 mm en 12 mois, dont les trois quarts entre juin et octobre : le seuil de vigilance de −10 mm est franchi depuis septembre.', 'The embankment settled 14 mm in 12 months, three quarters of it between June and October: the −10 mm watch threshold has been crossed since September.'))}${insObs && lastSt(insObs) === 'interp' ? ` <button type="button" class="sg-link" data-mt-go="s:${esc(insObs.id)}">${esc(s('ctrl'))}</button>` : ''}</p></article>` : ''}</section>
+      <p class="bv-muted">${esc(L2('Données fictives générées pour la démonstration (images, mesures, autorisations). Format d’échange : ', 'Fictitious data generated for the demonstration (images, measurements, authorisations). Exchange format: '))}<span class="mono">gin2co.observation/1.1</span>.</p>`;
+  }
+  function runSim(kind) {
+    const M = state();
+    const r = simulate(M, kind, { elsOf, who, nm, E, stamp: () => store.stamp() });
+    simRun = { kind, steps: r.steps, shown: 0, ids: r.created.map((x) => x.id) };
+    open = null; msg = '';
+    store.commit('maint');
+    render();
+    const tick = () => {
+      if (!simRun) return;
+      simRun.shown += 1;
+      if (tab === 'tele') render();
+      if (simRun.shown < simRun.steps.length) setTimeout(tick, 550);
+    };
+    setTimeout(tick, 550);
+  }
+
   /* --- render */
   function render() {
     const M = state();
     if (R() === 'usager') tab = 'sig';
-    const tabs = R() === 'usager' ? ['sig'] : ['prev', 'cur', 'suivi', 'hist', 'sig'];
+    const tabs = R() === 'usager' ? ['sig'] : ['prev', 'cur', 'suivi', 'hist', 'tele', 'sig'];
     const pend = M.sigs.filter((x) => x.vers[x.vers.length - 1].st === 'interp').length;
-    const body = tab === 'prev' ? renderPrev(M) : tab === 'cur' ? renderCur(M) : tab === 'suivi' ? renderSuivi(M) : tab === 'hist' ? renderHist() : renderSig(M);
+    const body = tab === 'prev' ? renderPrev(M) : tab === 'cur' ? renderCur(M) : tab === 'suivi' ? renderSuivi(M) : tab === 'hist' ? renderHist() : tab === 'tele' ? renderTele(M) : renderSig(M);
     el.innerHTML = `<div class="mt"><h2 class="hp-h">${esc(s('title'))}</h2><p class="sd-intro">${esc(s('intro'))}</p>
       ${R() === 'usager' ? '' : `<details class="mt-roles"><summary>${esc(s('roles'))}</summary><p>${esc(s('roleTxt'))}</p></details>`}
-      <div class="ga-sub mt-tabs" role="tablist">${tabs.map((k) => `<button type="button" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'is-on' : ''}" data-mt-tab="${k}"><span>${esc(s('tabs')[k])}${k === 'sig' && pend && can.review() ? ` <b class="mt-pill">${pend}</b>` : ''}</span></button>`).join('')}</div>
+      <div class="ga-sub mt-tabs" role="tablist">${tabs.map((k) => `<button type="button" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'is-on' : ''}" data-mt-tab="${k}"><span>${esc(k === 'sig' && R() === 'usager' ? (E() ? 'User reports' : 'Signalements des usagers') : s('tabs')[k])}${k === 'sig' && pend && can.review() ? ` <b class="mt-pill">${pend}</b>` : ''}</span></button>`).join('')}</div>
       <p class="pf-msg" role="status" data-mt-msg${msg && tab !== 'sig' ? '' : ' hidden'}>${esc(msg)}</p>
       <div class="mt-body">${body}</div></div>`;
     hydrate();
@@ -467,6 +539,10 @@ export function createMaintBoard(el, ctx) {
     const t = e.target.closest('button, [data-mt-kpi]'); if (!t) return;
     const d = t.dataset, M = state();
     if (d.mtTab) { tab = d.mtTab; open = null; msg = ''; render(); return; }
+    if (d.mtSim && can.sim() && !(simRun && simRun.shown < simRun.steps.length)) { runSim(d.mtSim); return; }
+    if (d.mt3d) { ctx.open3d && ctx.open3d(d.mt3d); return; }
+    if ('mtFloods' in d) { ctx.showFloods && ctx.showFloods(); return; }
+    if (d.mtGo) { open = d.mtGo; render(); setTimeout(() => el.querySelector(`#mt-${CSS.escape(d.mtGo.slice(2))}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 30); return; }
     if (d.mtKpi) { prevF = prevF === d.mtKpi ? 'act' : d.mtKpi; render(); return; }
     if (d.mtOpen) { open = open === d.mtOpen ? null : d.mtOpen; render(); return; }
     if ('mtClose' in d) { open = null; render(); return; }
@@ -547,8 +623,9 @@ export function createMaintBoard(el, ctx) {
       sg.vers.push({ v: sg.vers.length + 1, st: 'valide', when: stamp(), ...sign(), note: `${elc.slice(sg.asset.length + 1)} · ${E() ? 'rating' : 'note'} ${nt}${risk ? ' · ⚠' : ''}${note ? ` — ${note}` : ''}` });
       const v = M.elv[elc] || (M.elv[elc] = []);
       const prev = v[v.length - 1];
-      if (!prev || prev.nt !== nt) v.push({ v: v.length + 1, when: stamp(), nt, d: def, src: L(`signalement ${id} validé`, `report ${id} validated`), who: me().name });
-      refreshAsset(M, sg.asset, L(`signalement ${id} validé`, `report ${id} validated`));
+      const wd = isObs(sg) ? L(`observation ${id} (${sg.src === 'drone' ? 'drone' : 'satellite'}) validée`, `observation ${id} (${sg.src}) validated`) : L(`signalement ${id} validé`, `report ${id} validated`);
+      if (!prev || prev.nt !== nt) v.push({ v: v.length + 1, when: stamp(), nt, d: def, src: wd, who: me().name });
+      refreshAsset(M, sg.asset, wd);
       done(`${id} : ${nm(SIG_ST.valide)}.`); return;
     }
     if ('mtRec' in d) { await toggleRec(); return; }
@@ -556,6 +633,7 @@ export function createMaintBoard(el, ctx) {
   el.addEventListener('change', async (e) => {
     const t = e.target, d = t.dataset, M = state();
     if (d.mtF === 'prev') { prevF = t.value; render(); return; }
+    if (d.mtF === 'src') { srcF = t.value; render(); return; }
     if (d.mtF === 'kind') { kindF = t.value; render(); return; }
     if (d.mtF === 'st') { stF = t.value; render(); return; }
     if (d.mtF === 'perim') { perimSel = t.value; render(); return; }
@@ -623,10 +701,14 @@ export function createMaintBoard(el, ctx) {
       const M = state();
       const recs = M.recs.filter((r) => r.el === elc || (r.els || []).includes(elc));
       const vs = M.elv[elc] || [];
-      return { recs: recs.map((r) => ({ id: r.id, t: nm(r.title), st: nm(STATUS[stOf(r)]), when: cur(r).when, v: cur(r).v })), vers: vs.map((v) => ({ v: v.v, when: v.when, nt: v.nt, src: nm(v.src) })) };
+      const obs = M.sigs.filter((x) => (x.interp && x.interp.element === elc) || (x.result && x.result.el === elc));
+      return { recs: recs.map((r) => ({ id: r.id, t: nm(r.title), st: nm(STATUS[stOf(r)]), when: cur(r).when, v: cur(r).v })), vers: vs.map((v) => ({ v: v.v, when: v.when, nt: v.nt, src: nm(v.src) })),
+        obs: obs.map((x) => ({ id: x.id, src: isObs(x) ? srcLab(x) : (E() ? 'User report' : 'Signalement d’usager'), st: nm(SIG_ST[x.vers[x.vers.length - 1].st]), when: x.vers[0].when, alert: !!(x.alert && x.vers[x.vers.length - 1].st === 'interp'), img: x.sat ? satImage(x.sat, x.id, 0) : x.photoSpec ? photoUrl(x, 0) : null })) };
     },
     data() { return { M: state(), elsOf, histData, preventive: () => preventive(state(), visibleAssets(), elsOf, now()), plan: (P) => computePlan(state(), P), needs: () => needs(state(), visibleAssets(), elsOf, ctx.projectOf), visibleAssets, aName, elName, monthLab }; },
     pending() { const M = state(); return { alerts: preventive(M, visibleAssets(), elsOf, now()).filter((x) => ['late', 'due'].includes(x.status)).length, sigs: can.review() ? M.sigs.filter((x) => x.vers[x.vers.length - 1].st === 'interp').length : 0, acts: M.recs.filter((r) => can.next(r)).length }; },
     ingest,
+    tele() { const M = state(); return { passes: M.tele.passes, alerts: autoAlerts(M).map((x) => ({ id: x.id, asset: x.asset, when: x.alert.when, src: srcLab(x), defect: nm(x.interp.defect) })) }; },
+    openObs(id) { tab = 'tele'; open = `s:${id}`; msg = ''; render(); },
   };
 }
