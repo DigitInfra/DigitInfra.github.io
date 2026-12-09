@@ -758,6 +758,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
   async function open3d(a, opt = {}) {
     if (overlay) return;
     const snap = { base: state.base, traffic: state.traffic, facilities: state.facilities };
+    NAV.busy = true; setTimeout(() => { NAV.busy = false; }, 4000); // the selection closes while the map flies to the asset
     map.closePopup();
     await new Promise((res) => { map.once('moveend', res); map.flyTo([a.lat, a.lon], 16, { duration: 0.9 }); });
     const ov = document.createElement('div');
@@ -796,13 +797,16 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       ov.remove();
       document.documentElement.classList.remove('sg-ov-open');
       overlay = null;
+      if (GIP && app && !NAV.restoring && NAV.last.startsWith('3d/')) { NAV.hold = true; history.back(); }
       select(a.code, false);
       assistant.refresh();
     };
     const onKey = (e) => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', onKey);
     back.addEventListener('click', close);
-    overlay = { close };
+    overlay = { close, code: a.code };
+    NAV.busy = false;
+    if (!NAV.restoring) navSync();
     // documents attached to the asset, its parts and elements (co-branded demonstrator)
     ov.addEventListener('click', (e) => {
       const d = e.target.closest('[data-ovdoc]');
@@ -1200,6 +1204,53 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     });
   }
   let tab = 'map';
+  /* --- browser history (co-branded demonstrator): back and forward buttons, phone back gesture and direct links
+     to each screen (#/space/detail). Clicks are synced after their handlers; restoring a state pushes nothing. */
+  const NAV = { last: '', restoring: false, hold: false, busy: false };
+  function navKey() {
+    if (overlay && overlay.code) return `3d/${overlay.code}`;
+    if (tab === 'proj') { const r = boards.proj && boards.proj.route ? boards.proj.route() : ''; return r ? `proj/${r}` : 'proj'; }
+    if (tab === 'maint') { const r = boards.maint && boards.maint.route ? boards.maint.route() : ''; return r ? `maint/${r}` : 'maint'; }
+    if (tab === 'map' && state.selected) return `map/${state.selected}`;
+    return tab;
+  }
+  const navUrl = (k) => { const u = new URL(location.href); u.hash = `/${k}`; return u.href; };
+  function navSync() {
+    if (!GIP || !app || NAV.restoring || NAV.hold || NAV.busy) return;
+    const k = navKey(); if (!k || k === NAV.last) return;
+    const soft = !NAV.last || (NAV.last.split('/')[0] === 'map' && k.split('/')[0] === 'map');
+    try { if (soft) history.replaceState({ gin: k }, '', navUrl(k)); else history.pushState({ gin: k }, '', navUrl(k)); } catch { /* sandboxed frame */ }
+    NAV.last = k;
+  }
+  async function navApply(k) {
+    NAV.restoring = true;
+    try {
+      const [s0, s1, s2] = String(k || '').split('/');
+      if (overlay && (s0 !== '3d' || overlay.code !== s1)) overlay.close();
+      if (s0 === '3d') {
+        const a = A.find((x) => x.code === s1);
+        if (a && !overlay) { await showTab('map'); await open3d(a); }
+      } else if (s0 === 'map') {
+        await showTab('map');
+        if (s1 && A.some((x) => x.code === s1)) setTimeout(() => select(s1, true), 150); else map.closePopup();
+      } else if (s0 === 'proj') {
+        const b = await showTab('proj');
+        if (b) { if (s1 && b.open) b.open(s1, s2 || 'summary'); else if (b.list) b.list(); }
+      } else if (s0 === 'maint') {
+        const b = await showTab('maint');
+        if (b && s1) b.open({ tab: s1 });
+      } else if (s0) await showTab(s0);
+    } catch (err) { console.error(err); } finally { NAV.last = String(k || ''); NAV.restoring = false; }
+  }
+  const navFromHash = () => (location.hash.startsWith('#/') ? decodeURIComponent(location.hash.slice(2)) : '');
+  if (GIP && app) {
+    window.addEventListener('popstate', (e) => {
+      const k = (e.state && e.state.gin) || navFromHash();
+      if (NAV.hold) { NAV.hold = false; NAV.last = k; setTimeout(navSync, 0); return; }
+      if (k) navApply(k);
+    });
+    document.addEventListener('click', () => setTimeout(navSync, 80));
+  }
   const PAT = ['map', 'assets', 'dash'];
   let patLast = 'map';
   async function showTab(k) {
@@ -1398,11 +1449,15 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
   drawContext();
   update();
   renderShell();
-  if (app) { applyAccess(); land(); drawProjects(); }
+  if (app) {
+    applyAccess();
+    land().then(() => { if (!GIP) return; const h = navFromHash(); if (h) navApply(h); else navSync(); });
+    drawProjects();
+  }
   if (GOUVSET && store) getBoard('proj').then((b) => { if (b) { b.all(); store.commit('projects'); } }); // perimeters need the projects
   return {
     map, state, assets: A, assistant, showTab, land,
-    setUser: (id) => { if (store) { store.setUser(id); land(); } }, open3d: (code) => open3d(A.find((x) => x.code === code)), get overlay() { return overlay; } };
+    setUser: (id) => { if (store) { store.setUser(id); land().then(() => navSync()); } }, open3d: (code) => open3d(A.find((x) => x.code === code)), get overlay() { return overlay; } };
 }
 
 const initials = (n) => { const w = n.replace(/[()]/g, ' ').split(/\s+/).filter((x) => x.length > 2 && !/^(fictif|fictive)$/i.test(x)); return (w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2)).toUpperCase(); };

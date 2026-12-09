@@ -627,6 +627,8 @@ export function createProjectBoard(el, ctx) {
   return {
     report: reportApi,
     render, ensure: vis, all: projects, leave: () => space.leave(), alerts, code: (id) => pcode(find(id)), find,
+    route() { return sel ? `${sel}/${tab}` : ''; },
+    list() { sel = null; render(); },
     open(id, t = 'summary', ver = null) { const p = find(id); sel = p ? p.id : id; viewStep = null; tab = SPACE_TABS.includes(t) || t === 'fiche' ? t : 'summary'; if (ver) space.setVersion(ver); render(); },
     proposeFrom(code) { sel = null; view = 'ppt'; render(); ppt.startIdea(code); },
     showView(v) { sel = null; view = v; render(); },

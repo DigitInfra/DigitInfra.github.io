@@ -12,8 +12,8 @@ import { readInbox, clearInbox, putMedia, mediaUrl, shrinkImage } from './sigbox
 
 const T = {
   fr: {
-    title: 'Entretien', intro: 'Programmation et suivi de l’entretien : alertes de visite pour l’entretien préventif, programme curatif sur 12 mois selon l’état, les moyens et les priorités, suivi des interventions, historique et signalements des usagers. Chaque mise à jour crée une version : rien n’est écrasé.',
-    tabs: { prev: 'Préventif — alertes', cur: 'Curatif — programme 12 mois', suivi: 'Suivi des interventions', hist: 'Historique', tele: 'Drone et satellite', sig: 'Signalements et observations' },
+    title: 'Entretien', intro: 'Programmation et suivi de l’entretien : alertes de visite pour l’entretien préventif, programme curatif sur 12 mois selon l’état, les moyens et les priorités, suivi des interventions, historique et surveillance (signalements des usagers, drones, satellites). Chaque mise à jour crée une version : rien n’est écrasé.',
+    tabs: { prev: 'Préventif — alertes', cur: 'Curatif — programme 12 mois', suivi: 'Suivi des interventions', hist: 'Historique', surv: 'Surveillance' },
     roles: 'Qui fait quoi', roleTxt: 'Observer : ANSR (visites, alertes, contrôle des signalements, réception de l’entretien courant). Décider : ministère propriétaire du réseau (DNI pour les Travaux publics, BSD pour l’Agriculture) ; AGEROUTE au-delà de 1 milliard GNF. Exécuter : entreprises ou régie. Contrôler : ANSR, ou bureau de contrôle pour les gros travaux. Au-delà de l’enveloppe d’entretien : idée de projet transmise au BTAP (porte PIP).',
     st: { late: 'En retard', due: 'Échue', soon: 'À venir (3 mois)', ok: 'À jour', planned: 'Programmée' },
     asset: 'Ouvrage', op: 'Opération', last: 'Dernière', interval: 'Intervalle', due: 'Échéance', status: 'Statut', why: 'Pourquoi', act: 'Action', all: 'Tous', months: 'mois',
@@ -34,6 +34,7 @@ const T = {
     nothing: 'Aucune intervention.', histIntro: 'L’historique commence à l’intégration de l’ouvrage dans le système (ouvrages existants) ou à la programmation du projet (ouvrages créés par un projet).',
     pickAsset: 'Ouvrage', pickEl: 'Élément (facultatif)', allEls: 'Tout l’ouvrage', since: (d) => `Historique depuis le ${d}`, sinceProj: (p, d) => `Historique depuis la programmation du projet ${p} (${d})`,
     regVers: 'Versions de la fiche du registre', expXlsx: 'Exporter l’historique (Excel)', expDocx: 'Fiche historique de l’ouvrage (Word)', expAll: 'Exporter tout le réseau (Excel)', noEv: 'Aucun événement.', who: 'Par',
+    survIntro: 'Tout ce qui renseigne sur l’état des ouvrages en dehors des visites programmées : signalements des usagers et des populations (photos, message, note vocale, en français ou en langue locale), détections des drones et des satellites. L’IA propose des données techniques ; un technicien de l’ANSR contrôle chaque proposition avant intégration. Un risque imminent détecté automatiquement déclenche une alerte immédiate.',
     sigIntro: 'Usagers et populations signalent une dégradation : photos, message écrit ou note vocale, en français ou en langue locale. L’IA propose une interprétation en données techniques ; un technicien de l’ANSR la contrôle et la valide avant intégration.',
     sigNew: 'Signaler une dégradation', sigAsset: 'Ouvrage ou route concerné', sigLang: 'Langue', sigText: 'Message (facultatif)', sigPhotos: 'Photos (jusqu’à 3)', sigVoice: 'Note vocale', rec: 'Enregistrer', stop: 'Arrêter', sigSend: 'Envoyer le signalement', sigMine: 'Mes signalements', sigThanks: (id) => `Merci : signalement ${id} enregistré. Un technicien le contrôlera.`,
     sigNoMic: 'Micro indisponible dans ce navigateur.', sigEmpty: 'Ajoutez une photo, un message ou une note vocale.', consent: 'J’accepte que ce signalement (photos, message, note vocale) soit utilisé pour l’entretien des routes. Ne montrez pas de visages ni de plaques.',
@@ -46,8 +47,8 @@ const T = {
     reg: 'régie/entreprise', heavy: 'gros travaux', back: '← Retour',
   },
   en: {
-    title: 'Maintenance', intro: 'Maintenance programming and follow-up: visit alerts for preventive maintenance, a 12-month repair programme based on condition, resources and priorities, follow-up of interventions, history and user reports. Every update creates a version: nothing is overwritten.',
-    tabs: { prev: 'Preventive — alerts', cur: 'Repairs — 12-month programme', suivi: 'Intervention follow-up', hist: 'History', tele: 'Drone and satellite', sig: 'Reports and observations' },
+    title: 'Maintenance', intro: 'Maintenance programming and follow-up: visit alerts for preventive maintenance, a 12-month repair programme based on condition, resources and priorities, follow-up of interventions, history and monitoring (user reports, drones, satellites). Every update creates a version: nothing is overwritten.',
+    tabs: { prev: 'Preventive — alerts', cur: 'Repairs — 12-month programme', suivi: 'Intervention follow-up', hist: 'History', surv: 'Monitoring' },
     roles: 'Who does what', roleTxt: 'Observe: ANSR (visits, alerts, review of user reports, acceptance of routine works). Decide: ministry owning the network (DNI for Public Works, BSD for Agriculture); AGEROUTE above GNF 1 billion. Execute: contractors or direct labour. Control: ANSR, or the supervision engineer for heavy works. Beyond the maintenance envelope: project idea referred to BTAP (PIP gate).',
     st: { late: 'Overdue', due: 'Due', soon: 'Upcoming (3 months)', ok: 'Up to date', planned: 'Scheduled' },
     asset: 'Asset', op: 'Operation', last: 'Last', interval: 'Interval', due: 'Due', status: 'Status', why: 'Why', act: 'Action', all: 'All', months: 'months',
@@ -68,6 +69,7 @@ const T = {
     nothing: 'No intervention.', histIntro: 'History starts when the asset was integrated in the system (existing assets) or when the project was programmed (assets created by a project).',
     pickAsset: 'Asset', pickEl: 'Element (optional)', allEls: 'Whole asset', since: (d) => `History since ${d}`, sinceProj: (p, d) => `History since project ${p} was programmed (${d})`,
     regVers: 'Register record versions', expXlsx: 'Export the history (workbook)', expDocx: 'Asset history sheet (Word)', expAll: 'Export the whole network (workbook)', noEv: 'No event.', who: 'By',
+    survIntro: 'Everything that informs on the condition of the assets outside scheduled visits: reports from users and residents (photos, message, voice note, in French or a local language), drone and satellite detections. AI proposes technical data; an ANSR technician reviews each proposal before integration. An imminent risk detected automatically triggers an immediate alert.',
     sigIntro: 'Users and residents report damage: photos, a written message or a voice note, in French or a local language. AI proposes an interpretation as technical data; an ANSR technician reviews and validates it before integration.',
     sigNew: 'Report damage', sigAsset: 'Asset or road concerned', sigLang: 'Language', sigText: 'Message (optional)', sigPhotos: 'Photos (up to 3)', sigVoice: 'Voice note', rec: 'Record', stop: 'Stop', sigSend: 'Send the report', sigMine: 'My reports', sigThanks: (id) => `Thank you: report ${id} recorded. A technician will review it.`,
     sigNoMic: 'No microphone available in this browser.', sigEmpty: 'Add a photo, a message or a voice note.', consent: 'I agree that this report (photos, message, voice note) is used for road maintenance. Do not show faces or number plates.',
@@ -430,14 +432,19 @@ export function createMaintBoard(el, ctx) {
       const mineS = M.sigs.filter((x) => x.byId === me().id);
       return `<p class="sd-intro">${esc(s('sigIntro'))}</p><div class="mt-sgrid">${sigForm()}<div><h4 class="bv-h">${esc(s('sigMine'))} (${mineS.length})</h4>${mineS.slice().reverse().map((x) => sigCard(x, M)).join('') || `<p class="bv-muted">${esc(s('nothing'))}</p>`}</div></div>`;
     }
+    const TP = teleParts(M);
     const S = M.sigs.filter((x) => vis.has(x.asset) && (!srcF || (srcF === 'usager' ? !isObs(x) : x.src === srcF)));
     const by = (k) => S.filter((x) => x.vers[x.vers.length - 1].st === k);
     const order = ['interp', 'recu', 'visite', 'valide', 'rejete'];
     const cfg = remoteConfig();
-    return `<p class="sd-intro">${esc(s('sigIntro'))}</p>
-      <div class="mt-kpis">${order.map((k) => `<span class="mt-kpi" style="--c:${SIG_C[k]}"><b>${by(k).length}</b><span>${esc(s('pipeline')[k])}</span></span>`).join('')}</div>
+    return `<p class="sd-intro">${esc(s('survIntro'))}</p>
+      ${TP.alerts}
+      <div class="mt-kpis">${order.map((k) => `<span class="mt-kpi" style="--c:${SIG_C[k]}"><b>${by(k).length}</b><span>${esc(s('pipeline')[k])}</span></span>`).join('')}<span class="mt-kpi" style="--c:#D64545"><b>${TP.nAlerts}</b><span>${esc(E() ? 'Automatic alerts' : 'Alertes automatiques')}</span></span></div>
+      ${TP.sim}
+      <h4 class="bv-h mt-qh">${esc(E() ? 'Review queue — all sources' : 'File de contrôle — toutes sources')}</h4>
       <div class="pl-bar mt-filters"><label>${esc(E() ? 'Source' : 'Source')} <select data-mt-f="src">${[['', E() ? 'All' : 'Toutes'], ['usager', E() ? 'Users and residents' : 'Usagers et populations'], ['drone', 'Drone'], ['satellite', 'Satellite']].map(([v, l]) => `<option value="${v}"${v === srcF ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
       <div class="mt-sgrid">${can.report() ? sigForm() : ''}<div class="mt-slist">${S.slice().sort((x, y) => order.indexOf(x.vers[x.vers.length - 1].st) - order.indexOf(y.vers[y.vers.length - 1].st) || (x.vers[0].when < y.vers[0].when ? 1 : -1)).map((x) => sigCard(x, M)).join('') || `<p class="bv-muted">${esc(s('nothing'))}</p>`}</div></div>
+      ${TP.camps}${TP.sat}
       <details class="mt-panel"><summary>${esc(s('qrH'))}</summary><p>${esc(s('qrIntro'))} <a href="${esc(ctx.publicUrl(''))}" target="_blank" rel="noopener">${esc(s('openPublic'))} ↗</a> · <button type="button" class="sg-link" data-mt-print>${esc(s('print'))}</button></p><div class="mt-qrs" data-mt-qrs></div></details>
       <details class="mt-panel"><summary>${esc(s('archH'))}</summary><p>${esc(s('archTxt'))}</p>
         <label>${esc(s('provSel'))} <select data-mt-ai${can.ai() ? '' : ' disabled'}>${Object.entries(PROVIDERS).map(([k, v]) => `<option value="${k}"${(M.ai || 'rules') === k ? ' selected' : ''}${k === 'remote' && !cfg ? ' disabled' : ''}>${esc(nm(v))}${k === 'remote' && !cfg ? ` — ${esc(s('remoteOff'))}` : ''}</option>`).join('')}</select></label>
@@ -446,7 +453,7 @@ export function createMaintBoard(el, ctx) {
 
   /* --- tab: drone and satellite (remote sensing) */
   const lastSt = (x) => x.vers[x.vers.length - 1].st;
-  function renderTele(M) {
+  function teleParts(M) {
     const vis = new Set(visibleAssets().map((a) => a.code));
     const obs = M.sigs.filter((x) => isObs(x) && vis.has(x.asset));
     const pend = obs.filter((x) => lastSt(x) === 'interp');
@@ -474,23 +481,23 @@ export function createMaintBoard(el, ctx) {
     };
     const ins = M.tele.insar && vis.has(M.tele.insar.asset) ? M.tele.insar : null;
     const insObs = ins ? byId(ins.obs) : null;
-    return `<p class="sd-intro">${esc(L2('Les données de drones et de satellites arrivent automatiquement. Chaque détection est rattachée à l’ouvrage puis à l’élément de la maquette, devient une observation, et passe par le même contrôle que les signalements des usagers : un technicien de l’ANSR la valide avant toute modification du patrimoine. Un risque imminent déclenche une alerte immédiate.', 'Drone and satellite data arrive automatically. Each detection is matched to the asset then to the model element, becomes an observation, and goes through the same review as user reports: an ANSR technician validates it before the assets change. An imminent risk triggers an immediate alert.'))}</p>
-      <div class="mt-kpis">${kpi(pend.length, L2('Observations à contrôler', 'Observations to review'), '#E0A100')}${kpi(alerts.length, L2('Alertes automatiques en cours', 'Automatic alerts open'), '#D64545')}${kpi(camps.length, L2('Campagnes de drone', 'Drone campaigns'), '#3B5FC0')}${kpi(passes.length + (ins ? 1 : 0), L2('Analyses satellite', 'Satellite analyses'), '#00A0A8')}</div>
-      ${can.sim() ? `<section class="mt-panel tl-sim"><h4 class="bv-h">${esc(L2('Recevoir une nouvelle donnée (simulation)', 'Receive new data (simulation)'))}</h4>
-        <p class="bv-muted">${esc(L2('En exploitation, ces données arrivent seules. Ici, déclenchez une arrivée pour voir la chaîne complète : ingestion, stockage, rattachement, analyse, observation, tri, contrôle.', 'In operation these data arrive on their own. Here, trigger one to see the full chain: ingestion, storage, matching, analysis, observation, triage, review.'))}</p>
-        <div class="mt-row"><button type="button" class="btn btn-primary btn-sm" data-mt-sim="radar">${esc(L2('Passage radar Sentinel-1 (saison des pluies)', 'Sentinel-1 radar pass (rainy season)'))}</button><button type="button" class="btn btn-ghost btn-sm" data-mt-sim="drone">${esc(L2('Vol de drone sur OA-04', 'Drone flight over OA-04'))}</button></div>${sim}</section>` : ''}
-      ${alerts.length ? `<section class="tl-alerts"><h4 class="bv-h">${esc(L2('Alertes automatiques en attente de constat', 'Automatic alerts waiting for inspection'))}</h4><ul>${alerts.map((x) => `<li class="sf-alert"><span aria-hidden="true">⚠</span> <b>${esc(aName(x.asset))}</b> — ${esc(nm(x.interp.defect))} · ${esc(srcLab(x))} · ${esc(x.alert.when)} <button type="button" class="sg-link" data-mt-go="s:${esc(x.id)}">${esc(s('ctrl'))}</button></li>`).join('')}</ul></section>` : ''}
-      ${pend.length ? `<section><h4 class="bv-h">${esc(L2('Observations à contrôler', 'Observations to review'))} (${pend.length})</h4><div class="mt-slist">${pend.slice().sort((x, y) => (y.alert ? 1 : 0) - (x.alert ? 1 : 0) || (x.vers[0].when < y.vers[0].when ? 1 : -1)).map((x) => sigCard(x, M)).join('')}</div></section>` : ''}
-      <section><h4 class="bv-h">${esc(L2('Campagnes de drone', 'Drone campaigns'))}</h4>${camps.map(camp).join('') || `<p class="bv-muted">${esc(s('nothing'))}</p>`}</section>
-      <section><h4 class="bv-h">${esc(L2('Satellite', 'Satellite'))}</h4>
+    return {
+      alerts: alerts.length ? `<section class="tl-alerts"><h4 class="bv-h">${esc(L2('Alertes automatiques en attente de constat', 'Automatic alerts waiting for inspection'))}</h4><ul>${alerts.map((x) => `<li class="sf-alert"><span aria-hidden="true">⚠</span> <b>${esc(aName(x.asset))}</b> — ${esc(nm(x.interp.defect))} · ${esc(srcLab(x))} · ${esc(x.alert.when)} <button type="button" class="sg-link" data-mt-go="s:${esc(x.id)}">${esc(s('ctrl'))}</button></li>`).join('')}</ul></section>` : '',
+      nAlerts: alerts.length,
+      sim: can.sim() ? `<section class="mt-panel tl-sim"><h4 class="bv-h">${esc(L2('Recevoir une nouvelle donnée (simulation)', 'Receive new data (simulation)'))}</h4>
+        <p class="bv-muted">${esc(L2('En exploitation, les données des drones et des satellites arrivent seules. Ici, déclenchez une arrivée pour voir la chaîne complète : ingestion, stockage, rattachement, analyse, observation, tri, contrôle.', 'In operation, drone and satellite data arrive on their own. Here, trigger one to see the full chain: ingestion, storage, matching, analysis, observation, triage, review.'))}</p>
+        <div class="mt-row"><button type="button" class="btn btn-primary btn-sm" data-mt-sim="radar">${esc(L2('Passage radar Sentinel-1 (saison des pluies)', 'Sentinel-1 radar pass (rainy season)'))}</button><button type="button" class="btn btn-ghost btn-sm" data-mt-sim="drone">${esc(L2('Vol de drone sur OA-04', 'Drone flight over OA-04'))}</button></div>${sim}</section>` : '',
+      camps: `<details class="mt-panel tl-src" open><summary>${esc(L2('Campagnes de drone', 'Drone campaigns'))} (${camps.length})</summary>${camps.map(camp).join('') || `<p class="bv-muted">${esc(s('nothing'))}</p>`}</details>`,
+      sat: `<details class="mt-panel tl-src" open><summary>${esc(L2('Satellite', 'Satellite'))} (${passes.length + (ins ? 1 : 0)})</summary>
         <div class="mt-row">${ctx.showFloods && ctx.canMap() ? `<button type="button" class="btn btn-ghost btn-sm" data-mt-floods>${esc(L2('Voir les zones inondées sur la carte', 'Show flooded areas on the map'))}</button>` : ''}</div>
         <div class="pf-tablewrap"><table class="bv-table"><thead><tr><th>${esc(L2('Passage', 'Pass'))}</th><th>${esc(L2('Ouvrage', 'Asset'))}</th><th>${esc(L2('Détection', 'Detection'))}</th><th>${esc(L2('Confiance', 'Confidence'))}</th><th>${esc(L2('Statut', 'Status'))}</th></tr></thead><tbody>
         ${passes.map((p) => p.obs.map(byId).filter((x) => x && vis.has(x.asset)).map((x, i) => `<tr>${i === 0 ? `<td rowspan="${p.obs.length}"><b>${esc(p.date)}</b><br><small>${esc(p.sensor)} · ${esc(L2('radar, à travers les nuages', 'radar, through clouds'))}</small></td>` : ''}<td>${esc(aName(x.asset))}</td><td>${esc(nm(x.interp.defect))}<br><small>${esc(nm(x.interp.measure))}</small></td><td class="num">${pct(x.interp.confidence)}</td><td>${stB(x)}${lastSt(x) !== 'interp' && x.vers[x.vers.length - 1].note ? `<br><small>${esc(x.vers[x.vers.length - 1].note)}</small>` : ''}${lastSt(x) === 'interp' ? ` <button type="button" class="sg-link" data-mt-go="s:${esc(x.id)}">${esc(s('ctrl'))}</button>` : ''}</td></tr>`).join('')).join('')}</tbody></table></div>
         ${ins ? `<article class="hm-card tl-insar"><header><h4 class="bv-h">${esc(L2('Tassement du remblai mesuré par radar', 'Embankment settlement measured by radar'))} · ${esc(aName(ins.asset))}</h4>${insObs ? stB(insObs) : ''}</header>
           <p class="mt-meta">${esc(L2('Interférométrie radar Sentinel-1, déplacement vertical cumulé depuis décembre 2025 (une mesure tous les 6 jours, moyenne mensuelle).', 'Sentinel-1 radar interferometry, cumulative vertical displacement since December 2025 (one measurement every 6 days, monthly mean).'))}</p>
           ${insarChart(ins, esc, E)}
-          <p>${esc(L2('Le remblai a tassé de 14 mm en 12 mois, dont les trois quarts entre juin et octobre : le seuil de vigilance de −10 mm est franchi depuis septembre.', 'The embankment settled 14 mm in 12 months, three quarters of it between June and October: the −10 mm watch threshold has been crossed since September.'))}${insObs && lastSt(insObs) === 'interp' ? ` <button type="button" class="sg-link" data-mt-go="s:${esc(insObs.id)}">${esc(s('ctrl'))}</button>` : ''}</p></article>` : ''}</section>
-      <p class="bv-muted">${esc(L2('Données fictives générées pour la démonstration (images, mesures, autorisations). Format d’échange : ', 'Fictitious data generated for the demonstration (images, measurements, authorisations). Exchange format: '))}<span class="mono">gin2co.observation/1.1</span>.</p>`;
+          <p>${esc(L2('Le remblai a tassé de 14 mm en 12 mois, dont les trois quarts entre juin et octobre : le seuil de vigilance de −10 mm est franchi depuis septembre.', 'The embankment settled 14 mm in 12 months, three quarters of it between June and October: the −10 mm watch threshold has been crossed since September.'))}${insObs && lastSt(insObs) === 'interp' ? ` <button type="button" class="sg-link" data-mt-go="s:${esc(insObs.id)}">${esc(s('ctrl'))}</button>` : ''}</p></article>` : ''}
+        <p class="bv-muted">${esc(L2('Données fictives générées pour la démonstration (images, mesures, autorisations). Format d’échange : ', 'Fictitious data generated for the demonstration (images, measurements, authorisations). Exchange format: '))}<span class="mono">gin2co.observation/1.1</span>.</p></details>`,
+    };
   }
   function runSim(kind) {
     const M = state();
@@ -502,7 +509,7 @@ export function createMaintBoard(el, ctx) {
     const tick = () => {
       if (!simRun) return;
       simRun.shown += 1;
-      if (tab === 'tele') render();
+      if (tab === 'surv') render();
       if (simRun.shown < simRun.steps.length) setTimeout(tick, 550);
     };
     setTimeout(tick, 550);
@@ -511,14 +518,15 @@ export function createMaintBoard(el, ctx) {
   /* --- render */
   function render() {
     const M = state();
-    if (R() === 'usager') tab = 'sig';
-    const tabs = R() === 'usager' ? ['sig'] : ['prev', 'cur', 'suivi', 'hist', 'tele', 'sig'];
+    if (tab === 'sig' || tab === 'tele') tab = 'surv';
+    if (R() === 'usager') tab = 'surv';
+    const tabs = R() === 'usager' ? ['surv'] : ['prev', 'cur', 'suivi', 'hist', 'surv'];
     const pend = M.sigs.filter((x) => x.vers[x.vers.length - 1].st === 'interp').length;
-    const body = tab === 'prev' ? renderPrev(M) : tab === 'cur' ? renderCur(M) : tab === 'suivi' ? renderSuivi(M) : tab === 'hist' ? renderHist() : tab === 'tele' ? renderTele(M) : renderSig(M);
+    const body = tab === 'prev' ? renderPrev(M) : tab === 'cur' ? renderCur(M) : tab === 'suivi' ? renderSuivi(M) : tab === 'hist' ? renderHist() : renderSig(M);
     el.innerHTML = `<div class="mt"><h2 class="hp-h">${esc(s('title'))}</h2><p class="sd-intro">${esc(s('intro'))}</p>
       ${R() === 'usager' ? '' : `<details class="mt-roles"><summary>${esc(s('roles'))}</summary><p>${esc(s('roleTxt'))}</p></details>`}
-      <div class="ga-sub mt-tabs" role="tablist">${tabs.map((k) => `<button type="button" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'is-on' : ''}" data-mt-tab="${k}"><span>${esc(k === 'sig' && R() === 'usager' ? (E() ? 'User reports' : 'Signalements des usagers') : s('tabs')[k])}${k === 'sig' && pend && can.review() ? ` <b class="mt-pill">${pend}</b>` : ''}</span></button>`).join('')}</div>
-      <p class="pf-msg" role="status" data-mt-msg${msg && tab !== 'sig' ? '' : ' hidden'}>${esc(msg)}</p>
+      <div class="ga-sub mt-tabs" role="tablist">${tabs.map((k) => `<button type="button" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'is-on' : ''}" data-mt-tab="${k}"><span>${esc(k === 'surv' && R() === 'usager' ? (E() ? 'Report damage' : 'Signaler une dégradation') : s('tabs')[k])}${k === 'surv' && pend && can.review() ? ` <b class="mt-pill">${pend}</b>` : ''}</span></button>`).join('')}</div>
+      <p class="pf-msg" role="status" data-mt-msg${msg && tab !== 'surv' ? '' : ' hidden'}>${esc(msg)}</p>
       <div class="mt-body">${body}</div></div>`;
     hydrate();
   }
@@ -687,7 +695,8 @@ export function createMaintBoard(el, ctx) {
   ingest();
   return {
     render,
-    open(o = {}) { if (o.tab) tab = o.tab; if (o.code) { histCode = o.code; histEl = o.el || ''; } open = null; msg = ''; render(); },
+    route() { return tab; },
+    open(o = {}) { if (o.tab) tab = ['sig', 'tele'].includes(o.tab) ? 'surv' : o.tab; if (o.code) { histCode = o.code; histEl = o.el || ''; } open = null; msg = ''; render(); },
     // summaries for the map sheet, the 3D view and the reports
     summary(code) {
       const M = state(), a = assets().find((x) => x.code === code); if (!a) return null;
@@ -709,6 +718,6 @@ export function createMaintBoard(el, ctx) {
     pending() { const M = state(); return { alerts: preventive(M, visibleAssets(), elsOf, now()).filter((x) => ['late', 'due'].includes(x.status)).length, sigs: can.review() ? M.sigs.filter((x) => x.vers[x.vers.length - 1].st === 'interp').length : 0, acts: M.recs.filter((r) => can.next(r)).length }; },
     ingest,
     tele() { const M = state(); return { passes: M.tele.passes, alerts: autoAlerts(M).map((x) => ({ id: x.id, asset: x.asset, when: x.alert.when, src: srcLab(x), defect: nm(x.interp.defect) })) }; },
-    openObs(id) { tab = 'tele'; open = `s:${id}`; msg = ''; render(); },
+    openObs(id) { tab = 'surv'; open = `s:${id}`; msg = ''; render(); },
   };
 }
