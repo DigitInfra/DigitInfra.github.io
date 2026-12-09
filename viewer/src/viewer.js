@@ -271,7 +271,7 @@ export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraPr
     if (!c) return;
     ui.ctx.hidden = false;
     if (first) {
-      ui.ctx.innerHTML = `<h4 class="bv-h" data-c="h"></h4><p class="sf-alert" role="alert" data-c="alert" hidden></p><div class="bv-mini" data-c="mini"></div><table class="bv-kv" data-c="kv"></table>`;
+      ui.ctx.innerHTML = `<h4 class="bv-h" data-c="h"></h4><p class="sf-alert" role="alert" data-c="alert" hidden></p><div class="bv-mini" data-c="mini"></div><table class="bv-kv" data-c="kv"></table><div class="bv-ctxdocs" data-c="docs"></div>`;
       if (c.mini) c.mini(ui.ctx.querySelector('[data-c=mini]'));
     }
     ui.ctx.querySelector('[data-c=h]').textContent = t('ctx');
@@ -279,6 +279,8 @@ export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraPr
     al.hidden = !c.alert; al.textContent = c.alert ? `⚠ ${c.alert}` : '';
     ui.ctx.querySelector('[data-c=kv]').innerHTML = c.items.map((it) =>
       `<tr><th>${esc(it.label)}</th><td>${it.color ? `<span class="bv-badge" style="--c:${it.color}">${esc(it.value)}</span>` : esc(it.value)}</td></tr>`).join('');
+    const dk = ui.ctx.querySelector('[data-c=docs]');
+    if (dk) dk.innerHTML = c.docs ? c.docs() : '';
   }
   buildContext();
   renderCtxPanel(true);
@@ -593,6 +595,8 @@ export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraPr
     /** Selects the element with this tag. */
     selectCode(code) { const r = all.find((x) => x.code === code); if (r) { state.hl = null; state.selected = r.id; apply(); } return !!r; },
     refreshProps() { renderProps(); },
+    /** Re-renders the context panel (e.g. after documents changed). */
+    refreshContext() { renderCtxPanel(false); },
     destroy() {
       mo.disconnect();
       ro.disconnect();

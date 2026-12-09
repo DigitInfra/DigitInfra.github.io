@@ -84,3 +84,17 @@ Passage en entretien : à la réception définitive, le ministère sectoriel ver
 
 ## État « Critique » (règle)
 Un élément est noté 4 Critique si et seulement si son désordre implique un risque sécuritaire imminent (texte du désordre explicite : risque de rupture, de ruine, de chute, d'effondrement, d'accident, d'instabilité). Les désordres sans enjeu de sécurité immédiat (fossés, signalisation, ensablement, chaussée des pistes) sont plafonnés à 3 Dégradé, sauf la chaussée d'une piste dont les coupures isolent des villages (30 jours par an ou plus, `isolating()` dans `gen_models_gn.py` et `safety.js`). Dans le démonstrateur co-brandé, un ouvrage noté 4 porte le bandeau « Restriction ou fermeture recommandée » (carte, registre, maquette 3D). Voir `gen_models.py` (`assign(..., safety=...)`) et `gen_models_gn.py` (`SAFETY`). Les maquettes 3D n'affichent plus de pastilles : les photos d'inspection sont consultables depuis le panneau de l'élément.
+
+
+## Entretien (démonstrateur ONDRG)
+- `maintcore.js` : moteur sans interface. Il contient :
+  - les gammes préventives et leurs intervalles, ajustés selon la durée de service, l'état, le trafic et l'aléa inondation, puis alignés sur la saison des pluies ;
+  - les besoins curatifs, tirés des éléments notés Dégradé ou Critique ;
+  - le planificateur sur 12 mois, qui respecte le budget, les équipes, les ateliers d'engins et la saison des pluies ;
+  - l'historique ;
+  - les données d'amorçage fictives.
+- `maint.js` : l'espace Entretien, avec cinq onglets (préventif, curatif, suivi, historique, signalements). Les rôles suivent le cadre GIP : observer, décider, exécuter, contrôler.
+- Versions : toute mise à jour ajoute une version, qu'il s'agisse d'une intervention, du programme, d'un signalement, d'une fiche du registre ou d'un élément. Rien n'est écrasé.
+- Début de l'historique : à l'intégration de l'ouvrage dans le système pour les ouvrages existants, à la programmation du projet pour les ouvrages créés par un projet.
+- `ai.js`, `sigbox.js`, `signal.js` : signalements des usagers, page publique `demo-ondrg/signaler.html` ouverte par QR code, interprétation par IA. Voir `ARCHITECTURE-IA-SIGNALEMENTS.md`.
+- `gen_conditions.py` : produit `gn/conditions.json` (état de chaque élément IFC) à partir des maquettes.

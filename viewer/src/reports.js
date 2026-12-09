@@ -33,15 +33,24 @@ export const CATALOGUE = [
   { id: 'ccip', fmt: 'xlsx', scope: 'net', space: 'proj', roles: ['dgip', 'ccip', 'gouv', 'btap', 'acgp', 'sect', 'admin'], n: L('Tableau de bord du CCIP', 'CCIP dashboard'),
     d: L('Indicateurs, registre des conflits, PIP consolidé, évaluation des acteurs, protocoles.', 'Indicators, dispute register, consolidated PIP, actor assessment, protocols.'),
     std: L('Cadre intégré — six indicateurs de performance', 'Integrated framework — six performance indicators') },
+  { id: 'entretien', fmt: 'docx', scope: 'net', space: 'maint', n: L('Rapport d’entretien', 'Maintenance report'),
+    d: L('Alertes préventives, programme curatif sur 12 mois et versions, interventions et leur avancement, signalements des usagers, recommandations.', 'Preventive alerts, 12-month repair programme and versions, interventions and progress, user reports, recommendations.'),
+    std: L('ISO 55001 § 8.1 — maîtrise opérationnelle ; pratique de l’entretien routier', 'ISO 55001 § 8.1 — operational control; road maintenance practice') },
+  { id: 'historique', fmt: 'xlsx', scope: 'assetOpt', space: 'maint', n: L('Historique des interventions', 'Intervention history'),
+    d: L('Toutes les interventions avec toutes leurs versions, versions des fiches du registre et des éléments, signalements ; un ouvrage ou tout le réseau.', 'All interventions with all their versions, versions of register records and elements, user reports; one asset or the whole network.'),
+    std: L('ISO 55001 § 7.5 — informations documentées (traçabilité)', 'ISO 55001 § 7.5 — documented information (traceability)') },
+  { id: 'ficheHist', fmt: 'docx', scope: 'asset', space: 'maint', n: L('Fiche historique d’un ouvrage', 'Asset history sheet'),
+    d: L('Identité, chronologie depuis l’intégration (ou la programmation du projet), versions de la fiche, interventions, éléments, signalements, prochaines échéances.', 'Identity, timeline since integration (or project programming), record versions, interventions, elements, user reports, next due dates.'),
+    std: L('ISO 55001 § 7.5 ; ISO 19650-3 (phase d’exploitation)', 'ISO 55001 § 7.5; ISO 19650-3 (operational phase)') },
 ];
 
 const T = {
   fr: { title: 'Rapports', intro: 'Générez des rapports Word ou des classeurs à partir des données de la plateforme. Chaque fichier couvre le périmètre de votre profil, porte votre nom, la date et la mention « données fictives ».',
     gen: 'Générer', project: 'Projet', semester: 'Semestre', all: 'Tous les projets visibles', std: 'Référence', busy: 'Génération…', done: (f) => `Fichier généré : ${f}`, err: 'La génération a échoué : ', none: 'Aucun rapport disponible pour votre profil.',
-    groups: { assets: 'Patrimoine', proj: 'Projets et PIP' }, noProj: 'Aucun projet visible.' },
+    groups: { assets: 'Patrimoine', maint: 'Entretien', proj: 'Projets et PIP' }, noProj: 'Aucun projet visible.', asset: 'Ouvrage', allNet: 'Tout le réseau' },
   en: { title: 'Reports', intro: 'Generate Word reports or workbooks from the platform data. Each file covers your profile’s perimeter and carries your name, the date and the “fictitious data” notice.',
     gen: 'Generate', project: 'Project', semester: 'Half-year', all: 'All visible projects', std: 'Reference', busy: 'Generating…', done: (f) => `File generated: ${f}`, err: 'Generation failed: ', none: 'No report available for your profile.',
-    groups: { assets: 'Assets', proj: 'Projects and PIP' }, noProj: 'No visible project.' },
+    groups: { assets: 'Assets', maint: 'Maintenance', proj: 'Projects and PIP' }, noProj: 'No visible project.', asset: 'Asset', allNet: 'Whole network' },
 };
 
 export const reportsFor = (role, allowed) => CATALOGUE.filter((r) => allowed(r.space) && (!r.roles || r.roles.includes(role)) && !(r.scope !== 'net' && ['ansr'].includes(role) && r.id === 'semestriel'));
@@ -99,9 +108,10 @@ export function createReportsBoard(el, ctx) {
       <p>${esc(nm(r.d))}</p><p class="cc-note">${esc(t('std'))} : ${esc(nm(r.std))}</p>
       <div class="gp-av rp-go">${r.scope === 'proj' ? (P.length ? `<select data-rp-p="${r.id}" aria-label="${esc(t('project'))}">${P.map((p) => `<option value="${esc(p.id)}"${preset && preset.pid === p.id ? ' selected' : ''}>${esc(pcode(p))} — ${esc(nm(p.name))}</option>`).join('')}</select>` : `<span class="bv-muted">${esc(t('noProj'))}</span>`)
         : r.scope === 'projs' ? `<select data-rp-p="${r.id}" aria-label="${esc(t('project'))}"><option value="">${esc(t('all'))}</option>${P.map((p) => `<option value="${esc(p.id)}"${preset && preset.pid === p.id ? ' selected' : ''}>${esc(pcode(p))}</option>`).join('')}</select>`
+        : r.scope === 'asset' || r.scope === 'assetOpt' ? `<select data-rp-p="${r.id}" aria-label="${esc(t('asset'))}">${r.scope === 'assetOpt' ? `<option value="">${esc(t('allNet'))}</option>` : ''}${ctx.assets().map((a) => `<option value="${esc(a.code)}"${preset && preset.code === a.code ? ' selected' : ''}>${esc(a.code)} — ${esc(ctx.tv(a.type))}</option>`).join('')}</select>`
         : r.scope === 'sem' ? `<select data-rp-s="${r.id}" aria-label="${esc(t('semester'))}">${semesters().map((x) => `<option>${x}</option>`).join('')}</select>` : ''}
         <button type="button" class="btn btn-primary" data-rp-gen="${r.id}"${r.scope === 'proj' && !P.length ? ' disabled' : ''}>${esc(t('gen'))} (.${r.fmt})</button></div></article>`;
-    const groups = ['assets', 'proj'].map((g) => ({ g, items: list.filter((r) => r.space === g) })).filter((x) => x.items.length);
+    const groups = ['assets', 'maint', 'proj'].map((g) => ({ g, items: list.filter((r) => r.space === g) })).filter((x) => x.items.length);
     el.innerHTML = `<div class="rp"><h2 class="hp-h">${esc(t('title'))}</h2><p class="sd-intro">${esc(t('intro'))}</p>
       <p class="pf-msg" role="status" data-rp-msg${msg ? '' : ' hidden'}>${esc(msg)}</p>
       ${groups.length ? groups.map((x) => `<h3 class="hp-h3">${esc(t('groups')[x.g])}</h3><div class="rp-grid">${x.items.map(card).join('')}</div>`).join('') : `<p class="bv-muted">${esc(t('none'))}</p>`}</div>`;
@@ -421,7 +431,94 @@ export function createReportsBoard(el, ctx) {
     return { blob: await writeXlsx(rep, m, sheets), name: m.file('xlsx') };
   }
 
-  const RUN = { etat: rEtat, registre: rRegistre, prog: rProg, fiche: rFiche, avancement: rAvancement, livrables: rLivrables, semestriel: rSemestriel, ccip: rCcip };
+  /* 9–11. maintenance (Entretien space) */
+  async function mData() { const b = await ctx.maint(); return b.data(); }
+  const verTxt = (v, nm2) => `v${v.v} · ${String(v.when).slice(0, 16)} · ${nm2(v)} · ${v.who}${v.org ? ` (${v.org})` : ''}${v.note ? ` — ${v.note}` : ''}`;
+  async function rEntretien(rep) {
+    const D = await mData(), m = meta(rep), M = D.M;
+    const al = D.preventive().filter((x) => x.status !== 'ok');
+    const stl = { late: E() ? 'Overdue' : 'En retard', due: E() ? 'Due' : 'Échue', soon: E() ? 'Upcoming' : 'À venir', planned: E() ? 'Scheduled' : 'Programmée' };
+    const vis = new Set(D.visibleAssets().map((a) => a.code));
+    const recs = M.recs.filter((r) => vis.has(r.asset));
+    const st = (r) => r.vers[r.vers.length - 1].st;
+    const STL = { prog: E() ? 'Scheduled' : 'Programmée', os: E() ? 'Work order' : 'Ordre de service', cours: E() ? 'In progress' : 'En cours', real: E() ? 'Completed' : 'Réalisée', recep: E() ? 'Accepted' : 'Réceptionnée', annul: E() ? 'Cancelled' : 'Annulée', projet: E() ? 'Project (PIP gate)' : 'Projet (porte PIP)' };
+    const plans = ['tp', 'agri'].map((P) => ({ P, r: D.plan(P), V: M.prog[P] || [] }));
+    const sigs = M.sigs.filter((x) => vis.has(x.asset));
+    const sst = (x) => x.vers[x.vers.length - 1].st;
+    const S = [
+      { title: E() ? '1. Summary' : '1. Synthèse', build: (K) => [K.kv([
+        [E() ? 'Preventive alerts (overdue / due / upcoming)' : 'Alertes préventives (en retard / échues / à venir)', `${al.filter((x) => x.status === 'late').length} / ${al.filter((x) => x.status === 'due').length} / ${al.filter((x) => x.status === 'soon').length}`],
+        [E() ? 'Open interventions' : 'Interventions en cours', String(recs.filter((r) => ['prog', 'os', 'cours', 'real'].includes(st(r))).length)],
+        [E() ? 'Interventions accepted since integration' : 'Interventions réceptionnées depuis l’intégration', String(recs.filter((r) => st(r) === 'recep').length)],
+        [E() ? 'Repair needs (elements Poor or Critical)' : 'Besoins curatifs (éléments Dégradé ou Critique)', `${D.needs().length} · ${money(D.needs().reduce((x, n) => x + n.cost, 0))}`],
+        [E() ? 'User reports to review' : 'Signalements à contrôler', String(sigs.filter((x) => sst(x) === 'interp').length)]]),
+        K.p(E() ? 'Ratings: 4 Critical only when the defect implies an imminent safety risk.' : 'Notes : 4 Critique uniquement si le désordre implique un risque sécuritaire imminent.', { i: true })] },
+      { title: E() ? '2. Preventive maintenance — alerts' : '2. Entretien préventif — alertes', build: (K) => [K.p(E() ? 'Due date = last completion + interval adjusted for service life, condition, traffic and flood hazard, aligned with the rainy season.' : 'Échéance = dernière réalisation + intervalle ajusté selon la durée de service, l’état, le trafic et l’aléa inondation, aligné sur la saison des pluies.'),
+        K.table([E() ? 'Asset' : 'Ouvrage', E() ? 'Operation' : 'Opération', E() ? 'Last' : 'Dernière', E() ? 'Interval (months)' : 'Intervalle (mois)', E() ? 'Due' : 'Échéance', E() ? 'Status' : 'Statut'],
+          al.map((x) => [x.code, nm(x.op.n), x.last || '—', x.months ? `${x.base} → ${x.months}` : '—', D.monthLab(x.due), stl[x.status]]))] },
+      ...plans.map(({ P, r, V }, i) => ({ title: `${3 + i}. ${E() ? 'Repair programme' : 'Programme curatif'} — ${P === 'tp' ? (E() ? 'Public Works' : 'Travaux publics') : (E() ? 'Agriculture' : 'Agriculture')}`, build: (K) => [
+        K.p(`${E() ? 'Budget' : 'Budget'} ${money(M.params[P].budget)} · ${E() ? 'crews' : 'équipes'} ${M.params[P].crews} · ${E() ? 'plant' : 'engins'} ${M.params[P].plant} · ${E() ? 'scheduled' : 'programmé'} ${money(r.spent)} (${r.items.length}) · ${E() ? 'not scheduled' : 'non programmé'} ${r.out.length}`),
+        K.table([E() ? 'Element' : 'Élément', E() ? 'Rating' : 'Note', E() ? 'Defect' : 'Désordre', E() ? 'Cost (GNF)' : 'Coût (GNF)', E() ? 'Start' : 'Début', E() ? 'Months' : 'Mois', E() ? 'Lead' : 'Pilotage'],
+          r.items.map((n) => [D.elName(n.code, n.el), String(n.nt), n.d || '', fmt(n.cost), D.monthLab(n.start), String(n.dur), n.heavy ? 'AGEROUTE' : (P === 'tp' ? 'DNI' : 'BSD MAG')]), [3, 5]),
+        K.h2(E() ? 'Programme versions' : 'Versions du programme'),
+        ...(V.length ? [K.table(['V', 'Date', E() ? 'By' : 'Par', E() ? 'Status' : 'Statut', E() ? 'Lines' : 'Lignes', E() ? 'Total (GNF)' : 'Total (GNF)'], V.map((v) => [`v${v.v}`, v.when, `${v.who} (${v.org})`, v.status === 'validated' ? (E() ? 'validated' : 'validée') : (E() ? 'proposed' : 'proposée'), String(v.items.length), fmt(v.total)]), [5])] : [K.p('—')])] })),
+      { title: E() ? '5. Interventions' : '5. Interventions', build: (K) => [K.table(['N°', E() ? 'Asset' : 'Ouvrage', 'Intervention', E() ? 'Status' : 'Statut', 'Version', E() ? 'Cost (GNF)' : 'Coût (GNF)'],
+        recs.slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map((r) => [r.id, r.el ? D.elName(r.asset, r.el) : r.asset, nm(r.title), STL[st(r)], `v${r.vers.length}`, r.cost ? fmt(r.cost) : '—']), [5])] },
+      { title: E() ? '6. User reports' : '6. Signalements des usagers', build: (K) => [K.table(['N°', E() ? 'Asset' : 'Ouvrage', E() ? 'Received' : 'Reçu', E() ? 'Language' : 'Langue', E() ? 'Status' : 'Statut', E() ? 'Interpretation' : 'Interprétation'],
+        sigs.map((x) => [x.id, x.asset, x.vers[0].when, x.lang, sst(x), x.interp && x.interp.defect ? nm(x.interp.defect) : '—']))] },
+      { title: E() ? '7. Recommendations' : '7. Recommandations', build: (K) => [
+        K.bullet(E() ? 'Carry out the overdue visits first, starting with Critical assets (monthly monitoring).' : 'Réaliser d’abord les visites en retard, en commençant par les ouvrages Critiques (surveillance mensuelle).'),
+        K.bullet(E() ? 'Finish cleaning drainage structures before June.' : 'Achever le curage des ouvrages hydrauliques avant juin.'),
+        K.bullet(E() ? 'Validate the repair programme and issue the work orders for safety-critical elements without delay.' : 'Valider le programme curatif et émettre sans délai les ordres de service des éléments à risque sécuritaire.'),
+        K.bullet(E() ? 'Refer assets whose needs exceed the maintenance envelope to BTAP (PIP gate).' : 'Transmettre au BTAP (porte PIP) les ouvrages dont les besoins dépassent l’enveloppe d’entretien.')] },
+    ];
+    return { blob: await writeDocx(rep, m, S), name: m.file('docx') };
+  }
+  async function rHistorique(rep, code) {
+    const D = await mData(), m = meta(rep, code || ''), M = D.M;
+    const codes = code ? [code] : D.visibleAssets().map((a) => a.code);
+    const set = new Set(codes);
+    const STN = { prog: 'programmée', os: 'ordre de service', cours: 'en cours', real: 'réalisée', recep: 'réceptionnée', annul: 'annulée', projet: 'transmise en projet' };
+    const rows = [], vrows = [], erows = [], srows = [], hrows = [];
+    for (const r of M.recs.filter((x) => set.has(x.asset))) {
+      const c = r.vers[r.vers.length - 1];
+      rows.push({ id: r.id, asset: r.asset, el: r.el || (r.els || []).join(', '), t: nm(r.title), kind: r.kind, lead: r.mod === 'ageroute' ? 'AGEROUTE' : r.kind === 'visit' ? 'ANSR' : r.owner, cost: r.cost || 0, month: r.vers[0].month || '', st: STN[c.st] || c.st, v: c.v, src: nm(r.src) });
+      for (const v of r.vers) vrows.push({ id: r.id, v: v.v, when: v.when, st: STN[v.st] || v.st, who: v.who, org: v.org, note: v.note || '' });
+    }
+    for (const c of codes) {
+      for (const v of (ctx.regVersOf ? ctx.regVersOf(c) : [])) erows.push({ c, v: v.v, when: v.when, who: v.who, why: v.why, ...v.data });
+      for (const e of Object.keys(M.elv).filter((k) => k.startsWith(`${c}-`))) for (const v of M.elv[e]) if (v.v > 1 || code) hrows.push({ el: e, v: v.v, when: v.when, nt: v.nt, src: nm(v.src), who: v.who });
+      for (const ev of D.histData(c).ev) srows.push({ c, when: ev.when, kind: ev.kind, t: nm(ev.t), who: ev.who || '' });
+    }
+    const sig = M.sigs.filter((x) => set.has(x.asset)).flatMap((x) => x.vers.map((v) => ({ id: x.id, asset: x.asset, el: x.el || '', lang: x.lang, v: v.v, when: v.when, st: v.st, who: v.who, note: v.note || '', interp: x.interp && x.interp.defect ? nm(x.interp.defect) : '' })));
+    const sheets = [
+      { name: E() ? 'Timeline' : 'Chronologie', desc: E() ? 'All events, most recent first.' : 'Tous les événements, du plus récent au plus ancien.', cols: [{ h: E() ? 'Asset' : 'Ouvrage', k: 'c', w: 10 }, { h: 'Date', k: 'when', w: 18 }, { h: E() ? 'Kind' : 'Nature', k: 'kind', w: 12 }, { h: E() ? 'Event' : 'Événement', k: 't', w: 90 }, { h: E() ? 'By' : 'Par', k: 'who', w: 26 }], rows: srows },
+      { name: 'Interventions', desc: E() ? 'One row per intervention (current version).' : 'Une ligne par intervention (version courante).', cols: [{ h: 'N°', k: 'id', w: 14 }, { h: E() ? 'Asset' : 'Ouvrage', k: 'asset', w: 10 }, { h: E() ? 'Element(s)' : 'Élément(s)', k: 'el', w: 18 }, { h: 'Intervention', k: 't', w: 50 }, { h: E() ? 'Kind' : 'Type', k: 'kind', w: 10 }, { h: E() ? 'Lead' : 'Pilotage', k: 'lead', w: 12 }, { h: E() ? 'Cost (GNF)' : 'Coût (GNF)', k: 'cost', w: 16, fmt: '#,##0' }, { h: E() ? 'Planned' : 'Prévu', k: 'month', w: 10 }, { h: E() ? 'Status' : 'Statut', k: 'st', w: 18 }, { h: 'Version', k: 'v', w: 8 }, { h: 'Source', k: 'src', w: 30 }], rows },
+      { name: E() ? 'Intervention versions' : 'Versions interventions', desc: E() ? 'Every version, none overwritten.' : 'Toutes les versions, aucune écrasée.', cols: [{ h: 'N°', k: 'id', w: 14 }, { h: 'V', k: 'v', w: 5 }, { h: 'Date', k: 'when', w: 18 }, { h: E() ? 'Status' : 'Statut', k: 'st', w: 18 }, { h: E() ? 'By' : 'Par', k: 'who', w: 26 }, { h: 'Org.', k: 'org', w: 12 }, { h: E() ? 'Comment' : 'Commentaire', k: 'note', w: 50 }], rows: vrows },
+      { name: E() ? 'Register versions' : 'Versions registre', desc: E() ? 'Versions of the register records.' : 'Versions des fiches du registre.', cols: [{ h: E() ? 'Asset' : 'Ouvrage', k: 'c', w: 10 }, { h: 'V', k: 'v', w: 5 }, { h: 'Date', k: 'when', w: 18 }, { h: E() ? 'By' : 'Par', k: 'who', w: 26 }, { h: E() ? 'Reason' : 'Motif', k: 'why', w: 50 }, { h: E() ? 'Rating' : 'Note', k: 'note', w: 7 }, { h: E() ? 'Cost (GNF)' : 'Coût (GNF)', k: 'cout', w: 16, fmt: '#,##0' }, { h: 'Inspection', k: 'inspection', w: 11 }, { h: 'IRI', k: 'iri', w: 7 }, { h: E() ? 'Notes' : 'Observation', k: 'obs', w: 40 }], rows: erows },
+      { name: E() ? 'Element versions' : 'Versions éléments', desc: E() ? 'Condition of the elements (model) by version.' : 'État des éléments (maquette) par version.', cols: [{ h: E() ? 'Element' : 'Élément', k: 'el', w: 14 }, { h: 'V', k: 'v', w: 5 }, { h: 'Date', k: 'when', w: 18 }, { h: E() ? 'Rating' : 'Note', k: 'nt', w: 7 }, { h: 'Source', k: 'src', w: 40 }, { h: E() ? 'By' : 'Par', k: 'who', w: 24 }], rows: hrows },
+      { name: E() ? 'User reports' : 'Signalements', desc: E() ? 'Reports and their versions.' : 'Signalements et leurs versions.', cols: [{ h: 'N°', k: 'id', w: 12 }, { h: E() ? 'Asset' : 'Ouvrage', k: 'asset', w: 10 }, { h: E() ? 'Element' : 'Élément', k: 'el', w: 14 }, { h: E() ? 'Language' : 'Langue', k: 'lang', w: 8 }, { h: 'V', k: 'v', w: 5 }, { h: 'Date', k: 'when', w: 18 }, { h: E() ? 'Status' : 'Statut', k: 'st', w: 10 }, { h: E() ? 'By' : 'Par', k: 'who', w: 26 }, { h: E() ? 'Comment' : 'Commentaire', k: 'note', w: 40 }, { h: E() ? 'Interpretation' : 'Interprétation', k: 'interp', w: 50 }], rows: sig },
+    ];
+    return { blob: await writeXlsx(rep, m, sheets), name: m.file('xlsx', code || (E() ? 'network' : 'reseau')) };
+  }
+  async function rFicheHist(rep, code) {
+    const D = await mData(), M = D.M;
+    const a = A().find((x) => x.code === code) || A()[0];
+    const m = meta(rep, `${a.code} — ${tv(a.type)}`);
+    const h = D.histData(a.code);
+    const al = D.preventive().filter((x) => x.code === a.code).sort((x, y) => (x.due < y.due ? -1 : 1));
+    const els = D.elsOf(a.code);
+    const S = [
+      { title: E() ? '1. Identity' : '1. Identité', build: (K) => [K.kv([['Code', a.code], ['Type', tv(a.type)], [E() ? 'Year built' : 'Mise en service', String(a.annee ?? '—')], [E() ? 'Integration in the system' : 'Intégration dans le système', M.integ[a.code] || '—'], [E() ? 'Condition' : 'État', `${a.note} — ${tv(a.etat)}`], [E() ? 'Repair cost (GNF)' : 'Coût de remise en état (GNF)', fmt(a.cout)], [E() ? 'Last inspection' : 'Dernière inspection', a.inspection || '—']])] },
+      { title: E() ? '2. Timeline' : '2. Chronologie', build: (K) => [K.table(['Date', E() ? 'Event' : 'Événement', E() ? 'By' : 'Par'], h.ev.map((e) => [String(e.when).slice(0, 16), nm(e.t), e.who || '']))] },
+      { title: E() ? '3. Register record versions' : '3. Versions de la fiche du registre', build: (K) => [K.table(['V', 'Date', E() ? 'Rating' : 'Note', E() ? 'Cost (GNF)' : 'Coût (GNF)', 'Inspection', E() ? 'Reason' : 'Motif'], h.regVers.map((v) => [`v${v.v}`, String(v.when).slice(0, 16), String(v.data.note ?? '—'), v.data.cout == null ? '—' : fmt(v.data.cout), v.data.inspection || '—', `${v.why} — ${v.who}`]), [3])] },
+      { title: E() ? '4. Elements' : '4. Éléments', build: (K) => [K.table([E() ? 'Element' : 'Élément', E() ? 'Rating' : 'Note', E() ? 'Defect' : 'Désordre', E() ? 'Versions' : 'Versions'], els.map((e) => [D.elName(a.code, e.c), String(e.nt), e.d || '', (M.elv[e.c] || []).map((v) => `v${v.v} ${String(v.when).slice(0, 10)} : ${v.nt}`).join(' ; ')]))] },
+      { title: E() ? '5. Next due dates' : '5. Prochaines échéances', build: (K) => [K.table([E() ? 'Operation' : 'Opération', E() ? 'Last' : 'Dernière', E() ? 'Due' : 'Échéance', E() ? 'Why' : 'Pourquoi'], al.map((x) => [nm(x.op.n), x.last || '—', D.monthLab(x.due), [...x.fx.map((f) => nm(f.why)), x.season ? nm(x.season) : ''].filter(Boolean).join(' ; ') || (E() ? 'base interval' : 'intervalle de base')]))] },
+    ];
+    return { blob: await writeDocx(rep, m, S), name: m.file('docx', a.code) };
+  }
+
+  const RUN = { entretien: rEntretien, historique: rHistorique, ficheHist: rFicheHist, etat: rEtat, registre: rRegistre, prog: rProg, fiche: rFiche, avancement: rAvancement, livrables: rLivrables, semestriel: rSemestriel, ccip: rCcip };
   async function generate(id, arg) {
     const rep = CATALOGUE.find((r) => r.id === id);
     const out = await RUN[id](rep, arg);

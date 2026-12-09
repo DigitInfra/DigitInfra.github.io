@@ -29,7 +29,7 @@ const T = {
     floodCls: ['Faible', 'Modéré', 'Élevé', 'Très élevé'], fac: { 'École': 'École', 'Centre de santé': 'Centre de santé', 'Marché': 'Marché' },
     vpj: 'véh./j', hint: 'Cliquez sur un ouvrage ou sur une ligne du tableau.', noTraffic: 'non applicable',
     budgetNote: 'Les ouvrages sont retenus par ordre de score ; un ouvrage qui dépasse le reliquat est sauté au profit des suivants.',
-    navHome: 'Accueil', navReports: 'Rapports', navHelp: 'Aide', helpHere: 'Aide sur cet espace', navPat: 'Patrimoine', subMap: 'Carte', subAssets: 'Registre', subDash: 'Priorisation', myDash: 'Mon tableau de bord', navMap: 'Carte', navDash: 'Scénarios', navProf: 'Tableaux de bord', navAssets: 'Patrimoine', navProj: 'Projets', navCollab: 'Collaboration', spaces: 'Espaces accessibles', views: 'Vues de tableau de bord', noView: 'aucune', search: 'Rechercher un ouvrage', demoBadge: 'Démonstration · données fictives', switchProfile: 'Changer de profil', rights: 'Vos droits', readOnly: 'consultation et commentaires', ranking: 'Classement détaillé', site: 'Site DigitInfra', otherZone: 'Démonstrateur Bénin', menu: 'Menu', tabMap: 'Carte et classement', tabDash: 'Tableau de bord des scénarios', tabProf: 'Vues par profil', tabAssets: 'Patrimoine et mises à jour', tabProj: 'Projets et qualité', tabCollab: 'Espace collaboratif', talk: 'Échanges', pickMsg: 'Cliquez sur la carte pour placer le nouvel ouvrage (Échap pour annuler).', modNote: 'Données mises à jour après la production de la maquette : les coûts des éléments peuvent différer.', addNote: 'Ouvrage ajouté : sa maquette IFC reste à produire.', navGed: 'Documents (GED)', projLayer: 'Projets en cours', projOf: 'Projet en cours', neufL: 'Ouvrage projeté', stepL: 'Étape', progress: 'Avancement des étapes', docsL: 'Documents du projet', noDocs: 'Aucun document.', ver3d: 'Maquette 3D', verPick: 'Version de la maquette', openProj: 'Espace projet', openGed: 'Tous les documents', moreDocs: (n) => `+ ${n} autre(s)`, open3dV: 'Ouvrir la version en 3D',
+    navHome: 'Accueil', navMaint: 'Entretien', navReports: 'Rapports', navHelp: 'Aide', helpHere: 'Aide sur cet espace', navPat: 'Patrimoine', subMap: 'Carte', subAssets: 'Registre', subDash: 'Priorisation', myDash: 'Mon tableau de bord', navMap: 'Carte', navDash: 'Scénarios', navProf: 'Tableaux de bord', navAssets: 'Patrimoine', navProj: 'Projets', navCollab: 'Collaboration', spaces: 'Espaces accessibles', views: 'Vues de tableau de bord', noView: 'aucune', search: 'Rechercher un ouvrage', demoBadge: 'Démonstration · données fictives', switchProfile: 'Changer de profil', rights: 'Vos droits', readOnly: 'consultation et commentaires', ranking: 'Classement détaillé', site: 'Site DigitInfra', otherZone: 'Démonstrateur Bénin', menu: 'Menu', tabMap: 'Carte et classement', tabDash: 'Tableau de bord des scénarios', tabProf: 'Vues par profil', tabAssets: 'Patrimoine et mises à jour', tabProj: 'Projets et qualité', tabCollab: 'Espace collaboratif', talk: 'Échanges', pickMsg: 'Cliquez sur la carte pour placer le nouvel ouvrage (Échap pour annuler).', modNote: 'Données mises à jour après la production de la maquette : les coûts des éléments peuvent différer.', addNote: 'Ouvrage ajouté : sa maquette IFC reste à produire.', navGed: 'Documents (GED)', projLayer: 'Projets en cours', projOf: 'Projet en cours', neufL: 'Ouvrage projeté', stepL: 'Étape', progress: 'Avancement des étapes', docsL: 'Documents du projet', noDocs: 'Aucun document.', ver3d: 'Maquette 3D', verPick: 'Version de la maquette', openProj: 'Espace projet', openGed: 'Tous les documents', moreDocs: (n) => `+ ${n} autre(s)`, open3dV: 'Ouvrir la version en 3D',
   },
   en: {
     colorBy: 'Colour assets by', base: 'Base layer', none: 'None', traffic: 'Traffic', facilities: 'Facilities',
@@ -52,7 +52,7 @@ const T = {
     floodCls: ['Low', 'Moderate', 'High', 'Very high'], fac: { 'École': 'School', 'Centre de santé': 'Health centre', 'Marché': 'Market' },
     vpj: 'veh./day', hint: 'Click an asset or a table row.', noTraffic: 'not applicable',
     budgetNote: 'Assets are selected by score; an asset exceeding the remaining amount is skipped in favour of the next ones.',
-    navHome: 'Home', navReports: 'Reports', navHelp: 'Help', helpHere: 'Help on this space', navPat: 'Assets', subMap: 'Map', subAssets: 'Register', subDash: 'Prioritisation', myDash: 'My dashboard', navMap: 'Map', navDash: 'Scenarios', navProf: 'Dashboards', navAssets: 'Assets', navProj: 'Projects', navCollab: 'Collaboration', spaces: 'Available spaces', views: 'Dashboard views', noView: 'none', search: 'Search an asset', demoBadge: 'Demonstration · fictitious data', switchProfile: 'Switch profile', rights: 'Your rights', readOnly: 'view and comment', ranking: 'Detailed ranking', site: 'DigitInfra website', otherZone: 'Benin demonstrator', menu: 'Menu', tabMap: 'Map and ranking', tabDash: 'Scenario dashboard', tabProf: 'Profile views', tabAssets: 'Assets and updates', tabProj: 'Projects and quality', tabCollab: 'Collaborative space', talk: 'Discussions', pickMsg: 'Click on the map to place the new asset (Esc to cancel).', modNote: 'Data updated after the model was produced: element costs may differ.', addNote: 'Added asset: its IFC model is still to be produced.', navGed: 'Documents (EDMS)', projLayer: 'Ongoing projects', projOf: 'Ongoing project', neufL: 'Planned asset', stepL: 'Step', progress: 'Step progress', docsL: 'Project documents', noDocs: 'No document.', ver3d: '3D model', verPick: 'Model version', openProj: 'Project space', openGed: 'All documents', moreDocs: (n) => `+ ${n} more`, open3dV: 'Open this version in 3D',
+    navHome: 'Home', navMaint: 'Maintenance', navReports: 'Reports', navHelp: 'Help', helpHere: 'Help on this space', navPat: 'Assets', subMap: 'Map', subAssets: 'Register', subDash: 'Prioritisation', myDash: 'My dashboard', navMap: 'Map', navDash: 'Scenarios', navProf: 'Dashboards', navAssets: 'Assets', navProj: 'Projects', navCollab: 'Collaboration', spaces: 'Available spaces', views: 'Dashboard views', noView: 'none', search: 'Search an asset', demoBadge: 'Demonstration · fictitious data', switchProfile: 'Switch profile', rights: 'Your rights', readOnly: 'view and comment', ranking: 'Detailed ranking', site: 'DigitInfra website', otherZone: 'Benin demonstrator', menu: 'Menu', tabMap: 'Map and ranking', tabDash: 'Scenario dashboard', tabProf: 'Profile views', tabAssets: 'Assets and updates', tabProj: 'Projects and quality', tabCollab: 'Collaborative space', talk: 'Discussions', pickMsg: 'Click on the map to place the new asset (Esc to cancel).', modNote: 'Data updated after the model was produced: element costs may differ.', addNote: 'Added asset: its IFC model is still to be produced.', navGed: 'Documents (EDMS)', projLayer: 'Ongoing projects', projOf: 'Ongoing project', neufL: 'Planned asset', stepL: 'Step', progress: 'Step progress', docsL: 'Project documents', noDocs: 'No document.', ver3d: '3D model', verPick: 'Model version', openProj: 'Project space', openGed: 'All documents', moreDocs: (n) => `+ ${n} more`, open3dV: 'Open this version in 3D',
   },
 };
 const CRIT = [
@@ -218,7 +218,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       code: def.code, name: `${def.type} ${def.code}`, famille: def.famille, type: def.type, lat: def.lat, lon: def.lon,
       note: def.note, etat: NOTE_ETAT[def.note], annee: def.annee || '—', cout: def.cout, financement: def.financement,
       tmja: def.tmja, pop: cx.pop, flood: cx.flood, sol: cx.sol, equip: cx.equip, inspection: def.inspection, obs: def.obs || '', iri: def.iri ?? null,
-      _added: true, _through: through, _hh: through / 3.2, _flows: cx.flows.map((f) => ({ id: f.id, t: f.t })),
+      proj: def.proj || null, _added: true, _through: through, _hh: through / 3.2, _flows: cx.flows.map((f) => ({ id: f.id, t: f.t })),
       _origin: cx.flows.length ? { fr: names('bname'), en: names('bname_en') } : null,
     };
     if (GN) Object.assign(a, impactGN(a));
@@ -279,7 +279,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 16, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · GIN²CO (données fictives)',
   }).addTo(map);
-  map.fitBounds(L.latLngBounds(A.map((a) => [a.lat, a.lon])).pad(0.08));
+  map.fitBounds(A.length ? L.latLngBounds(A.map((a) => [a.lat, a.lon])).pad(0.08) : bounds);
 
   const baseLayer = L.layerGroup().addTo(map);
   const trafficLayer = L.layerGroup();
@@ -435,6 +435,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       ${app && projOfAsset(a.code) ? `<p class="sg-pop-cta"><button type="button" class="sg-link sg-proj" data-pid="${esc(projOfAsset(a.code).id)}" title="${esc(projOfAsset(a.code).name[lang()])}">${esc(t('projOf'))} ${esc(projOfAsset(a.code).code || projOfAsset(a.code).id)} →</button></p>` : ''}
       ${app && GIP ? pastProjects(a.code).map((p) => `<p class="sg-pop-s">${esc(lang() === 'en' ? 'Works received under' : 'Travaux réceptionnés au titre de')} <button type="button" class="sg-link sg-proj mono" data-pid="${esc(p.id)}" title="${esc(p.name[lang()])}">${esc(p.code)}</button> (${esc(p.closed.when)})</p>`).join('') : ''}
       ${app && GIP && store.can('proposeIdea') && !a._added ? `<p class="sg-pop-cta"><button type="button" class="sg-link sg-idea" data-code="${esc(a.code)}">${esc(lang() === 'en' ? 'Propose a project idea' : 'Proposer une idée de projet')} →</button></p>` : ''}
+      ${app && GIP && allowed('maint') && !a._added ? `<div class="sg-mtsum" data-mtsum="${esc(a.code)}"></div>` : ''}
       ${(Z.platform || []).includes('collab') ? `<p class="sg-pop-cta"><button type="button" class="sg-link sg-talk" data-code="${esc(a.code)}">${esc(t('talk'))}${collabRef ? ` (${collabRef.count(a.code)})` : ''} →</button></p>` : ''}
       ${a._added ? `<p class="sg-pop-s">${esc(t('addNote'))}</p>` : `<p class="sg-pop-cta"><button type="button" class="btn btn-primary sg-3d" data-code="${esc(a.code)}">${esc(t('open3d'))} →</button></p>${a._mod ? `<p class="sg-pop-s">${esc(t('modNote'))}</p>` : ''}`}
     </div>`;
@@ -488,7 +489,23 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     if (ib) ib.addEventListener('click', () => { const c = ib.getAttribute('data-code'); map.stop(); map.closePopup(); showTab('proj').then((b) => b && b.proposeFrom && b.proposeFrom(c)); });
     const btn = e.popup.getElement().querySelector('.sg-3d');
     if (btn) btn.addEventListener('click', () => open3d(A.find((x) => x.code === btn.getAttribute('data-code'))));
+    const ms = e.popup.getElement().querySelector('[data-mtsum]');
+    if (ms) {
+      const code = ms.dataset.mtsum;
+      getBoard('maint').then((b) => {
+        const box = b && document.querySelector(`.leaflet-popup [data-mtsum="${code}"]`); if (!box) return;
+        box.innerHTML = maintSumHtml(b, code);
+        box.querySelector('button')?.addEventListener('click', () => { map.stop(); map.closePopup(); showTab('maint').then((x) => x && x.open({ tab: 'hist', code })); });
+      }).catch((err) => console.error(err));
+    }
   });
+  function maintSumHtml(b, code) {
+    const m = b.summary(code); if (!m) return '';
+    const E_ = lang() === 'en';
+    return `<p class="sg-pop-h">${E_ ? 'Maintenance' : 'Entretien'}</p><p class="sg-pop-s">${m.alerts ? `<b class="mt-warn">${m.alerts} ${E_ ? 'preventive alert(s)' : 'alerte(s) préventive(s)'}${m.late ? ` (${m.late} ${E_ ? 'overdue' : 'en retard'})` : ''}</b> · ` : ''}${m.next ? `${E_ ? 'Next due' : 'Prochaine échéance'} : ${esc(m.next.t)} — ${esc(m.next.due)}` : ''}</p>
+      <p class="sg-pop-s">${m.last ? `${E_ ? 'Last intervention' : 'Dernière intervention'} : ${esc(m.last.t)} (${esc(String(m.last.when).slice(0, 10))})` : (E_ ? 'No intervention recorded since integration.' : 'Aucune intervention depuis l’intégration.')}${m.open ? ` · ${m.open} ${E_ ? 'open' : 'en cours'}` : ''}${m.sigs ? ` · ${m.sigs} ${E_ ? 'report(s) to review' : 'signalement(s) à contrôler'}` : ''}</p>
+      <p class="sg-pop-cta"><button type="button" class="sg-link">${E_ ? 'History and maintenance' : 'Historique et entretien'} →</button></p>`;
+  }
 
   /* --- ongoing projects on the map: step, documents (GED) and versioned 3D model */
   const projLayer = L.layerGroup();
@@ -666,6 +683,45 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     };
   }
 
+  /* documents of an asset, its parts of works and elements, across all projects and the asset folder of the GED */
+  async function docLinks(a) {
+    const [g, c, mb] = await Promise.all([getBoard('ged'), loadCatalog(), allowed('maint') ? getBoard('maint') : null]);
+    if (!g || !c || !c.has(a.code)) return null;
+    const E = () => lang() === 'en';
+    const L = (fr, en) => (E() ? en : fr);
+    const canOpen = allowed('ged');
+    const at = (k) => g.visible().filter((d) => g.targetsOf(d).includes(k));
+    const under = (k) => g.visible().filter((d) => g.targetsOf(d).some((t) => c.inside(t, k)));
+    const nm = (d) => (typeof d.title === 'object' ? d.title[lang()] || d.title.fr : d.title);
+    const li = (d, why) => `<li>${canOpen ? `<button type="button" class="sg-link" data-ovdoc="${esc(d.id)}">${esc(nm(d))}</button>` : `<span>${esc(nm(d))}</span>`}<small class="mono">${esc(g.codeOf(d))} · ${esc(g.revOf(d, d.versions.length - 1))}${why ? ` · ${esc(why)}` : ''}</small></li>`;
+    const assetHtml = () => {
+      const own = at(a.code), parts = c.partsOf(a.code);
+      const n = under(a.code).length;
+      return `<div class="ov-docs"><h4 class="bv-h">${esc(L('Documents de l’ouvrage', 'Asset documents'))} (${n})</h4>
+        ${own.length ? `<ul class="ov-dl">${own.map((d) => li(d, '')).join('')}</ul>` : ''}
+        <p class="bv-muted">${esc(L('Par partie d’ouvrage — cliquez pour la voir dans la maquette :', 'By part of works — click to show it in the model:'))}</p>
+        ${parts.map((p) => { const D = under(p.key); return `<details class="ov-part"><summary><button type="button" class="sg-link" data-ovhl="${esc(p.key)}">${esc(c.partName(p.k, lang()))}</button> <small>${D.length} ${esc(L('doc.', 'doc.'))} · ${p.els.length} ${esc(L('élém.', 'elem.'))}</small></summary>
+          ${D.length ? `<ul class="ov-dl">${D.map((d) => li(d, g.targetsOf(d).includes(p.key) ? '' : L('élément', 'element'))).join('')}</ul>` : `<p class="bv-muted">${esc(L('Aucun document.', 'No document.'))}</p>`}</details>`; }).join('')}
+        ${n ? '' : `<p class="bv-muted">${esc(L('Aucun document rattaché à cet ouvrage.', 'No document attached to this asset.'))}</p>`}</div>${mb ? `<div class="ov-docs ov-mt">${maintSumHtml(mb, a.code).replace('class="sg-link"', 'class="sg-link" data-ovmt="1"')}</div>` : ''}`;
+    };
+    const elementHtml = (code) => {
+      if (!c.elIndex.has(code)) return '';
+      const part = c.parentOf(code);
+      const direct = at(code), viaPart = at(part).filter((d) => !direct.includes(d)), viaAsset = at(a.code).filter((d) => !direct.includes(d) && !viaPart.includes(d));
+      const n = direct.length + viaPart.length + viaAsset.length;
+      return `<div class="ps-eldocs"><h4 class="bv-h">${esc(L('Documents de l’élément', 'Element documents'))} (${n})</h4>
+        ${n ? `<ul>${direct.map((d) => li(d, '')).join('')}${viaPart.map((d) => li(d, `${L('via', 'via')} ${c.partName(part.split('#')[1], lang())}`)).join('')}${viaAsset.map((d) => li(d, `${L('via', 'via')} ${a.code}`)).join('')}</ul>` : `<p class="bv-muted">${esc(L('Aucun document pour cet élément.', 'No document for this element.'))}</p>`}</div>${mb ? elHist(mb, code) : ''}`;
+    };
+    const elHist = (b, code) => {
+      const h = b.elementHistory(a.code, code);
+      return `<div class="ps-eldocs ov-elh"><h4 class="bv-h">${esc(L('Historique de l’élément', 'Element history'))}</h4>
+        <ul>${h.vers.slice().reverse().map((v) => `<li><span class="mono">v${v.v} · ${esc(String(v.when).slice(0, 10))}</span> — ${esc(L('note', 'rating'))} ${v.nt} <small>(${esc(v.src)})</small></li>`).join('')}
+        ${h.recs.map((r) => `<li><span class="mono">${esc(r.id)}</span> ${esc(r.t)} — ${esc(r.st)} <small>(v${r.v}, ${esc(String(r.when).slice(0, 10))})</small></li>`).join('')}</ul>
+        <p><button type="button" class="sg-link" data-ovmt="1" data-ovel="${esc(code)}">${esc(L('Historique complet et entretien', 'Full history and maintenance'))} →</button></p></div>`;
+    };
+    return { assetHtml, elementHtml };
+  }
+
   let overlay = null;
   async function open3d(a, opt = {}) {
     if (overlay) return;
@@ -715,10 +771,23 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     document.addEventListener('keydown', onKey);
     back.addEventListener('click', close);
     overlay = { close };
+    // documents attached to the asset, its parts and elements (co-branded demonstrator)
+    ov.addEventListener('click', (e) => {
+      const d = e.target.closest('[data-ovdoc]');
+      if (d) { const id = d.dataset.ovdoc; close(); showTab('ged').then((b) => b && b.openDoc(id)); return; }
+      const m = e.target.closest('[data-ovmt]');
+      if (m) { const el = m.dataset.ovel || ''; close(); showTab('maint').then((b) => b && b.open({ tab: 'hist', code: a.code, el })); return; }
+      const h = e.target.closest('[data-ovhl]');
+      if (h && viewer) { viewer.highlight(catalog.expand(h.dataset.ovhl)); }
+    });
     const loadModel = async (ifcUrl) => {
       try {
         const { mount: mountViewer } = await import(/* @vite-ignore */ viewerUrl);
-        viewer = await mountViewer(ov.querySelector('.sg-ov-viewer'), { ifcUrl, wasmPath, context: contextFor(a, snap), photos: photoOpt });
+        const dx = GIP ? await docLinks(a) : null;
+        const ctxFn = contextFor(a, snap);
+        viewer = await mountViewer(ov.querySelector('.sg-ov-viewer'), { ifcUrl, wasmPath, photos: photoOpt,
+          context: dx ? () => { const c = ctxFn(); return c && { ...c, docs: dx.assetHtml }; } : ctxFn,
+          extraProps: dx ? dx.elementHtml : undefined });
         if (overlay) overlay.viewer = viewer;
         assistant.refresh();
       } catch (err) {
@@ -888,6 +957,35 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     setTimeout(() => { map.on('click', onClick); document.addEventListener('keydown', onKey); }, 50);
     if (!app) ui.map.scrollIntoView({ block: 'center' });
   }
+  /* --- versions of the register records: an update adds a version, the previous ones are kept */
+  const VF = ['note', 'cout', 'tmja', 'inspection', 'financement', 'obs', 'iri'];
+  const snap = (code) => { const a = A.find((x) => x.code === code) || ALL.find((x) => x.code === code); return a ? Object.fromEntries(VF.map((k) => [k, a[k] ?? null])) : {}; };
+  function regVers(code) {
+    const V = (store && store.state.vers && store.state.vers[code]) || null;
+    if (V && V.length) return V;
+    const o = ORIG.find((x) => x.code === code), d = store && store.state.added.find((x) => x.code === code);
+    const integ = (store && store.state.maint && store.state.maint.integ[code]) || '2024-12-02';
+    const base = o ? Object.fromEntries(VF.map((k) => [k, o[k] ?? null])) : d ? Object.fromEntries(VF.map((k) => [k, d[k] ?? null])) : {};
+    const out = [{ v: 1, when: o ? integ : (d && d.inspection) || '', who: o ? 'ONDRG' : (lang() === 'en' ? 'Put into service' : 'Mise en service'), why: o ? (lang() === 'en' ? 'initial condition at integration' : 'état initial à l’intégration') : (d && d.obs) || '', data: base }];
+    if (o && store && store.state.edits[code]) out.push({ v: 2, when: (store.state.log.filter((l) => l.code === code).pop() || {}).when || '', who: (store.state.log.filter((l) => l.code === code).pop() || {}).who || '—', why: lang() === 'en' ? 'changes recorded before versioning' : 'modifications enregistrées avant le versionnement', data: snap(code) });
+    return out;
+  }
+  function addVersion(code, why) {
+    if (!store) return;
+    if (!store.state.vers) store.state.vers = {};
+    const V = store.state.vers[code] || (store.state.vers[code] = regVers(code).map((v) => ({ ...v })));
+    rebuild();
+    const me = store.me();
+    V.push({ v: V.length + 1, when: store.stamp(), who: `${me.name} (${me.org || ''})`, why, data: snap(code) });
+  }
+  function updateAsset(code, fields, why) {
+    const d = store.state.added.find((x) => x.code === code);
+    if (!GIP) { if (d) Object.assign(d, fields); else store.state.edits[code] = { ...(store.state.edits[code] || {}), ...fields }; store.log(code, why); return; }
+    if (!store.state.vers || !store.state.vers[code]) { if (!store.state.vers) store.state.vers = {}; store.state.vers[code] = regVers(code).map((v) => ({ ...v })); }
+    if (d) Object.assign(d, fields); else store.state.edits[code] = { ...(store.state.edits[code] || {}), ...fields };
+    store.log(code, why);
+    addVersion(code, why);
+  }
   // hand-over to maintenance (GIP set): as-built model loaded into the register, condition and inspection date updated,
   // a new asset put into service; returns the asset codes now in service
   function toService(p, what) {
@@ -898,15 +996,14 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       const f = { inspection: ym, iri: null, obs: `${lang() === 'en' ? 'Works received under' : 'Travaux réceptionnés au titre de'} ${p.code}` };
       if (a.note !== 1) { f.note = 1; f.cout = Math.round(a.cout * 0.65 / (0.35 + 0.3 * a.note) / 1e7) * 1e7; }
       const d = store.state.added.find((x) => x.code === code);
-      if (d) Object.assign(d, f); else store.state.edits[code] = { ...(store.state.edits[code] || {}), ...f };
-      store.log(code, `${what} (${tv(a.etat)} → ${tv('Bon')} ; ${lang() === 'en' ? 'inspection' : 'inspection'} ${ym})`);
+      updateAsset(code, f, `${what} (${tv(a.etat)} → ${tv('Bon')} ; ${lang() === 'en' ? 'inspection' : 'inspection'} ${ym})`);
       out.push(code);
     }
     if (p.neuf) {
       const pre = /Piste/.test(p.neuf.type) ? 'PR' : /route|Section/i.test(p.neuf.type) ? 'RN' : 'OA';
       const n = Math.max(0, ...ALL.concat(store.state.added).map((x) => x.code).filter((c) => c.startsWith(`${pre}-`)).map((c) => Number(c.slice(3)) || 0)) + 1;
       const code = `${pre}-${String(n).padStart(2, '0')}`;
-      store.state.added.push({ code, famille: p.neuf.famille, type: p.neuf.type, lat: p.neuf.lat, lon: p.neuf.lon, note: 1, annee: new Date().getFullYear(), cout: (p.fiche && p.fiche.cout) || 0,
+      store.state.added.push({ code, proj: p.id, famille: p.neuf.famille, type: p.neuf.type, lat: p.neuf.lat, lon: p.neuf.lon, note: 1, annee: new Date().getFullYear(), cout: (p.fiche && p.fiche.cout) || 0,
         financement: 'Budget national d’investissement', tmja: null, inspection: ym, obs: `${lang() === 'en' ? 'Put into service under' : 'Mis en service au titre de'} ${p.code}` });
       store.log(code, what);
       out.push(code);
@@ -938,11 +1035,9 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
         assets: () => A, typesOf, preview: previewAsset, contextAt, focus: focusMap, gip: GIP,
         openReports: GIP ? (o) => showTab('reports').then((b) => b && b.open(o)) : null,
         projectOf: (code) => { const p = projOfAsset(code); return p ? p.code || p.id : ''; },
-        saveEdit: (code, fields, what) => {
-          const d = store.state.added.find((x) => x.code === code);
-          if (d) Object.assign(d, fields); else store.state.edits[code] = { ...(store.state.edits[code] || {}), ...fields };
-          store.log(code, what); store.commit('asset');
-        },
+        saveEdit: (code, fields, what) => { updateAsset(code, fields, what); store.commit('asset'); },
+        versionsOf: GIP ? (code) => regVers(code) : null,
+        openHistory: GIP ? (code) => showTab('maint').then((b) => b && b.open({ tab: 'hist', code })) : null,
         addAsset: (def, what) => { store.state.added.push(def); store.log(def.code, what); store.commit('asset'); },
         removeAdded: (code, what) => { store.state.added = store.state.added.filter((x) => x.code !== code); store.log(code, what); store.commit('asset'); },
         pickOnMap,
@@ -967,8 +1062,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
         const a = A.find((x) => x.code === code);
         if (!a || a.note === 1) return;
         const cout = Math.round(a.cout * 0.65 / (0.35 + 0.3 * a.note) / 1e7) * 1e7; // same note→cost factor as the generator
-        if (d) Object.assign(d, { note: 1, cout }); else store.state.edits[code] = { ...(store.state.edits[code] || {}), note: 1, cout };
-        store.log(code, `${what} (${tv(a.etat)} → ${tv('Bon')} ; ${money(a.cout)} → ${money(cout)})`);
+        updateAsset(code, { note: 1, cout }, `${what} (${tv(a.etat)} → ${tv('Bon')} ; ${money(a.cout)} → ${money(cout)})`);
       },
       showProj: () => showTab('proj'),
     }); },
@@ -984,8 +1078,26 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     reports: async () => { await Promise.all([getBoard('proj'), getBoard('ged')]); return (await import('./reports.js')).createReportsBoard(ui.body_reports, {
       lang, esc, store, tv, fmt, money, allowed, assets: () => A, ranked: () => ranked, budget: () => state.budget,
       projects: () => (boards.proj ? boards.proj.ensure() : []), projApi: () => boards.proj.report(), ged: () => boards.ged,
+      maint: GIP && allowed('maint') ? () => getBoard('maint') : null, regVersOf: GIP ? (c) => regVers(c) : null,
       moaLabel: (k) => (MOA[k] || {})[lang()] || k, logoUrl: app && app.cobrand && app.cobrand.logos && app.cobrand.logos[0] ? app.cobrand.logos[0].src : 'assets/ondrg-logo.png',
     }); },
+    maint: async () => {
+      const [proj] = await Promise.all([getBoard('proj'), getBoard('ged'), loadCatalog()]);
+      const [cond, { createMaintBoard }, { GIP_STEPS }, ph, sf] = await Promise.all([
+        fetch(dataUrl.replace(/[^/]*$/, 'conditions.json')).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+        import('./maint.js'), import('./projects.js'), import('./photos.js'), import('./safety.js')]);
+      return createMaintBoard(ui.body_maint, {
+        lang, esc, store, tv, fmt, money, ETAT_C, assets: () => A, allAssets: () => ALL.map((a) => A.find((x) => x.code === a.code) || a), seeAsset: seeAssetObj, members: () => MEMBERS,
+        parts: () => (catalog ? catalog.cat : {}), cond: () => cond,
+        projects: () => (proj ? proj.ensure() : (store.state.projects || [])), steps: GIP_STEPS, projectOf: (code) => projOfAsset(code),
+        isolating: sf.isolating, photo: (rec, view) => ph.renderPhoto(rec, view, lang()),
+        updateAsset, regVers,
+        report: (id, arg) => getBoard('reports').then((b) => b && b.generate(id, arg)),
+        canReport: () => allowed('reports'), canMap: () => allowed('map'),
+        focus: focusMap, open3d: (code) => { const a = A.find((x) => x.code === code); if (a) showTab('map').then(() => setTimeout(() => open3d(a), 120)); },
+        publicUrl: (code) => new URL(`signaler.html${code ? `?o=${encodeURIComponent(code)}` : ''}`, location.href).href,
+      });
+    },
     help: async () => (await import('./help.js')).createHelpBoard(ui.body_help, {
       lang, esc, store, access: () => access(), openProject: (id) => openProjectSpace(id), startTour: () => import('./help.js').then((m) => m.startTour(lang)),
     }),
@@ -1090,15 +1202,16 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
   });
   /* --- application shell (full-screen platform) */
   const access = () => (app && store ? ACCESS[store.me().role] || ACCESS.admin : null);
-  const allowed = (k) => { if (k === 'help' || k === 'reports') return GIP; const a = access(); return !a || a.spaces.includes(k); };
+  const allowed = (k) => { if (k === 'help') return GIP; if (k === 'reports') return GIP && store.me().role !== 'usager'; const a = access(); return !a || a.spaces.includes(k); };
   function applyAccess() {
     if (!app) return;
     for (const b of ui.tabBtns) b.hidden = !allowed(b.dataset.tab);
     for (const b of ui.subBtns) b.hidden = !allowed(b.dataset.sub);
+    if (ui.home) ui.home.hidden = !allowed('home');
     if (!allowed(tab) || tab === 'home') land();
   }
   async function land() {
-    const k = allowed('home') && ui.panes.some((p_) => p_.dataset.pane === 'home') ? 'home' : 'map';
+    const k = allowed('home') && ui.panes.some((p_) => p_.dataset.pane === 'home') ? 'home' : allowed('map') ? 'map' : (ui.tabBtns.find((b) => allowed(b.dataset.tab)) || {}).dataset?.tab || 'map';
     return showTab(k);
   }
   function renderShell() {
@@ -1157,7 +1270,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     ui.whoMenu.addEventListener('click', (e) => { if (e.target.closest('[data-act=switch]')) { ui.whoMenu.hidden = true; app.onSwitch && app.onSwitch(); } });
     if (store) store.subscribe((w) => { renderShell(); if (w === 'user') applyAccess(); });
     if (GIP && ui.helpBtn) { // contextual help: opens the help section of the current space
-      const SEC = { home: 'home', map: 'map', assets: 'assets', dash: 'dash', proj: 'proj', collab: 'collab', ged: 'ged', reports: 'reports', help: 'role' };
+      const SEC = { home: 'home', map: 'map', assets: 'assets', dash: 'dash', proj: 'proj', collab: 'collab', ged: 'ged', maint: 'maint', reports: 'reports', help: 'role' };
       ui.helpBtn.addEventListener('click', () => { const sec = SEC[tab] || 'role'; showTab('help').then((b) => b && b.open(sec)); });
     }
     if (GIP && store) { // guided tour at a profile's first sign-in in this browser
@@ -1247,7 +1360,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
 
 const initials = (n) => { const w = n.replace(/[()]/g, ' ').split(/\s+/).filter((x) => x.length > 2 && !/^(fictif|fictive)$/i.test(x)); return (w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2)).toUpperCase(); };
 const TAB_LAB = { map: 'tabMap', dash: 'tabDash', prof: 'tabProf', assets: 'tabAssets', proj: 'tabProj', collab: 'tabCollab' };
-const NAV_LAB = { reports: 'navReports', help: 'navHelp', home: 'navHome', ged: 'navGed', map: 'navMap', dash: 'navDash', prof: 'navProf', assets: 'navAssets', proj: 'navProj', collab: 'navCollab' };
+const NAV_LAB = { maint: 'navMaint', reports: 'navReports', help: 'navHelp', home: 'navHome', ged: 'navGed', map: 'navMap', dash: 'navDash', prof: 'navProf', assets: 'navAssets', proj: 'navProj', collab: 'navCollab' };
 const ico = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICONS = {
   home: ico('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
@@ -1258,6 +1371,7 @@ const ICONS = {
   proj: ico('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 12l2 2 4-4"/><path d="M9 17h6"/>'),
   collab: ico('<path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2h-6v-2"/>'),
   ged: ico('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16h5"/>'),
+  maint: ico('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.1-.4-.4-2.1z"/>'),
   reports: ico('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 17v-3M13 17v-5M16 17v-2"/>'),
   help: ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/>'),
 };
@@ -1335,7 +1449,7 @@ function buildAppUI(root, keys, app = {}) {
   return ui;
 }
 function buildUI(root, extras, app) {
-  if (app) return buildAppUI(root, ['map', 'dash', ...extras, 'ged', ...(app.profileSet === 'gip' ? ['reports', 'help'] : [])], app);
+  if (app) return buildAppUI(root, ['map', 'dash', ...(app.profileSet === 'gip' ? ['maint'] : []), ...extras, 'ged', ...(app.profileSet === 'gip' ? ['reports', 'help'] : [])], app);
   const wrap = document.createElement('div');
   wrap.className = 'bv sg';
   const keys = ['map', 'dash', ...extras];

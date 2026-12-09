@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr" data-lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Signaler une dégradation — démonstrateur GIN²CO</title>
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="sp-body">
+<header class="sp-head"><img src="assets/ondrg-logo.png" alt="ONDRG — Observatoire National du Développement de la République de Guinée">
+  <div class="lang-toggle"><button data-lang-btn="fr" class="active">FR</button><button data-lang-btn="en">EN</button></div></header>
+<main class="sp-main" id="sp"><p class="bv-status mono">Chargement…</p></main>
+<footer class="sp-foot"><span data-fr-only>Outil conçu et développé par DigitInfra — document de travail, données fictives.</span><span data-en-only>Tool designed and built by DigitInfra — working document, fictitious data.</span></footer>
+<script src="../main.js"></script>
+<script type="module">
+  import { mountSignal } from './../viewer/gin2co-signal.js';
+  mountSignal(document.getElementById('sp'), { dataUrl: new URL('../viewer/gn/sig-data.json', location.href).href, platformUrl: 'index.html' });
+</script>
+</body>
+</html>
