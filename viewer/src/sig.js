@@ -4,6 +4,7 @@ import { createAssistant } from './assistant.js';
 import { iriTxt } from './hdm.js';
 import { safetyAlert, safetyAlertHtml } from './safety.js';
 import { autoAlerts } from './tele.js';
+import { ownerOf } from './maintcore.js';
 import { createStore, MEMBERS, ACCESS, useProfileSet, MOA } from './store.js';
 import { impactGN, throughFrom } from './impact_gn.js';
 
@@ -720,6 +721,15 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     return lang() === 'en' ? `Automatic alert (${src}, ${x.alert.when}): restriction or closure recommended — waiting for a technician’s inspection.`
       : `Alerte automatique (${src}, ${x.alert.when}) : restriction ou fermeture recommandée — en attente du constat d’un technicien.`;
   }
+  // pending automatic alerts on the home page of the actors who receive them: ANSR and the network manager, AGEROUTE in copy
+  function autoHome() {
+    const me = store.me();
+    if (!['ansr', 'ageroute', 'sect'].includes(me.role) || !store.state.maint) return [];
+    const mine = (x) => { if (me.role !== 'sect') return true; const a = ALL.find((y) => y.code === x.asset); return !a || ownerOf(a) === me.perim; }; // a ministry manages its own network
+    return autoAlerts(store.state.maint).filter(mine).map((x) => ({ k: 'conf', asset: x.asset,
+      txt: lang() === 'en' ? `${x.asset} · automatic alert (${x.src === 'drone' ? 'drone' : x.sensor}, ${x.alert.when}): imminent risk, restriction or closure recommended`
+        : `${x.asset} · alerte automatique (${x.src === 'drone' ? 'drone' : x.sensor}, ${x.alert.when}) : risque imminent, restriction ou fermeture recommandée` }));
+  }
   function autoAlertHtml(a) { const t = autoAlertTxt(a); return t ? `<p class="sf-alert sf-auto" role="alert"><span aria-hidden="true">⚠</span> ${esc(t)}</p>` : ''; }
 
   /* documents of an asset, its parts of works and elements, across all projects and the asset folder of the GED */
@@ -1183,7 +1193,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
         go: (k) => showTab(k), focus: focusMap,
         openProject: (id, tb) => openProjectSpace(id, tb),
         openDoc: (id) => showTab('ged').then((b) => b && b.openDoc(id)),
-        alerts: GIP && proj && proj.alerts ? () => proj.alerts() : null,
+        alerts: GIP && proj && proj.alerts ? () => proj.alerts().concat(autoHome()) : null,
         projView: GIP ? (v) => showTab('proj').then((b) => b && b.showView && b.showView(v)) : null,
       });
     },

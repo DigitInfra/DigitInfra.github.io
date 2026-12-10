@@ -107,7 +107,7 @@ export function seedTele(M, h) {
       vers: [],
     });
     ver(sg, 'recu', `${pass.date} 06:0${i}`, { name: 'Copernicus', org: 'Sentinel-1', role: 'satellite' }, pass.id);
-    ver(sg, 'interp', `${pass.date} 06:1${i}`, IA, h.nm(OBS_PROVIDERS.radar) + (f.risk ? (h.E() ? ' — automatic alert sent to ANSR and the network manager' : ' — alerte automatique envoyée à l’ANSR et au gestionnaire du réseau') : ''));
+    ver(sg, 'interp', `${pass.date} 06:1${i}`, IA, h.nm(OBS_PROVIDERS.radar) + (f.risk ? (h.E() ? ' — automatic alert sent to ANSR and the network manager, copied to AGEROUTE' : ' — alerte automatique envoyée à l’ANSR et au gestionnaire du réseau, copie à AGEROUTE') : ''));
     if (f.risk) sg.alert = { when: `${pass.date} 06:1${i}` };
     const [st, when, note] = f.out;
     if (st === 'valide') { sg.result = { el: e.c, nt: e.nt, risk: e.nt === 4, defect: D(e.d, e.d) }; sg.el = e.c; }
@@ -157,7 +157,7 @@ export function simulate(M, kind, h) {
         sum: D(`Passage radar du ${day} : zone d’eau détectée sur l’emprise de l’ouvrage.`, `Radar pass of ${day}: water detected on the asset footprint.`),
         interp: { provider: 'radar', ok: true, element: e.c, defect: f.def, nt: 4, risk: f.risk, action: f.act, confidence: 0.9, measure: D(`Surface en eau sur l’emprise : ${String(f.area).replace('.', ',')} ha`, `Water area on the footprint: ${f.area} ha`), why: [D('Faible rétrodiffusion radar (eau libre) là où l’image de référence montre une chaussée', 'Low radar backscatter (open water) where the reference image shows a road')] } });
       sg.vers.push({ v: 1, st: 'recu', when: stamp, who: 'Copernicus', org: 'Sentinel-1', role: 'satellite', note: pass.id });
-      sg.vers.push({ v: 2, st: 'interp', when: stamp, ...IA, note: h.nm(OBS_PROVIDERS.radar) + (h.E() ? ' — automatic alert sent to ANSR and the network manager' : ' — alerte automatique envoyée à l’ANSR et au gestionnaire du réseau') });
+      sg.vers.push({ v: 2, st: 'interp', when: stamp, ...IA, note: h.nm(OBS_PROVIDERS.radar) + (h.E() ? ' — automatic alert sent to ANSR and the network manager, copied to AGEROUTE' : ' — alerte automatique envoyée à l’ANSR et au gestionnaire du réseau, copie à AGEROUTE') });
       sg.alert = { when: stamp };
       pass.assets.push(f.asset); pass.obs.push(sg.id);
     }
@@ -169,7 +169,7 @@ export function simulate(M, kind, h) {
       D(`Rattachement : emprise croisée avec le SIG, ${created.length} ouvrages concernés (${created.map((x) => x.asset).join(', ')})`, `Matching: footprint crossed with the GIS, ${created.length} assets concerned (${created.map((x) => x.asset).join(', ')})`),
       D('Analyse : eau libre détectée par seuillage radar, comparée à l’image de saison sèche', 'Analysis: open water detected by radar thresholding, compared with the dry-season image'),
       D(`Observations : ${created.length} observations candidates créées (${SCHEMA_OBS})`, `Observations: ${created.length} candidate observations created (${SCHEMA_OBS})`),
-      D(`Tri : risque imminent sur ${al} — alerte immédiate à l’ANSR et au gestionnaire, bandeau affiché`, `Triage: imminent risk on ${al} — immediate alert to ANSR and the network manager, banner shown`),
+      D(`Tri : risque imminent sur ${al} — alerte immédiate à l’ANSR et au gestionnaire, copie à AGEROUTE, bandeau affiché`, `Triage: imminent risk on ${al} — immediate alert to ANSR and the network manager, copied to AGEROUTE, banner shown`),
       D('Contrôle : en attente du constat d’un technicien de l’ANSR', 'Review: waiting for an ANSR technician’s inspection'),
     );
   } else {
