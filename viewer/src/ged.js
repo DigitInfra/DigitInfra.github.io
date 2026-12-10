@@ -152,7 +152,9 @@ export function createGedBoard(el, ctx) {
   const isState = (m = me()) => [1, 2, 3, 4].includes(m.level);
   const vOrg = (v) => v.org || (ctx.orgOf ? ctx.orgOf(v.author) : '') || '';
   const orgName = (o) => (ORGS[o] ? nm(ORGS[o]) : o);
-  const canOpenVer = (d, i) => !G || isState() || i === d.versions.length - 1 || vOrg(d.versions[i]) === me().org;
+  // a superseded version stays open to its author only: the person when the author is a platform member, otherwise the author's organisation
+  const isAuthor = (v) => (ctx.orgOf && ctx.orgOf(v.author) ? v.author === me().name : !!me().org && vOrg(v) === me().org);
+  const canOpenVer = (d, i) => !G || i === d.versions.length - 1 || isAuthor(d.versions[i]);
   const avisOf = (d) => (store.state.docAvis || []).filter((a) => a.doc === d.id);
   const canAvis = (d) => G && d.status === 'shared' && REVIEWERS.includes(me().role) && !avisOf(d).some((a) => a.vi === d.versions.length - 1 && a.org === me().org);
   function logAct(act, d, vi, note = '') {
@@ -251,7 +253,7 @@ export function createGedBoard(el, ctx) {
       <h5 class="pl-h5">${esc(s('versions'))}</h5>
       <ol class="gd-vers">${d.versions.slice().reverse().map((vv, i) => { const k = d.versions.length - 1 - i, old = k < d.versions.length - 1, ok = canOpenVer(d, k);
         return `<li class="${old ? 'gd-old' : ''}"><span class="mono">${esc(revOf(d, k))}</span> · ${esc(vv.date)} · ${esc(vv.author)}${G && old ? ` <span class="gd-lock" title="${esc(lang() === 'en' ? 'Superseded version' : 'Version remplacée')}">🔒 ${esc(lang() === 'en' ? `superseded by ${revOf(d, k + 1)}` : `remplacée par ${revOf(d, k + 1)}`)}</span>` : ''}${vv.note ? `<br><small>${esc(vv.note)}</small>` : ''}
-        ${ok ? `<button type="button" class="sg-link" data-ov="${k}">${esc(d.type === 'M3D' && (vv.file || {}).kind !== 'demo' && vv.file ? s('view3d') : s('open'))}</button>` : `<br><small class="gd-locked">${esc(lang() === 'en' ? 'Locked: only the current version is open to contributors who may give opinions. Access kept for the State and the author.' : 'Verrouillée : seule la version en vigueur est accessible aux intervenants susceptibles d’émettre un avis. Accès conservé pour l’État et l’auteur.')}</small>`}
+        ${ok ? `<button type="button" class="sg-link" data-ov="${k}">${esc(d.type === 'M3D' && (vv.file || {}).kind !== 'demo' && vv.file ? s('view3d') : s('open'))}</button>` : `<br><small class="gd-locked">${esc(lang() === 'en' ? 'Locked: superseded version. Only its author still has access; opinions are given on the current version.' : 'Verrouillée : version remplacée. Seul son auteur y a encore accès ; les avis portent sur la version en vigueur.')}</small>`}
         ${G ? avisHtml(d, k) : ''}</li>`; }).join('')}</ol>
       ${G ? avisForm(d) : ''}
       ${G ? docLogHtml(d) : ''}
@@ -322,7 +324,7 @@ export function createGedBoard(el, ctx) {
   function rightsView() {
     const E = lang() === 'en', r = me().role;
     const c = (o) => (typeof o === 'string' ? esc(o) : esc(nm(o)));
-    return `<p class="sd-intro">${esc(E ? 'Access depends on the role. The State sees every document; contributors see only the projects they are contracted on. Opinions are given on the current version only, while the document is shared; they close as soon as a new version is uploaded or the document is published, and superseded versions are locked for contributors.' : 'L’accès dépend du rôle. L’État voit tous les documents ; les intervenants ne voient que les projets dont ils sont titulaires. Les avis portent uniquement sur la version en vigueur, tant que le document est partagé ; ils se ferment dès qu’une nouvelle version est déposée ou que le document est publié, et les versions remplacées sont verrouillées pour les intervenants.')}</p>
+    return `<p class="sd-intro">${esc(E ? 'Access depends on the role. The State sees every document; contributors see only the projects they are contracted on. Opinions are given on the current version only, while the document is shared; they close as soon as a new version is uploaded or the document is published, and a superseded version is locked: only its author keeps access.' : 'L’accès dépend du rôle. L’État voit tous les documents ; les intervenants ne voient que les projets dont ils sont titulaires. Les avis portent uniquement sur la version en vigueur, tant que le document est partagé ; ils se ferment dès qu’une nouvelle version est déposée ou que le document est publié, et une version remplacée est verrouillée : seul son auteur garde l’accès.')}</p>
       <div class="bv-table-wrap sd-wrap"><table class="bv-table pf-table gd-rights"><thead><tr><th>${esc(E ? 'Role' : 'Rôle')}</th><th>${esc(E ? 'Visible documents' : 'Documents visibles')}</th><th>${esc(E ? 'Upload, new version' : 'Dépôt, nouvelle version')}</th><th>${esc(E ? 'Opinion' : 'Avis')}</th><th>${esc(E ? 'Publish, archive' : 'Publier, archiver')}</th><th>${esc(E ? 'Superseded versions' : 'Versions remplacées')}</th><th>${esc(E ? 'Action log' : 'Journal')}</th></tr></thead><tbody>
       ${RIGHTS.map((x) => `<tr class="${x.roles.includes(r) ? 'pl-cur' : ''}"><td><b>${c(x.who)}</b>${x.roles.includes(r) ? `<br><small>${esc(E ? 'your profile' : 'votre profil')}</small>` : ''}</td><td>${c(x.see)}</td><td>${c(x.up)}</td><td>${c(x.avis)}</td><td>${c(x.pub)}</td><td>${c(x.old)}</td><td>${c(x.log)}</td></tr>`).join('')}</tbody></table></div>`;
   }
