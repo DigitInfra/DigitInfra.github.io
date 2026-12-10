@@ -178,6 +178,14 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
   // ISO 19650 CDE: work in progress stays in the author's team, shared goes to the project team, published / archived to every authorised profile
   const seeDoc = (d) => {
     if (!GOUVSET) return true;
+    if (GIP) { // co-branded demonstrator: the State sees every document; contributors only the projects they are contracted on
+      const m = meP(); if (!m || m.role === 'usager') return false;
+      if ([1, 2, 3, 4].includes(m.level)) return true;
+      const p = projList().find((x) => x.id === d.link);
+      if (m.level === 'int') return !!p && (p.team || []).includes(m.id) && (d.status !== 'wip' || (d.versions[0].org || orgOf(d.versions[0].author)) === m.org);
+      if (m.level === 'ptf') return d.status === 'published' && seeLink(d.link);
+      return false;
+    }
     const m = meP(); if (!m || !seeLink(d.link)) return false;
     if (d.status === 'published' || d.status === 'archived') return true;
     if (d.status === 'wip') return orgOf(d.versions[0].author) === m.org;
@@ -1157,7 +1165,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       const projList = () => (boards.proj ? boards.proj.ensure() : (store.state.projects || []));
       return (await import('./ged.js')).createGedBoard(ui.body_ged, {
         lang, esc, store, tv, modelsBase, assets: () => A, projects: projList,
-        openProject: (id) => openProjectSpace(id), catalog: () => catalog, seeDoc, iso: GOUVSET, orgOf,
+        openProject: (id) => openProjectSpace(id), catalog: () => catalog, seeDoc, iso: GOUVSET, orgOf, gip: GIP,
         open3d: (d, vv, url) => {
           const p = projList().find((x) => x.id === d.link);
           const a = A.find((x) => x.code === (p ? p.codes[0] : d.link));
