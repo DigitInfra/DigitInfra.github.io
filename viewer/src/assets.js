@@ -3,6 +3,18 @@ import { kpis } from './charts.js';
 import { MEMBERS } from './store.js';
 import { inHdm, iriOf, defaultIri } from './hdm.js';
 import { safetyAlert, safetyAlertHtml } from './safety.js';
+import { ISO, ISO_C, RIGHT_T, SRC_T, FIELD_T } from './trace.js';
+
+// who holds each right that changes asset data (GIP set), shown in the traceability view
+const RIGHT_WHO = {
+  editAsset: { fr: 'Ministère gestionnaire du réseau (DNI, BSD)', en: 'Ministry managing the network (DNI, BSD)', roles: ['sect'] },
+  addAsset: { fr: 'Ministère gestionnaire du réseau', en: 'Ministry managing the network', roles: ['sect'] },
+  import: { fr: 'Administration de la plateforme (ONDRG), sous contrôle du propriétaire des données', en: 'Platform administration (ONDRG), under the data owner’s control', roles: ['admin'] },
+  inspect: { fr: 'ANSR', en: 'ANSR', roles: ['ansr'] },
+  observe: { fr: 'ANSR — jamais l’agent qui a collecté la donnée', en: 'ANSR — never the agent who collected the data', roles: ['ansr'] },
+  acceptWorks: { fr: 'ANSR ; bureau de contrôle au-delà de 1 milliard GNF (avec AGEROUTE)', en: 'ANSR; supervision engineer above GNF 1 billion (with AGEROUTE)', roles: ['ansr', 'controle'] },
+  receive: { fr: 'Ministère gestionnaire du réseau (réception définitive)', en: 'Ministry managing the network (final acceptance)', roles: ['sect'] },
+};
 
 const S = {
   fr: {
@@ -71,6 +83,8 @@ export function createAssetBoard(el, ctx) {
   const s = (k) => { const v = S[lang()][k]; return typeof v === 'string' ? v.replace('{CUR}', Z.cur) : v; };
   const nf = (x, d = 1) => new Intl.NumberFormat(lang() === 'en' ? 'en-GB' : 'fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).format(x);
   let form = null; // {mode:'edit'|'add', code, f:{...}}
+  const TR = ctx.trace; // traceability journal (GIP set)
+  const tf = { code: '', org: '', right: '' }; let vres = null, tmsg = '';
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 
   const suggestCost = (type, note) => {
@@ -156,13 +170,84 @@ export function createAssetBoard(el, ctx) {
         ${A.map((a) => `<tr${form && form.code === a.code ? ' class="pl-cur"' : ''}><td><button type="button" class="sg-link mono" data-go="${esc(a.code)}" title="${esc(s('see'))}">${esc(a.code)}</button></td><td>${esc(tv(a.type))}</td><td>${esc(tv(a.famille))}</td>
           <td><span class="bv-badge" style="--c:${ETAT_C[a.etat]}">${esc(tv(a.etat))}</span>${ctx.gip && safetyAlert(a, lang()) ? ` <span class="sf-ico" title="${esc(safetyAlert(a, lang()))}" aria-label="${esc(safetyAlert(a, lang()))}">⚠</span>` : ''}</td>${ctx.gip ? `<td class="num mono">${iriOf(a) == null ? '—' : iriOf(a).toLocaleString(lang() === 'en' ? 'en-GB' : 'fr-FR')}</td>` : ''}<td class="num mono">${fmt(a.cout)}</td><td class="num mono">${a.tmja == null ? '—' : fmt(a.tmja)}</td><td class="mono">${esc(a.inspection || '—')}</td>
           <td>${a._added ? `<span class="pl-tag pl-add">${esc(s('sAdd'))}</span>` : a._mod ? `<span class="pl-tag pl-mod">${esc(s('sMod'))}</span>` : `<span class="bv-muted">${esc(s('sOrig'))}</span>`}</td>
-          <td>${canEdit ? `<button type="button" class="sg-link" data-edit="${esc(a.code)}">${esc(s('edit'))}</button>` : ''}${a._added && canAdd ? ` · <button type="button" class="sg-link" data-del="${esc(a.code)}">${esc(s('del'))}</button>` : ''}</td></tr>`).join('')}
+          <td>${canEdit ? `<button type="button" class="sg-link" data-edit="${esc(a.code)}">${esc(s('edit'))}</button>` : ''}${TR ? `${canEdit ? ' · ' : ''}<button type="button" class="sg-link" data-trace="${esc(a.code)}">${esc(lang() === 'en' ? 'Changes' : 'Traçabilité')}</button>` : ''}${a._added && canAdd ? ` · <button type="button" class="sg-link" data-del="${esc(a.code)}">${esc(s('del'))}</button>` : ''}</td></tr>`).join('')}
       </tbody></table></div>
-      <h4 class="bv-h sd-h">${esc(s('logH'))}</h4>
+      ${TR ? traceHtml() : `<h4 class="bv-h sd-h">${esc(s('logH'))}</h4>
       ${log.length ? `<div class="bv-table-wrap sd-wrap"><table class="bv-table pf-table"><thead><tr><th>${esc(s('when'))}</th><th>${esc(s('who'))}</th><th>${esc(s('code'))}</th><th>${esc(s('what'))}</th></tr></thead><tbody>
         ${log.slice().reverse().slice(0, 40).map((l) => `<tr><td class="mono">${esc(l.when)}</td><td>${esc(l.who)}</td><td class="mono">${esc(l.code)}</td><td class="pf-wrap">${esc(l.what)}</td></tr>`).join('')}</tbody></table></div>`
-        : `<p class="bv-muted">${esc(s('logEmpty'))}</p>`}`;
+        : `<p class="bv-muted">${esc(s('logEmpty'))}</p>`}`}`;
   }
+
+  /* --- traceability: who changed which asset data, with which ISO 19650 role and which right */
+  const nm = (o) => (o ? o[lang()] || o.fr : '');
+  const ETATS = ['', 'Bon', 'Moyen', 'Dégradé', 'Critique'];
+  const fv = (f, v) => (v == null || v === '' ? '—' : f === 'note' || f === 'el' ? `${v} — ${tv(ETATS[v] || '')}` : f === 'cout' ? money(Number(v)) : f === 'tmja' ? fmt(Number(v)) : String(v));
+  const orgName = (o) => o;
+  function traceRows() {
+    return TR.all().filter((e) => (!tf.code || e.code === tf.code) && (!tf.org || e.org === tf.org) && (!tf.right || e.right === tf.right));
+  }
+  const isoBadge = (role) => { const i = ISO[role]; return i ? `<span class="tr-iso" style="--c:${ISO_C[i.k]}">${esc(nm(i.t))}</span>` : '—'; };
+  function traceHtml() {
+    const E = lang() === 'en', T = TR.all(), rows = traceRows(), me = store.me();
+    const codes = [...new Set(T.map((e) => e.code).filter((c) => c !== '*'))].sort();
+    const orgs = [...new Set(T.map((e) => e.org).filter(Boolean))].sort();
+    const v = vres;
+    const tamp = TR.tampered();
+    return `<section class="tr" id="tr-journal" aria-label="${esc(E ? 'Asset data traceability' : 'Traçabilité des données d’ouvrage')}">
+      <h4 class="bv-h sd-h">${esc(E ? 'Asset data traceability' : 'Traçabilité des données d’ouvrage')}</h4>
+      <p class="sd-intro">${esc(E ? 'Every change to an asset record is recorded: who, for which organisation, under which ISO 19650 role, with which right, and the value before and after. The journal is append-only and each entry is sealed with a SHA-256 fingerprint chained to the previous one: an entry altered afterwards, even directly in the database, breaks the chain and is detected.'
+        : 'Chaque modification d’une fiche d’ouvrage est enregistrée : qui, pour quel organisme, avec quel rôle ISO 19650, avec quel droit, et la valeur avant et après. Le journal est en ajout seul et chaque entrée est scellée par une empreinte SHA-256 chaînée à la précédente : une entrée altérée après coup, même directement dans la base, rompt la chaîne et est détectée.')}</p>
+      <div class="tr-bar">
+        <label>${esc(E ? 'Asset' : 'Ouvrage')}<select data-tf="code"><option value="">${esc(E ? 'All' : 'Tous')}</option>${codes.map((c) => `<option${c === tf.code ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+        <label>${esc(E ? 'Organisation' : 'Organisme')}<select data-tf="org"><option value="">${esc(E ? 'All' : 'Tous')}</option>${orgs.map((c) => `<option${c === tf.org ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+        <label>${esc(E ? 'Right used' : 'Droit utilisé')}<select data-tf="right"><option value="">${esc(E ? 'All' : 'Tous')}</option>${Object.keys(RIGHT_T).map((k) => `<option value="${k}"${k === tf.right ? ' selected' : ''}>${esc(nm(RIGHT_T[k].t))}</option>`).join('')}</select></label>
+        <button type="button" class="bv-btn" data-act="tverify">${esc(E ? 'Verify integrity' : 'Vérifier l’intégrité')}</button>
+        <button type="button" class="bv-btn" data-act="texport">${esc(E ? 'Export (Excel)' : 'Exporter (Excel)')}</button>
+        ${me.role === 'admin' ? (tamp ? `<button type="button" class="sg-link" data-act="trepair">${esc(E ? 'Restore the original value' : 'Restaurer la valeur d’origine')}</button>`
+          : `<button type="button" class="sg-link" data-act="ttamper">${esc(E ? 'Simulate an alteration (demonstration)' : 'Simuler une altération (démonstration)')}</button>`) : ''}
+      </div>
+      ${v ? `<p class="tr-ver ${v.ok ? 'is-ok' : 'is-bad'}" role="status">${v.ok
+        ? `✔ ${esc(E ? `Journal intact: ${v.n} entries, chain verified.` : `Journal intègre : ${v.n} entrées, chaîne vérifiée.`)} <span class="mono">${esc(E ? 'Head' : 'Tête')} ${esc(v.head.slice(0, 16))}…</span>`
+        : `⚠ ${esc(E ? `Alteration detected at entry no. ${v.bad}: its content no longer matches its fingerprint. The entries that follow can no longer be trusted until the reference copy is restored.` : `Altération détectée à l’entrée n° ${v.bad} : son contenu ne correspond plus à son empreinte. Les entrées suivantes ne sont plus garanties tant que la copie de référence n’est pas restaurée.`)}`}</p>` : ''}
+      ${tmsg ? `<p class="pf-msg" role="status">${esc(tmsg)}</p>` : ''}
+      <p class="bv-muted tr-count">${esc(E ? `${rows.length} change(s) out of ${T.length}` : `${rows.length} modification(s) sur ${T.length}`)}</p>
+      <div class="bv-table-wrap sd-wrap"><table class="bv-table pf-table tr-t"><thead><tr><th>N°</th><th>${esc(E ? 'Date' : 'Date')}</th><th>${esc(E ? 'Who, ISO 19650 role and right used' : 'Qui, rôle ISO 19650 et droit utilisé')}</th><th>${esc(E ? 'Asset' : 'Ouvrage')}</th><th>${esc(E ? 'Before → after' : 'Avant → après')}</th><th>${esc(E ? 'Source' : 'Source')}</th><th>${esc(E ? 'Fingerprint' : 'Empreinte')}</th></tr></thead><tbody>
+        ${rows.slice().reverse().slice(0, 80).map((e) => `<tr${v && !v.ok && e.n >= v.bad ? ' class="tr-bad"' : ''}><td class="mono">${e.n}</td><td class="mono">${esc(e.when)}</td><td class="tr-who"><b>${esc(e.who)}</b> <small>${esc(orgName(e.org))}</small><br>${isoBadge(e.role)}<br><small>${esc(E ? 'Right' : 'Droit')} : ${esc(nm((RIGHT_T[e.right] || {}).t) || e.right || '—')}</small></td><td class="mono">${e.code === '*' ? esc(E ? 'Register' : 'Registre') : `<button type="button" class="sg-link mono" data-go="${esc(e.code)}">${esc(e.code)}</button>`}</td>
+          <td class="pf-wrap">${e.changes.length ? `<ul class="tr-ch">${e.changes.map((c) => `<li><b>${esc(c.f === 'el' ? `${nm(FIELD_T.el)} ${c.k} — ${nm(FIELD_T.note).toLowerCase()}` : nm(FIELD_T[c.f]) || c.f)}</b> : ${esc(fv(c.f, c.b))} → ${esc(fv(c.f, c.a))}</li>`).join('')}</ul>` : ''}${e.why ? `<small>${esc(e.why)}</small>` : ''}</td>
+          <td>${esc(nm(SRC_T[e.src]) || e.src)}</td><td class="mono" title="${esc(e.h)}">${esc(e.h.slice(0, 10))}…</td></tr>`).join('')}
+      </tbody></table></div>
+      <details class="tr-rights"><summary>${esc(E ? 'Who may change what' : 'Qui peut modifier quoi')}</summary>
+        <div class="bv-table-wrap"><table class="bv-table pf-table"><thead><tr><th>${esc(E ? 'Right' : 'Droit')}</th><th>${esc(E ? 'Held by' : 'Détenu par')}</th><th>${esc(E ? 'ISO 19650 role' : 'Rôle ISO 19650')}</th><th>${esc(E ? 'Fields it may change' : 'Champs modifiables')}</th></tr></thead><tbody>
+        ${Object.entries(RIGHT_T).map(([k, r]) => `<tr${RIGHT_WHO[k].roles.includes(me.role) ? ' class="pl-cur"' : ''}><td><b>${esc(nm(r.t))}</b></td><td>${esc(nm(RIGHT_WHO[k]))}</td><td>${RIGHT_WHO[k].roles.map(isoBadge).join(' ')}</td><td>${esc(r.f.map((f) => nm(FIELD_T[f])).join(', '))}</td></tr>`).join('')}
+        </tbody></table></div>
+        <p class="bv-muted">${esc(E ? 'The State bodies outside the delivery chain (DGIP, ACGP, BTAP, CCIP) read the journal but do not change asset data. The platform administrator manages accounts and imports, never the content.' : 'Les organes de l’État hors chaîne de production (DGIP, ACGP, BTAP, CCIP) consultent le journal mais ne modifient pas les données d’ouvrage. L’administrateur de la plateforme gère les comptes et les imports, jamais le contenu.')}</p></details>
+    </section>`;
+  }
+  async function exportTrace() {
+    const E = lang() === 'en', me = store.me(), v = TR.verify();
+    const ExcelJS = (await import('exceljs/dist/exceljs.min.js')).default;
+    const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet(E ? 'Traceability' : 'Traçabilité');
+    ws.headerFooter.oddHeader = '&C&"Arial,Bold"&KCE1126CONFIDENTIEL'; ws.headerFooter.oddFooter = '&LGIN²CO — ONDRG&R&P / &N';
+    ws.columns = ['N°', E ? 'Date' : 'Date', E ? 'Who' : 'Qui', E ? 'Organisation' : 'Organisme', E ? 'ISO 19650 role' : 'Rôle ISO 19650', E ? 'Right used' : 'Droit utilisé', E ? 'Asset' : 'Ouvrage',
+      E ? 'Field' : 'Champ', E ? 'Before' : 'Avant', E ? 'After' : 'Après', E ? 'Reason' : 'Motif', 'Source', E ? 'Previous fingerprint' : 'Empreinte précédente', E ? 'Fingerprint (SHA-256)' : 'Empreinte (SHA-256)']
+      .map((h, i) => ({ header: h, width: [6, 17, 26, 12, 40, 36, 9, 22, 18, 18, 40, 24, 20, 20][i] }));
+    for (const e of traceRows()) {
+      const ch = e.changes.length ? e.changes : [{ f: '', b: '', a: '' }];
+      for (const c of ch) ws.addRow([e.n, e.when, e.who, e.org, nm((ISO[e.role] || {}).t), nm((RIGHT_T[e.right] || {}).t), e.code, c.f ? (c.f === 'el' ? `${nm(FIELD_T.el)} ${c.k}` : nm(FIELD_T[c.f])) : '', c.f ? fv(c.f, c.b) : '', c.f ? fv(c.f, c.a) : '', e.why, nm(SRC_T[e.src]), e.prev, e.h]);
+    }
+    ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } }; ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0D2B5C' } };
+    ws.views = [{ state: 'frozen', ySplit: 1 }]; ws.autoFilter = { from: 'A1', to: 'N1' };
+    const ri = wb.addWorksheet(E ? 'Read me' : 'Lisez-moi');
+    ri.addRow(['CONFIDENTIEL']).font = { bold: true, color: { argb: 'FFCE1126' } };
+    ri.addRow([E ? 'GIN²CO demonstrator — asset data traceability journal (fictitious data)' : 'Démonstrateur GIN²CO — journal de traçabilité des données d’ouvrage (données fictives)']).font = { bold: true };
+    ri.addRow([`${E ? 'Exported by' : 'Exporté par'} ${me.name} (${me.org}) — ${store.stamp()}`]);
+    ri.addRow([v.ok ? (E ? `Integrity verified at export: ${v.n} entries, chain head ${v.head}.` : `Intégrité vérifiée à l’export : ${v.n} entrées, tête de chaîne ${v.head}.`) : (E ? `WARNING: alteration detected at entry no. ${v.bad}.` : `ATTENTION : altération détectée à l’entrée n° ${v.bad}.`)]);
+    ri.addRow([E ? 'Each fingerprint is the SHA-256 of the entry and of the previous fingerprint: recomputing the chain proves that no entry was changed or removed.' : 'Chaque empreinte est le SHA-256 de l’entrée et de l’empreinte précédente : recalculer la chaîne prouve qu’aucune entrée n’a été modifiée ni supprimée.']);
+    ri.getColumn(1).width = 120;
+    const blob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const a = document.createElement('a'); const u = URL.createObjectURL(blob); a.href = u; a.download = `GIN2CO_tracabilite_ouvrages_${store.stamp().slice(0, 10)}.xlsx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+  }
+  function showTrace(code) { tf.code = code || ''; tf.org = ''; tf.right = ''; render(); document.getElementById('tr-journal')?.scrollIntoView({ block: 'start' }); }
 
   const refreshPreview = () => { const p = el.querySelector('[data-prev]'); if (p) p.innerHTML = preview(); };
   function startEdit(code) {
@@ -221,6 +306,7 @@ export function createAssetBoard(el, ctx) {
   });
   el.addEventListener('change', (e) => {
     if (e.target.matches('[data-user]')) { store.setUser(e.target.value); return; }
+    if (e.target.dataset.tf) { tf[e.target.dataset.tf] = e.target.value; render(); return; }
     if (e.target.dataset.act === 'import' && e.target.files[0]) {
       const fr = new FileReader();
       fr.onload = () => { try { store.importJSON(fr.result); } catch { alert(s('impErr')); } };
@@ -230,6 +316,7 @@ export function createAssetBoard(el, ctx) {
   el.addEventListener('click', (e) => {
     const go = e.target.closest('[data-go]'); if (go) { ctx.focus(go.dataset.go); return; }
     const ed = e.target.closest('[data-edit]'); if (ed) { startEdit(ed.dataset.edit); return; }
+    const trb = e.target.closest('[data-trace]'); if (trb) { showTrace(trb.dataset.trace); return; }
     const dl = e.target.closest('[data-del]');
     if (dl) { if (confirm(s('delQ')(dl.dataset.del))) ctx.removeAdded(dl.dataset.del, s('delTxt')); return; }
     const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'INPUT') return;
@@ -237,6 +324,10 @@ export function createAssetBoard(el, ctx) {
     if (act === 'add') startAdd();
     else if (act === 'cancel') { form = null; render(); }
     else if (act === 'save') save();
+    else if (act === 'tverify') { vres = TR.verify(); tmsg = ''; render(); }
+    else if (act === 'texport') exportTrace();
+    else if (act === 'ttamper') { const n = TR.tamper(); vres = null; tmsg = lang() === 'en' ? `Entry no. ${n} altered without re-sealing (as an intruder with database access would). Now run the verification.` : `Entrée n° ${n} altérée sans nouveau scellement (comme le ferait un intrus ayant accès à la base). Lancez maintenant la vérification.`; render(); }
+    else if (act === 'trepair') { TR.repair(); vres = TR.verify(); tmsg = ''; render(); }
     else if (act === 'usecost') { form.f.cout = b.dataset.v; render(); }
     else if (act === 'usetmja') { form.f.tmja = b.dataset.v; render(); }
     else if (act === 'pick') {
@@ -254,5 +345,5 @@ export function createAssetBoard(el, ctx) {
     } else if (act === 'reports') { ctx.openReports({ id: 'etat' });
     } else if (act === 'reset') { if (confirm(s('resetQ'))) store.reset(); }
   });
-  return { render, startAdd, startEdit, noModel: () => s('no3d') };
+  return { render, startAdd, startEdit, showTrace, noModel: () => s('no3d') };
 }

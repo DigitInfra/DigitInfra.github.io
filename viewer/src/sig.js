@@ -5,6 +5,7 @@ import { iriTxt } from './hdm.js';
 import { safetyAlert, safetyAlertHtml } from './safety.js';
 import { autoAlerts } from './tele.js';
 import { ownerOf } from './maintcore.js';
+import { append as traceAppend, diff as traceDiff, rightFor, seedTrace, verify as traceVerify, ISO, RIGHT_T } from './trace.js';
 import { createStore, MEMBERS, ACCESS, useProfileSet, MOA } from './store.js';
 import { impactGN, throughFrom } from './impact_gn.js';
 
@@ -468,6 +469,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       ${app && GIP ? pastProjects(a.code).map((p) => `<p class="sg-pop-s">${esc(lang() === 'en' ? 'Works received under' : 'Travaux réceptionnés au titre de')} <button type="button" class="sg-link sg-proj mono" data-pid="${esc(p.id)}" title="${esc(p.name[lang()])}">${esc(p.code)}</button> (${esc(p.closed.when)})</p>`).join('') : ''}
       ${app && GIP && store.can('proposeIdea') && !a._added ? `<p class="sg-pop-cta"><button type="button" class="sg-link sg-idea" data-code="${esc(a.code)}">${esc(lang() === 'en' ? 'Propose a project idea' : 'Proposer une idée de projet')} →</button></p>` : ''}
       ${app && GIP && allowed('maint') && !a._added ? `<div class="sg-mtsum" data-mtsum="${esc(a.code)}"></div>` : ''}
+      ${app && GIP && store && allowed('assets') ? traceSumHtml(a.code) : ''}
       ${(Z.platform || []).includes('collab') ? `<p class="sg-pop-cta"><button type="button" class="sg-link sg-talk" data-code="${esc(a.code)}">${esc(t('talk'))}${collabRef ? ` (${collabRef.count(a.code)})` : ''} →</button></p>` : ''}
       ${a._added ? `<p class="sg-pop-s">${esc(t('addNote'))}</p>` : `<p class="sg-pop-cta"><button type="button" class="btn btn-primary sg-3d" data-code="${esc(a.code)}">${esc(t('open3d'))} →</button></p>${a._mod ? `<p class="sg-pop-s">${esc(t('modNote'))}</p>` : ''}`}
     </div>`;
@@ -519,6 +521,8 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     e.popup.getElement().querySelectorAll('.sg-proj').forEach((pb) => pb.addEventListener('click', () => { const id = pb.getAttribute('data-pid'); map.stop(); map.closePopup(); openProjectSpace(id); }));
     const ib = e.popup.getElement().querySelector('.sg-idea');
     if (ib) ib.addEventListener('click', () => { const c = ib.getAttribute('data-code'); map.stop(); map.closePopup(); showTab('proj').then((b) => b && b.proposeFrom && b.proposeFrom(c)); });
+    const trb = e.popup.getElement().querySelector('.sg-trace');
+    if (trb) trb.addEventListener('click', () => { const c = trb.getAttribute('data-code'); map.stop(); map.closePopup(); showTab('assets').then((b) => b && b.showTrace && setTimeout(() => b.showTrace(c), 60)); });
     const btn = e.popup.getElement().querySelector('.sg-3d');
     if (btn) btn.addEventListener('click', () => open3d(A.find((x) => x.code === btn.getAttribute('data-code'))));
     const ms = e.popup.getElement().querySelector('[data-mtsum]');
@@ -531,6 +535,13 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       }).catch((err) => console.error(err));
     }
   });
+  // last recorded change to the asset record: who, ISO 19650 role and right used
+  function traceSumHtml(code) {
+    const T = traceLog().filter((e) => e.code === code), e = T[T.length - 1];
+    const E_ = lang() === 'en';
+    return `<p class="sg-pop-h">${E_ ? 'Traceability' : 'Traçabilité'}</p><p class="sg-pop-s">${e ? `${E_ ? 'Last change' : 'Dernière modification'} : ${esc(e.when.slice(0, 10))} · ${esc(e.who)} (${esc(e.org)}) · ${esc((ISO[e.role] || { t: {} }).t[lang()] || '')} · ${E_ ? 'right' : 'droit'} « ${esc((RIGHT_T[e.right] || { t: {} }).t[lang()] || e.right)} »` : (E_ ? 'No change since the initial import.' : 'Aucune modification depuis l’import initial.')}${T.length ? ` · ${T.length} ${E_ ? 'change(s)' : 'modification(s)'}` : ''}</p>
+      <p class="sg-pop-cta"><button type="button" class="sg-link sg-trace" data-code="${esc(code)}">${E_ ? 'Full change journal' : 'Journal complet des modifications'} →</button></p>`;
+  }
   function maintSumHtml(b, code) {
     const m = b.summary(code); if (!m) return '';
     const E_ = lang() === 'en';
@@ -717,7 +728,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
 
   function autoAlertTxt(a) {
     const al = autoAlerts(store.state.maint, a.code); if (!al.length) return null;
-    const x = al[0], src = x.src === 'drone' ? 'drone' : x.sensor;
+    const x = al[0], src = x.src === 'drone' ? 'drone' : x.src === 'terrain' ? (lang() === 'en' ? 'field collection' : 'collecte terrain') : x.sensor;
     return lang() === 'en' ? `Automatic alert (${src}, ${x.alert.when}): restriction or closure recommended — waiting for a technician’s inspection.`
       : `Alerte automatique (${src}, ${x.alert.when}) : restriction ou fermeture recommandée — en attente du constat d’un technicien.`;
   }
@@ -727,8 +738,8 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     if (!['ansr', 'ageroute', 'sect'].includes(me.role) || !store.state.maint) return [];
     const mine = (x) => { if (me.role !== 'sect') return true; const a = ALL.find((y) => y.code === x.asset); return !a || ownerOf(a) === me.perim; }; // a ministry manages its own network
     return autoAlerts(store.state.maint).filter(mine).map((x) => ({ k: 'conf', asset: x.asset,
-      txt: lang() === 'en' ? `${x.asset} · automatic alert (${x.src === 'drone' ? 'drone' : x.sensor}, ${x.alert.when}): imminent risk, restriction or closure recommended`
-        : `${x.asset} · alerte automatique (${x.src === 'drone' ? 'drone' : x.sensor}, ${x.alert.when}) : risque imminent, restriction ou fermeture recommandée` }));
+      txt: lang() === 'en' ? `${x.asset} · automatic alert (${x.src === 'drone' ? 'drone' : x.src === 'terrain' ? 'field collection' : x.sensor}, ${x.alert.when}): imminent risk, restriction or closure recommended`
+        : `${x.asset} · alerte automatique (${x.src === 'drone' ? 'drone' : x.src === 'terrain' ? 'collecte terrain' : x.sensor}, ${x.alert.when}) : risque imminent, restriction ou fermeture recommandée` }));
   }
   function autoAlertHtml(a) { const t = autoAlertTxt(a); return t ? `<p class="sf-alert sf-auto" role="alert"><span aria-hidden="true">⚠</span> ${esc(t)}</p>` : ''; }
 
@@ -1043,13 +1054,24 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     const me = store.me();
     V.push({ v: V.length + 1, when: store.stamp(), who: `${me.name} (${me.org || ''})`, why, data: snap(code) });
   }
-  function updateAsset(code, fields, why) {
+  /* --- traceability (GIP set): append-only, hash-chained journal of every change to asset data */
+  const traceLog = () => { if (!store.state.trace) store.state.trace = seedTrace(ALL, MEMBERS); return store.state.trace; };
+  function trace(code, before, after, why, meta = {}) {
+    if (!GIP || !store) return;
+    const me = store.me(), src = meta.src || 'form';
+    const changes = traceDiff(before, after);
+    if (!changes.length && !meta.always) return;
+    traceAppend(traceLog(), { when: store.stamp(), who: me.name, org: me.org || '', role: me.role, right: meta.right || rightFor(me.role, src), src, code, changes, why: String(why || '') });
+  }
+  function updateAsset(code, fields, why, meta = {}) {
     const d = store.state.added.find((x) => x.code === code);
     if (!GIP) { if (d) Object.assign(d, fields); else store.state.edits[code] = { ...(store.state.edits[code] || {}), ...fields }; store.log(code, why); return; }
     if (!store.state.vers || !store.state.vers[code]) { if (!store.state.vers) store.state.vers = {}; store.state.vers[code] = regVers(code).map((v) => ({ ...v })); }
+    const before = snap(code);
     if (d) Object.assign(d, fields); else store.state.edits[code] = { ...(store.state.edits[code] || {}), ...fields };
     store.log(code, why);
     addVersion(code, why);
+    trace(code, before, snap(code), why, meta);
   }
   // hand-over to maintenance (GIP set): as-built model loaded into the register, condition and inspection date updated,
   // a new asset put into service; returns the asset codes now in service
@@ -1061,7 +1083,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       const f = { inspection: ym, iri: null, obs: `${lang() === 'en' ? 'Works received under' : 'Travaux réceptionnés au titre de'} ${p.code}` };
       if (a.note !== 1) { f.note = 1; f.cout = Math.round(a.cout * 0.65 / (0.35 + 0.3 * a.note) / 1e7) * 1e7; }
       const d = store.state.added.find((x) => x.code === code);
-      updateAsset(code, f, `${what} (${tv(a.etat)} → ${tv('Bon')} ; ${lang() === 'en' ? 'inspection' : 'inspection'} ${ym})`);
+      updateAsset(code, f, `${what} (${tv(a.etat)} → ${tv('Bon')} ; ${lang() === 'en' ? 'inspection' : 'inspection'} ${ym})`, { src: 'service', right: 'receive' });
       out.push(code);
     }
     if (p.neuf) {
@@ -1071,6 +1093,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       store.state.added.push({ code, proj: p.id, famille: p.neuf.famille, type: p.neuf.type, lat: p.neuf.lat, lon: p.neuf.lon, note: 1, annee: new Date().getFullYear(), cout: (p.fiche && p.fiche.cout) || 0,
         financement: 'Budget national d’investissement', tmja: null, inspection: ym, obs: `${lang() === 'en' ? 'Put into service under' : 'Mis en service au titre de'} ${p.code}` });
       store.log(code, what);
+      trace(code, {}, snap(code), what, { src: 'service', right: 'receive', always: true });
       out.push(code);
     }
     return out;
@@ -1104,11 +1127,18 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
         assets: () => A, typesOf, preview: previewAsset, contextAt, focus: focusMap, gip: GIP,
         openReports: GIP ? (o) => showTab('reports').then((b) => b && b.open(o)) : null,
         projectOf: (code) => { const p = projOfAsset(code); return p ? p.code || p.id : ''; },
-        saveEdit: (code, fields, what) => { updateAsset(code, fields, what); store.commit('asset'); },
+        saveEdit: (code, fields, what) => { updateAsset(code, fields, what, { src: 'form', right: store.can('editAsset') ? 'editAsset' : 'inspect' }); store.commit('asset'); },
         versionsOf: GIP ? (code) => regVers(code) : null,
         openHistory: GIP ? (code) => showTab('maint').then((b) => b && b.open({ tab: 'hist', code })) : null,
-        addAsset: (def, what) => { store.state.added.push(def); store.log(def.code, what); store.commit('asset'); },
-        removeAdded: (code, what) => { store.state.added = store.state.added.filter((x) => x.code !== code); store.log(code, what); store.commit('asset'); },
+        addAsset: (def, what) => { store.state.added.push(def); store.log(def.code, what); rebuild(); trace(def.code, {}, snap(def.code), what, { src: 'form', right: 'addAsset', always: true }); store.commit('asset'); },
+        removeAdded: (code, what) => { const before = snap(code); store.state.added = store.state.added.filter((x) => x.code !== code); store.log(code, what); trace(code, before, {}, what, { src: 'form', right: 'addAsset', always: true }); store.commit('asset'); },
+        trace: GIP ? { all: () => traceLog(), verify: () => traceVerify(traceLog()), members: () => MEMBERS,
+          // demonstration only: alters one stored value without re-sealing it, as an attacker with database access would; the copy kept aside restores it
+          tamper: () => { const T = traceLog(), e = T.find((x) => x.changes && x.changes.length && x.code !== '*') || T[0]; const c = e.changes[0];
+            store.state.traceTamper = { n: e.n, a: c ? c.a : null, why: e.why };
+            if (c) c.a = typeof c.a === 'number' ? c.a + 1 : `${c.a ?? ''}*`; else e.why += ' *'; store.commit('asset'); return e.n; },
+          tampered: () => store.state.traceTamper || null,
+          repair: () => { const t = store.state.traceTamper; if (!t) return; const e = traceLog().find((x) => x.n === t.n); if (e) { if (e.changes[0]) e.changes[0].a = t.a; e.why = t.why; } delete store.state.traceTamper; store.commit('asset'); } } : null,
         pickOnMap,
       });
     },
@@ -1131,7 +1161,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
         const a = A.find((x) => x.code === code);
         if (!a || a.note === 1) return;
         const cout = Math.round(a.cout * 0.65 / (0.35 + 0.3 * a.note) / 1e7) * 1e7; // same note→cost factor as the generator
-        updateAsset(code, { note: 1, cout }, `${what} (${tv(a.etat)} → ${tv('Bon')} ; ${money(a.cout)} → ${money(cout)})`);
+        updateAsset(code, { note: 1, cout }, `${what} (${tv(a.etat)} → ${tv('Bon')} ; ${money(a.cout)} → ${money(cout)})`, { src: 'service', right: 'receive' });
       },
       showProj: () => showTab('proj'),
     }); },
@@ -1160,7 +1190,9 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
         parts: () => (catalog ? catalog.cat : {}), cond: () => cond,
         projects: () => (proj ? proj.ensure() : (store.state.projects || [])), steps: GIP_STEPS, projectOf: (code) => projOfAsset(code),
         isolating: sf.isolating, photo: (rec, view) => ph.renderPhoto(rec, view, lang()),
-        updateAsset, regVers,
+        updateAsset, regVers, traceOf: GIP ? (code) => traceLog().filter((e) => e.code === code) : null,
+        // element-level change (condition of one element of the model), traced like a record field
+        traceEl: GIP ? (code, el, b, a, why, meta) => { const me = store.me(); traceAppend(traceLog(), { when: store.stamp(), who: me.name, org: me.org || '', role: me.role, right: meta.right, src: meta.src, code, changes: [{ f: 'el', k: el, b, a }], why: String(why || '') }); } : null,
         report: (id, arg) => getBoard('reports').then((b) => b && b.generate(id, arg)),
         canReport: () => allowed('reports'), canMap: () => allowed('map'),
         focus: focusMap, showFloods, open3d: (code) => { const a = A.find((x) => x.code === code); if (a) showTab('map').then(() => setTimeout(() => open3d(a), 120)); },
@@ -1340,7 +1372,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
     if (ui.helpBtn) { ui.helpBtn.title = t('helpHere'); ui.helpBtn.setAttribute('aria-label', t('helpHere')); }
     ui.search.placeholder = t('search'); ui.search.setAttribute('aria-label', t('search'));
     ui.searchList.innerHTML = A.map((a) => `<option value="${esc(a.code)}">${esc(tv(a.type))}</option>`).join('');
-    ui.demo.textContent = t('demoBadge'); ui.demo.title = t('disclaimer');
+    ui.demo.textContent = GIP ? `${lang() === 'en' ? 'Confidential' : 'Confidentiel'} · ${t('demoBadge')}` : t('demoBadge'); ui.demo.title = t('disclaimer');
     ui.rankSum.textContent = t('ranking');
     ui.siteLink.textContent = t('site'); if (ui.zoneLink) ui.zoneLink.textContent = t('otherZone');
     if (store) {

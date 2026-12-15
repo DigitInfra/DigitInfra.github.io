@@ -8,6 +8,7 @@ export const OBS_PROVIDERS = {
   drone: D('Détection automatique sur images de drone (démonstration)', 'Automatic detection on drone imagery (demonstration)'),
   radar: D('Cartographie radar des zones inondées, Sentinel-1 (démonstration)', 'Radar flood mapping, Sentinel-1 (demonstration)'),
   insar: D('Interférométrie radar (InSAR), Sentinel-1 (démonstration)', 'Radar interferometry (InSAR), Sentinel-1 (demonstration)'),
+  edge: D('Modèle embarqué sur le smartphone, GIN²CO-Vision 1.2 (démonstration)', 'Model embedded in the smartphone, GIN²CO-Vision 1.2 (demonstration)'),
 };
 export const isObs = (sg) => !!sg && (sg.src === 'drone' || sg.src === 'satellite');
 export const SCHEMA_OBS = 'gin2co.observation/1.1';
@@ -204,7 +205,7 @@ export function simulate(M, kind, h) {
 
 /* pending automatic alerts (imminent risk detected by a sensor, not yet confirmed on site) */
 export function autoAlerts(M, code) {
-  return (M && M.sigs ? M.sigs : []).filter((x) => isObs(x) && x.alert && x.vers[x.vers.length - 1].st === 'interp' && (!code || x.asset === code));
+  return (M && M.sigs ? M.sigs : []).filter((x) => (isObs(x) || x.src === 'terrain') && x.alert && x.vers[x.vers.length - 1].st === 'interp' && (!code || x.asset === code));
 }
 
 /* --- satellite thumbnails, drawn once and cached */

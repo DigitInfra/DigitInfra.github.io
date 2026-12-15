@@ -314,7 +314,9 @@ export function createGedBoard(el, ctx) {
     for (const x of logVisible()) { const d = D.get(x.doc); ws.addRow([x.when, x.who, x.org === 'SYS' ? 'GIN²CO' : orgName(x.org), nm(ACTS[x.act]), d ? codeOf(d) : '', d ? nm(d.title) : '', d ? revOf(d, Math.min(x.vi, d.versions.length - 1)) : '', x.note || '']); }
     ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } }; ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0D2B5C' } };
     ws.views = [{ state: 'frozen', ySplit: 1 }]; ws.autoFilter = { from: 'A1', to: 'H1' };
+    ws.headerFooter.oddHeader = '&C&"Arial,Bold"&KCE1126CONFIDENTIEL';
     const ri = wb.addWorksheet(E ? 'Read me' : 'Lisez-moi');
+    ri.addRow([E ? 'CONFIDENTIAL' : 'CONFIDENTIEL']).font = { bold: true, color: { argb: 'FFCE1126' } };
     ri.addRow([E ? 'GIN²CO demonstrator — document action log (fictitious data)' : 'Démonstrateur GIN²CO — journal des actions de la GED (données fictives)']).font = { bold: true };
     ri.addRow([`${E ? 'Exported by' : 'Exporté par'} ${me().name} (${orgName(me().org)}) — ${store.stamp()}`]);
     ri.addRow([E ? 'The log is append-only: no entry can be changed or deleted.' : 'Le journal est en ajout seul : aucune entrée ne peut être modifiée ni supprimée.']);

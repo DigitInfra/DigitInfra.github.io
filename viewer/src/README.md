@@ -18,6 +18,11 @@ python3 gen_models.py ../sig-data.json ../models
 npm i web-ifc three esbuild
 npx esbuild viewer.js --bundle --format=esm --minify --outfile=../gin2co-viewer.js
 cp node_modules/web-ifc/web-ifc.wasm ../
+
+# plateforme (SIG, espaces, GED, entretien…) et page publique de signalement
+npm i esbuild leaflet@1.9.4 exceljs@4.4.0 docx qrcode-generator@1.4.4
+npx esbuild sig.js --bundle --format=esm --splitting --minify --outdir=.. --entry-names=gin2co-sig --chunk-names=sig-chunks/[name]-[hash]
+npx esbuild signal.js --bundle --format=esm --minify --outfile=../gin2co-signal.js
 ```
 
 Licences : three.js (MIT), web-ifc (MPL-2.0).
@@ -110,3 +115,16 @@ Chaque écran a sa propre adresse (`#/maint/surv`, `#/proj/<id>/<onglet>`, `#/ma
 
 ## GED : droits, versions, journal, recherche (démonstrateur co-brandé)
 `ged_cde.js` : l'État (niveaux 1 à 4 et administration) voit tous les documents ; les intervenants (bureau d'études, entreprise, bureau de contrôle) ne voient que les projets dont ils sont titulaires et leurs propres documents en cours ; les partenaires financiers, les documents publiés des projets financés. Les avis (favorable, avec réserves, défavorable) portent uniquement sur la version en vigueur d'un document partagé (S2) ; ils se ferment dès qu'une nouvelle version est déposée ou que le document est publié, et une version remplacée est verrouillée pour tous, État compris : seul son auteur garde l'accès (la personne si elle est membre de la plateforme, sinon son organisme). Le journal des actions (dépôt, version, statut, avis, consultation, rattachement) est en ajout seul et s'exporte en Excel. La recherche est instantanée (index préparé, insensible aux accents) par mot-clé, commune, type d'ouvrage, entreprise ou organisme et période ; environ 130 documents fictifs d'exploitation et d'entretien sont ajoutés pour la démonstration. Les communes sont une approximation de démonstration.
+
+## Traçabilité des données d'ouvrage (démonstrateur co-brandé)
+
+`trace.js` tient un journal en ajout seul de toute modification d'une fiche d'ouvrage ou de l'état d'un élément : date, auteur, organisme, rôle (la correspondance avec les rôles ISO 19650 est dans `ISO`), droit utilisé (`RIGHT_T`, avec les champs que chaque droit peut modifier), source (formulaire, visite, entretien, réception, observation drone, satellite, terrain ou signalement), valeur avant et après. Chaque entrée porte l'empreinte SHA-256 de son contenu et de l'empreinte précédente (`append`, `verify`) : une retouche directe dans la base est détectée. `sig.js` alimente le journal depuis `updateAsset` (paramètre `meta` : droit et source) et expose la vue dans Patrimoine → Registre ; la fiche d'un ouvrage sur la carte affiche la dernière modification. L'administrateur peut simuler une altération pour la démonstration, puis restaurer la valeur d'origine.
+
+## Collecte terrain sur smartphone (démonstrateur co-brandé)
+
+`field.js` : mode terrain des profils ANSR (Entretien → Surveillance). Hors ligne : position simulée, élément, photo (appareil photo ou photo de démonstration), proposition d'un modèle embarqué simulé (désordre, note, confiance ; pour une vraie photo, un indice de texture calculé sur le téléphone), constat confirmé ou corrigé, enregistrement scellé par une empreinte. À la synchronisation, l'empreinte est vérifiée, un changement de la fiche depuis la collecte est signalé, et l'observation (`src: 'terrain'`) rejoint la file de contrôle. La personne qui a collecté une donnée ne peut pas la valider (profil m22 Ousmane Diallo pour la collecte, m19 Alseny Camara pour le contrôle).
+
+## Sécurité dès la conception et mention « Confidentiel »
+
+L'aide comporte une section « Sécurité dès la conception » (mesures démontrées et mesures prévues en production, cadre juridique guinéen). Le démonstrateur co-brandé, ses rapports Word et Excel, les exports et le paquet hors ligne portent la mention « Confidentiel ». La page générique `plateforme-guinee.html` n'est pas concernée.
+

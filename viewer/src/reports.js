@@ -155,6 +155,7 @@ export function createReportsBoard(el, ctx) {
     const logo = await fetchBytes(ctx.logoUrl || 'assets/ondrg-logo.png');
     const heads = sections.filter((x) => x.title).map((x) => x.title);
     const cover = [
+      new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: E() ? 'CONFIDENTIAL' : 'CONFIDENTIEL', bold: true, size: 22, color: 'CE1126' })], spacing: { after: 200 } }),
       ...(logo ? [new Paragraph({ children: [new ImageRun({ type: 'png', data: logo, transformation: { width: 200, height: 60 } })], spacing: { after: 300 } })] : []),
       new Paragraph({ children: [new TextRun({ text: E() ? 'Republic of Guinea' : 'République de Guinée', bold: true, size: 24, color: NAVY })] }),
       new Paragraph({ children: [new TextRun({ text: 'ONDRG — GIN²CO', size: 20, color: '5A6B82' })], spacing: { after: 900 } }),
@@ -174,7 +175,7 @@ export function createReportsBoard(el, ctx) {
         { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', run: { size: 30, bold: true, color: NAVY } },
         { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', run: { size: 25, bold: true, color: NAVY } }] },
       sections: [{
-        headers: { default: new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: `ONDRG — GIN²CO · ${m.title}`, size: 16, color: '5A6B82' })] })] }) },
+        headers: { default: new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: E() ? 'CONFIDENTIAL · ' : 'CONFIDENTIEL · ', bold: true, size: 16, color: 'CE1126' }), new TextRun({ text: `ONDRG — GIN²CO · ${m.title}`, size: 16, color: '5A6B82' })] })] }) },
         footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${m.notice} · `, size: 16, color: '8A9BB0' }), new TextRun({ children: ['Page ', PageNumber.CURRENT, ' / ', PageNumber.TOTAL_PAGES], size: 16, color: '8A9BB0' })] })] }) },
         children: [...cover, ...body],
       }],
@@ -188,14 +189,18 @@ export function createReportsBoard(el, ctx) {
     const wb = new ExcelJS.Workbook(); wb.creator = m.author; wb.created = new Date();
     const rd = wb.addWorksheet(E() ? 'Read me' : 'Lisez-moi');
     rd.columns = [{ width: 28 }, { width: 100 }];
-    const info = [[m.title, ''], ['', ''], [E() ? 'Author' : 'Auteur', m.author], ['Date', m.date], [E() ? 'Scope' : 'Périmètre', m.perim], [E() ? 'Reference' : 'Référence', nm(rep.std)], [E() ? 'Notice' : 'Mention', m.notice], ['', ''], [E() ? 'Sheets' : 'Onglets', '']];
+    const info = [[m.title, ''], [E() ? 'CONFIDENTIAL' : 'CONFIDENTIEL', ''], [E() ? 'Author' : 'Auteur', m.author], ['Date', m.date], [E() ? 'Scope' : 'Périmètre', m.perim], [E() ? 'Reference' : 'Référence', nm(rep.std)], [E() ? 'Notice' : 'Mention', m.notice], ['', ''], [E() ? 'Sheets' : 'Onglets', '']];
     for (const r of info) rd.addRow(r);
     for (const sh of sheets) rd.addRow([sh.name, sh.desc || '']);
     rd.getCell('A1').font = { bold: true, size: 14, color: { argb: `FF${NAVY}` } };
     rd.getCell('B7').font = { italic: true, color: { argb: 'FFA33A3A' } };
+    rd.getCell('A2').font = { bold: true, color: { argb: 'FFCE1126' } };
+    const conf = `&C&"Arial,Bold"&KCE1126${E() ? 'CONFIDENTIAL' : 'CONFIDENTIEL'}`;
+    rd.headerFooter.oddHeader = conf;
     for (let i = 3; i <= rd.rowCount; i++) rd.getCell(`A${i}`).font = { bold: true };
     for (const sh of sheets) {
       const ws = wb.addWorksheet(sh.name.slice(0, 31), { views: [{ state: 'frozen', ySplit: 1 }] });
+      ws.headerFooter.oddHeader = conf;
       ws.columns = sh.cols.map((c) => ({ header: c.h, key: c.k, width: c.w || 16, style: c.fmt ? { numFmt: c.fmt } : {} }));
       for (const r of sh.rows) ws.addRow(r);
       const hr = ws.getRow(1); hr.font = { bold: true, color: { argb: 'FFFFFFFF' } }; hr.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${NAVY}` } }; hr.alignment = { vertical: 'middle', wrapText: true }; hr.height = 30;
