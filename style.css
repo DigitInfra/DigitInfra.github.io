@@ -1490,3 +1490,5 @@ tr.tr-bad td{background:#FDF0F0;}
 .tr-t .tr-who{min-width:15rem;}
 .tr-t td:nth-child(5){min-width:16rem;}
 .fd-body label.sg-cb{flex-direction:row;align-items:center;gap:.45rem;}
+.sec-t td,.tr-rights td{white-space:normal;}
+.sec-t td:first-child{min-width:22rem;}
