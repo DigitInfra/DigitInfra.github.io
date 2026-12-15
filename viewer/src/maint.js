@@ -122,6 +122,10 @@ export function createMaintBoard(el, ctx) {
       seedProg(st.maint);
     }
     if (!st.maint.tele) seedTele(st.maint, { elsOf, who, nm, E, stamp: () => store.stamp() });
+    if (!st.maint.neutral) { // the platform is no longer named in stored records (data saved by earlier versions)
+      for (const sg of st.maint.sigs || []) for (const v of sg.vers || []) { if (v.org === 'GIN²CO') v.org = 'Plateforme'; if (v.who === 'GIN²CO') v.who = 'Plateforme'; }
+      st.maint.neutral = true;
+    }
     return st.maint;
   }
   const stamp = () => store.stamp();
@@ -140,7 +144,7 @@ export function createMaintBoard(el, ctx) {
       if (x.flow.includes('interp')) {
         const els = elsOf(x.asset);
         sg.interp = x.sim ? { provider: 'simulated', ok: true, ...x.sim } : rules(sg, els, iso(x.asset));
-        add('interp', addMin(x.when, 1), { who: 'IA', org: 'GIN²CO', role: 'ia' }, nm(PROVIDERS[sg.interp.provider]));
+        add('interp', addMin(x.when, 1), { who: 'IA', org: 'Plateforme', role: 'ia' }, nm(PROVIDERS[sg.interp.provider]));
       }
       if (x.flow.includes('valide') || x.flow.includes('rejete')) {
         const ok = x.flow.includes('valide');
@@ -238,7 +242,7 @@ export function createMaintBoard(el, ctx) {
   async function runAI(M, sg) {
     const r = await interpret(sg, elsOf(sg.asset), { provider: M.ai || 'rules', isolating: iso(sg.asset) });
     sg.interp = r;
-    sg.vers.push({ v: sg.vers.length + 1, st: 'interp', when: stamp(), who: 'IA', org: 'GIN²CO', role: 'ia', note: `${nm(PROVIDERS[r.provider])}${r.ok ? '' : ` — ${E() ? 'incomplete' : 'incomplète'}`}` });
+    sg.vers.push({ v: sg.vers.length + 1, st: 'interp', when: stamp(), who: 'IA', org: 'Plateforme', role: 'ia', note: `${nm(PROVIDERS[r.provider])}${r.ok ? '' : ` — ${E() ? 'incomplete' : 'incomplète'}`}` });
   }
 
   /* --- small UI helpers */
@@ -506,7 +510,7 @@ export function createMaintBoard(el, ctx) {
           <p class="mt-meta">${esc(L2('Interférométrie radar Sentinel-1, déplacement vertical cumulé depuis décembre 2025 (une mesure tous les 6 jours, moyenne mensuelle).', 'Sentinel-1 radar interferometry, cumulative vertical displacement since December 2025 (one measurement every 6 days, monthly mean).'))}</p>
           ${insarChart(ins, esc, E)}
           <p>${esc(L2('Le remblai a tassé de 14 mm en 12 mois, dont les trois quarts entre juin et octobre : le seuil de vigilance de −10 mm est franchi depuis septembre.', 'The embankment settled 14 mm in 12 months, three quarters of it between June and October: the −10 mm watch threshold has been crossed since September.'))}${insObs && lastSt(insObs) === 'interp' ? ` <button type="button" class="sg-link" data-mt-go="s:${esc(insObs.id)}">${esc(s('ctrl'))}</button>` : ''}</p></article>` : ''}
-        <p class="bv-muted">${esc(L2('Données fictives générées pour la démonstration (images, mesures, autorisations). Format d’échange : ', 'Fictitious data generated for the demonstration (images, measurements, authorisations). Exchange format: '))}<span class="mono">gin2co.observation/1.1</span>.</p></details>`,
+        <p class="bv-muted">${esc(L2('Données fictives générées pour la démonstration (images, mesures, autorisations). Format d’échange : ', 'Fictitious data generated for the demonstration (images, measurements, authorisations). Exchange format: '))}<span class="mono">observation/1.1</span>.</p></details>`,
     };
   }
   function runSim(kind) {

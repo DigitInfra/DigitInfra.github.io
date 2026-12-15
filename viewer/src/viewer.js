@@ -92,7 +92,7 @@ function getApi(wasmPath) {
   return apiPromise;
 }
 
-export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraProps, photos }) {
+export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraProps, photos, hidePset = false }) {
   root.innerHTML = '';
   root.classList.add('bv-ready');
   const status = h('p', { class: 'bv-status mono' }, esc(t('loading')));
@@ -458,7 +458,7 @@ export async function mount(root, { ifcUrl, wasmPath, context, onSelect, extraPr
         ${row(pl('Volume'), esc(tv(p.Volume)))}
         ${row(pl('Longueur'), esc(tv(p.Longueur)))}
       </table>
-      <p class="bv-muted bv-src mono">Pset_GIN2CO_Patrimoine · Qto_GIN2CO_Quantites</p>${(() => { const pics = picsOf(rec); return pics.length ? `<div class="bv-pics"><h5 class="bv-h">${esc(pt('pics'))}</h5><div class="bv-thumbs">${pics.map((x, i) => `<button type="button" data-pic="${i}" title="${esc(x.title)}"><img src="${x.src}" alt="${esc(`${x.title} — ${rec.name}`)}" loading="lazy"><span>${esc(x.title)}</span></button>`).join('')}</div><p class="bv-muted">${esc(pics.some((x) => x.real) ? pt('real') : pt('fict'))}</p></div>` : ''; })()}${extraProps ? extraProps(rec.code) : ''}`;
+      ${hidePset ? '' : '<p class="bv-muted bv-src mono">Pset_GIN2CO_Patrimoine · Qto_GIN2CO_Quantites</p>'}${(() => { const pics = picsOf(rec); return pics.length ? `<div class="bv-pics"><h5 class="bv-h">${esc(pt('pics'))}</h5><div class="bv-thumbs">${pics.map((x, i) => `<button type="button" data-pic="${i}" title="${esc(x.title)}"><img src="${x.src}" alt="${esc(`${x.title} — ${rec.name}`)}" loading="lazy"><span>${esc(x.title)}</span></button>`).join('')}</div><p class="bv-muted">${esc(pics.some((x) => x.real) ? pt('real') : pt('fict'))}</p></div>` : ''; })()}${extraProps ? extraProps(rec.code) : ''}`;
   }
 
   function renderTable() {

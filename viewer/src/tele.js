@@ -8,10 +8,10 @@ export const OBS_PROVIDERS = {
   drone: D('Détection automatique sur images de drone (démonstration)', 'Automatic detection on drone imagery (demonstration)'),
   radar: D('Cartographie radar des zones inondées, Sentinel-1 (démonstration)', 'Radar flood mapping, Sentinel-1 (demonstration)'),
   insar: D('Interférométrie radar (InSAR), Sentinel-1 (démonstration)', 'Radar interferometry (InSAR), Sentinel-1 (demonstration)'),
-  edge: D('Modèle embarqué sur le smartphone, GIN²CO-Vision 1.2 (démonstration)', 'Model embedded in the smartphone, GIN²CO-Vision 1.2 (demonstration)'),
+  edge: D('Modèle embarqué sur le smartphone, version 1.2 (démonstration)', 'Model embedded in the smartphone, version 1.2 (demonstration)'),
 };
 export const isObs = (sg) => !!sg && (sg.src === 'drone' || sg.src === 'satellite');
-export const SCHEMA_OBS = 'gin2co.observation/1.1';
+export const SCHEMA_OBS = 'observation/1.1';
 export const ISOLATION_HINT = 30;
 
 const strip = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -49,7 +49,7 @@ export function seedTele(M, h) {
   const add = (sg) => { M.sigs.push(sg); return sg; };
   const tech = h.who('ansr');
   const ver = (sg, st, when, w, note = '') => sg.vers.push({ v: sg.vers.length + 1, st, when, who: w.name, org: w.org, role: w.role, note });
-  const IA = { name: 'IA', org: 'GIN²CO', role: 'ia' };
+  const IA = { name: 'IA', org: 'Plateforme', role: 'ia' };
 
   const CAMPAIGNS = [
     { id: 'DR-2026-014', asset: 'OA-01', date: '2026-11-20', prev: { id: 'DR-2025-009', date: '2025-11-18' }, op: D('Équipe drone de l’ANSR (fictive)', 'ANSR drone team (fictitious)'), auth: 'AGAC 2026-DR-031', imgs: 412, gsd: '1,1', n: 4, done: 2 },
@@ -141,7 +141,7 @@ export function seedTele(M, h) {
 
 /* --- simulated arrival of new data: returns the chain steps and the observations it creates */
 export function simulate(M, kind, h) {
-  const IA = { name: 'IA', org: 'GIN²CO', role: 'ia' };
+  const IA = { name: 'IA', org: 'Plateforme', role: 'ia' };
   const stamp = h.stamp(), day = stamp.slice(0, 10);
   const created = [], steps = [];
   const mk = (o) => { M.tele.seq += 1; const sg = { id: `O-${day.slice(0, 4)}-${String(M.tele.seq).padStart(3, '0')}`, lang: 'fr', text: null, photos: [], vers: [], ...o }; M.sigs.push(sg); created.push(sg); return sg; };

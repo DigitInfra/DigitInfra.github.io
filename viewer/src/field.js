@@ -6,7 +6,7 @@
 import { sha256 } from './trace.js';
 
 const L = (fr, en) => ({ fr, en });
-const MODEL = { name: 'GIN²CO-Vision', ver: '1.2', size: L('9 Mo', '9 MB') };
+const MODEL = { name: L('modèle embarqué', 'embedded model'), ver: '1.2', size: L('9 Mo', '9 MB') };
 const ETAT = ['', 'Bon', 'Moyen', 'Dégradé', 'Critique'];
 
 /** Typical defects by element name, used when the element has none recorded. */
@@ -74,7 +74,7 @@ export function createField(ctx) {
     if (draft.photo && draft.photo.tex != null) { const t = draft.photo.tex; nt = t > 0.16 ? 4 : t > 0.09 ? 3 : t > 0.04 ? 2 : 1; conf = 0.62 + Math.min(0.3, Math.abs(t - 0.09) * 2); }
     const defect = e.d ? L(e.d, e.d) : typical(e.n);
     return { defect, nt, risk: nt === 4 && /tablier|appui|culée|pile|radier|chauss/i.test(e.n || ''), conf: Math.round(conf * 100) / 100, ms: 300 + ((draft.el.length * 37) % 400),
-      why: [L(`Image analysée sur le téléphone par ${MODEL.name} ${MODEL.ver} (${MODEL.size.fr}) : aucune donnée envoyée`, `Picture analysed on the phone by ${MODEL.name} ${MODEL.ver} (${MODEL.size.en}): no data sent`),
+      why: [L(`Image analysée sur le téléphone par le ${MODEL.name.fr} ${MODEL.ver} (${MODEL.size.fr}) : aucune donnée envoyée`, `Picture analysed on the phone by the ${MODEL.name.en} ${MODEL.ver} (${MODEL.size.en}): no data sent`),
         L(`Élément visé : ${e.n || draft.el}`, `Element targeted: ${e.n || draft.el}`),
         L(`Note enregistrée avant la visite : ${base}`, `Rating recorded before the visit: ${base}`),
         ...(draft.photo && draft.photo.tex != null ? [L(`Indice de texture de l’image : ${draft.photo.tex.toFixed(3)}`, `Image texture index: ${draft.photo.tex.toFixed(3)}`)] : [])] };
@@ -112,9 +112,9 @@ export function createField(ctx) {
           action: x.fin.risk ? L('Restriction ou fermeture, constat immédiat', 'Restriction or closure, immediate inspection') : L('À programmer selon la note validée', 'To schedule according to the validated rating'),
           why: [...x.ai.why, L(x.fin.nt === x.ai.nt && x.fin.defect === nm(x.ai.defect) ? `Proposition du modèle confirmée sur place par ${x.by}` : `Proposition du modèle (note ${x.ai.nt}) corrigée sur place par ${x.by} : note ${x.fin.nt}`,
             x.fin.nt === x.ai.nt && x.fin.defect === nm(x.ai.defect) ? `Model proposal confirmed on site by ${x.by}` : `Model proposal (rating ${x.ai.nt}) corrected on site by ${x.by}: rating ${x.fin.nt}`)] },
-        field: { gps: x.gps, h: x.h, model: `${MODEL.name} ${MODEL.ver}`, regV: x.regV, collected: x.when, synced: now, el: elN },
+        field: { gps: x.gps, h: x.h, model: `${MODEL.name.fr} ${MODEL.ver}`, regV: x.regV, collected: x.when, synced: now, el: elN },
         vers: [{ v: 1, st: 'recu', when: x.when, who: x.by, org: x.org, role: x.role, note: T2('collectée hors ligne sur smartphone', 'collected offline on a smartphone') },
-          { v: 2, st: 'interp', when: now, who: 'GIN²CO', org: 'SYS', role: 'sys', note: T2(`synchronisée, empreinte vérifiée${changed ? ` ; la fiche a changé depuis la collecte (v${x.regV} → v${v1}) : à vérifier` : ''}`, `synchronised, fingerprint checked${changed ? `; the record changed since collection (v${x.regV} → v${v1}): to check` : ''}`) }] };
+          { v: 2, st: 'interp', when: now, who: T2('Plateforme', 'Platform'), org: 'SYS', role: 'sys', note: T2(`synchronisée, empreinte vérifiée${changed ? ` ; la fiche a changé depuis la collecte (v${x.regV} → v${v1}) : à vérifier` : ''}`, `synchronised, fingerprint checked${changed ? `; the record changed since collection (v${x.regV} → v${v1}): to check` : ''}`) }] };
       if (x.fin.risk) sg.alert = { when: now };
       M.sigs.push(sg);
       x.st = 'synced'; x.sig = sg.id; x.synced = now; n++;
@@ -159,10 +159,10 @@ export function createField(ctx) {
       <button type="button" class="sg-link" data-fd="home">${esc(T2('Annuler', 'Cancel'))}</button>`;
   }
   function aiScr() {
-    if (busy) return `<div class="fd-busy"><span class="fd-spin" aria-hidden="true"></span><p>${esc(T2(`Inférence locale par ${MODEL.name} ${MODEL.ver}…`, `Local inference by ${MODEL.name} ${MODEL.ver}…`))}</p><p class="fd-muted">${esc(T2('Aucune connexion requise.', 'No connection needed.'))}</p></div>`;
+    if (busy) return `<div class="fd-busy"><span class="fd-spin" aria-hidden="true"></span><p>${esc(T2(`Inférence locale par le ${MODEL.name.fr} ${MODEL.ver}…`, `Local inference by the ${MODEL.name.en} ${MODEL.ver}…`))}</p><p class="fd-muted">${esc(T2('Aucune connexion requise.', 'No connection needed.'))}</p></div>`;
     const ai = draft.ai, f = draft.fin;
     return `<div class="fd-ai"><h5 class="fd-h">${esc(T2('Proposition du modèle embarqué', 'Embedded model proposal'))}</h5>
-      <p class="fd-muted">${esc(`${MODEL.name} ${MODEL.ver} · ${nm(MODEL.size)} · ${(ai.ms / 1000).toFixed(1).replace('.', E() ? '.' : ',')} s · ${T2('confiance', 'confidence')} ${Math.round(ai.conf * 100)} %`)}</p>
+      <p class="fd-muted">${esc(`${nm(MODEL.name)} ${MODEL.ver} · ${nm(MODEL.size)} · ${(ai.ms / 1000).toFixed(1).replace('.', E() ? '.' : ',')} s · ${T2('confiance', 'confidence')} ${Math.round(ai.conf * 100)} %`)}</p>
       <table class="bv-kv"><tr><th>${esc(T2('Désordre', 'Defect'))}</th><td>${esc(nm(ai.defect))}</td></tr><tr><th>${esc(T2('Note proposée', 'Proposed rating'))}</th><td>${ai.nt} — ${esc(ctx.tv(ETAT[ai.nt]))}</td></tr><tr><th>${esc(T2('Risque imminent', 'Imminent risk'))}</th><td>${esc(ai.risk ? T2('oui', 'yes') : T2('non', 'no'))}</td></tr></table>
       <details><summary>${esc(T2('Raisons', 'Reasons'))}</summary><ul>${ai.why.map((w) => `<li>${esc(nm(w))}</li>`).join('')}</ul></details></div>
       <h5 class="fd-h">${esc(T2('Votre constat (vous confirmez ou corrigez)', 'Your finding (confirm or correct)'))}</h5>
@@ -178,7 +178,7 @@ export function createField(ctx) {
     const now = new Date(), hh = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     ov.innerHTML = `<div class="fd-phone" role="dialog" aria-modal="true" aria-label="${esc(T2('Collecte terrain — smartphone', 'Field collection — smartphone'))}">
       <div class="fd-status"><span class="mono">${hh}</span><button type="button" class="fd-net ${Fd.online ? 'is-on' : 'is-off'}" data-fd="net" aria-pressed="${Fd.online}" title="${esc(T2('Simuler la perte ou le retour du réseau', 'Simulate network loss or return'))}">● ${esc(Fd.online ? T2('En ligne', 'Online') : T2('Hors ligne', 'Offline'))}</button><span>${pend ? `⇅ ${pend}` : ''}</span></div>
-      <header class="fd-head"><b>GIN²CO ${esc(T2('Terrain', 'Field'))}</b><span>${esc(m.name)} · ${esc(m.org)}</span><button type="button" class="fd-x" data-fd="close" aria-label="${esc(T2('Fermer', 'Close'))}">✕</button></header>
+      <header class="fd-head"><b>${esc(T2('Collecte terrain', 'Field collection'))}</b><span>${esc(m.name)} · ${esc(m.org)}</span><button type="button" class="fd-x" data-fd="close" aria-label="${esc(T2('Fermer', 'Close'))}">✕</button></header>
       <p class="fd-conf">${esc(T2('CONFIDENTIEL · données fictives', 'CONFIDENTIAL · fictitious data'))}</p>
       <div class="fd-body">${scr === 'new' ? form() : scr === 'ai' ? aiScr() : home()}</div></div>`;
   }

@@ -117,6 +117,7 @@ export function createGedBoard(el, ctx) {
       store.state.docLog = seedLog(store.state.docs, store.state.docAvis, (n) => (ctx.orgOf ? ctx.orgOf(n) : ''));
       store.state.docsV = 4;
     }
+    if (G && !store.state.docNeutral) { for (const x of store.state.docLog || []) if (x.who === 'GIN²CO') x.who = 'Plateforme'; store.state.docNeutral = true; } // platform no longer named
     return store.state.docs;
   };
   const vis = () => docs().filter((d) => (ctx.seeDoc ? ctx.seeDoc(d) : true));
@@ -311,17 +312,17 @@ export function createGedBoard(el, ctx) {
     const ExcelJS = (await import('exceljs/dist/exceljs.min.js')).default;
     const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet(E ? 'Action log' : 'Journal des actions');
     ws.columns = [{ header: E ? 'Date and time' : 'Date et heure', width: 18 }, { header: E ? 'Who' : 'Qui', width: 30 }, { header: E ? 'Organisation' : 'Organisme', width: 30 }, { header: E ? 'Action' : 'Action', width: 24 }, { header: E ? 'Document code' : 'Code du document', width: 34 }, { header: E ? 'Title' : 'Titre', width: 60 }, { header: E ? 'Revision' : 'Indice', width: 8 }, { header: E ? 'Detail' : 'Détail', width: 50 }];
-    for (const x of logVisible()) { const d = D.get(x.doc); ws.addRow([x.when, x.who, x.org === 'SYS' ? 'GIN²CO' : orgName(x.org), nm(ACTS[x.act]), d ? codeOf(d) : '', d ? nm(d.title) : '', d ? revOf(d, Math.min(x.vi, d.versions.length - 1)) : '', x.note || '']); }
+    for (const x of logVisible()) { const d = D.get(x.doc); ws.addRow([x.when, x.who, x.org === 'SYS' ? (E ? 'Platform' : 'Plateforme') : orgName(x.org), nm(ACTS[x.act]), d ? codeOf(d) : '', d ? nm(d.title) : '', d ? revOf(d, Math.min(x.vi, d.versions.length - 1)) : '', x.note || '']); }
     ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } }; ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0D2B5C' } };
     ws.views = [{ state: 'frozen', ySplit: 1 }]; ws.autoFilter = { from: 'A1', to: 'H1' };
     ws.headerFooter.oddHeader = '&C&"Arial,Bold"&KCE1126CONFIDENTIEL';
     const ri = wb.addWorksheet(E ? 'Read me' : 'Lisez-moi');
     ri.addRow([E ? 'CONFIDENTIAL' : 'CONFIDENTIEL']).font = { bold: true, color: { argb: 'FFCE1126' } };
-    ri.addRow([E ? 'GIN²CO demonstrator — document action log (fictitious data)' : 'Démonstrateur GIN²CO — journal des actions de la GED (données fictives)']).font = { bold: true };
+    ri.addRow([E ? 'ONDRG demonstrator — document action log (fictitious data)' : 'Démonstrateur ONDRG — journal des actions de la GED (données fictives)']).font = { bold: true };
     ri.addRow([`${E ? 'Exported by' : 'Exporté par'} ${me().name} (${orgName(me().org)}) — ${store.stamp()}`]);
     ri.addRow([E ? 'The log is append-only: no entry can be changed or deleted.' : 'Le journal est en ajout seul : aucune entrée ne peut être modifiée ni supprimée.']);
     const blob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const a = document.createElement('a'); const u = URL.createObjectURL(blob); a.href = u; a.download = `GIN2CO_journal_GED_${store.stamp().slice(0, 10)}.xlsx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500);
+    const a = document.createElement('a'); const u = URL.createObjectURL(blob); a.href = u; a.download = `ONDRG_journal_GED_${store.stamp().slice(0, 10)}.xlsx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500);
   }
   function rightsView() {
     const E = lang() === 'en', r = me().role;
@@ -397,7 +398,7 @@ export function createGedBoard(el, ctx) {
     const v = { ver, date: new Date().toISOString().slice(0, 10), author: store.me().name, org: store.me().org, note, file: await storeFile(file) };
     d.versions.push(v);
     logAct('version', d, d.versions.length - 1, note || file.name);
-    if (G && avisOf(d).some((a) => a.vi === d.versions.length - 2)) (store.state.docLog ||= []).unshift({ when: store.stamp(), who: 'GIN²CO', org: 'SYS', act: 'clos', doc: d.id, vi: d.versions.length - 2, note: '' });
+    if (G && avisOf(d).some((a) => a.vi === d.versions.length - 2)) (store.state.docLog ||= []).unshift({ when: store.stamp(), who: 'Plateforme', org: 'SYS', act: 'clos', doc: d.id, vi: d.versions.length - 2, note: '' });
     if (d.status === 'published') d.status = 'shared';
     store.activity(d.link, s('logVer')(d.code, ver), 'ged'); commit();
     return v;

@@ -128,3 +128,7 @@ Chaque écran a sa propre adresse (`#/maint/surv`, `#/proj/<id>/<onglet>`, `#/ma
 
 L'aide comporte une section « Sécurité dès la conception » (mesures démontrées et mesures prévues en production, cadre juridique guinéen). Le démonstrateur co-brandé, ses rapports Word et Excel, les exports et le paquet hors ligne portent la mention « Confidentiel ». La page générique `plateforme-guinee.html` n'est pas concernée.
 
+## Démonstrateur ONDRG sans nom de plateforme
+
+Le démonstrateur co-brandé n'affiche plus le nom de la plateforme : formulations neutres (« la plateforme », « le démonstrateur », « gestion du patrimoine ») dans les écrans, l'aide, les rapports, les exports et le paquet hors ligne (`ONDRG-demonstrateur.zip`). Les fichiers téléchargés commencent par `ONDRG`. La visionneuse 3D n'affiche pas les noms des jeux de propriétés des maquettes (option `hidePset`). Les identifiants techniques internes (noms des fichiers JavaScript, clés de stockage du navigateur, jeux de propriétés IFC) et la page générique `plateforme-guinee.html` ne changent pas.
+

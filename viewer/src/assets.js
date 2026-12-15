@@ -227,7 +227,7 @@ export function createAssetBoard(el, ctx) {
     const E = lang() === 'en', me = store.me(), v = TR.verify();
     const ExcelJS = (await import('exceljs/dist/exceljs.min.js')).default;
     const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet(E ? 'Traceability' : 'Traçabilité');
-    ws.headerFooter.oddHeader = '&C&"Arial,Bold"&KCE1126CONFIDENTIEL'; ws.headerFooter.oddFooter = '&LGIN²CO — ONDRG&R&P / &N';
+    ws.headerFooter.oddHeader = '&C&"Arial,Bold"&KCE1126CONFIDENTIEL'; ws.headerFooter.oddFooter = '&LONDRG — gestion du patrimoine&R&P / &N';
     ws.columns = ['N°', E ? 'Date' : 'Date', E ? 'Who' : 'Qui', E ? 'Organisation' : 'Organisme', E ? 'ISO 19650 role' : 'Rôle ISO 19650', E ? 'Right used' : 'Droit utilisé', E ? 'Asset' : 'Ouvrage',
       E ? 'Field' : 'Champ', E ? 'Before' : 'Avant', E ? 'After' : 'Après', E ? 'Reason' : 'Motif', 'Source', E ? 'Previous fingerprint' : 'Empreinte précédente', E ? 'Fingerprint (SHA-256)' : 'Empreinte (SHA-256)']
       .map((h, i) => ({ header: h, width: [6, 17, 26, 12, 40, 36, 9, 22, 18, 18, 40, 24, 20, 20][i] }));
@@ -239,13 +239,13 @@ export function createAssetBoard(el, ctx) {
     ws.views = [{ state: 'frozen', ySplit: 1 }]; ws.autoFilter = { from: 'A1', to: 'N1' };
     const ri = wb.addWorksheet(E ? 'Read me' : 'Lisez-moi');
     ri.addRow(['CONFIDENTIEL']).font = { bold: true, color: { argb: 'FFCE1126' } };
-    ri.addRow([E ? 'GIN²CO demonstrator — asset data traceability journal (fictitious data)' : 'Démonstrateur GIN²CO — journal de traçabilité des données d’ouvrage (données fictives)']).font = { bold: true };
+    ri.addRow([E ? 'ONDRG demonstrator — asset data traceability journal (fictitious data)' : 'Démonstrateur ONDRG — journal de traçabilité des données d’ouvrage (données fictives)']).font = { bold: true };
     ri.addRow([`${E ? 'Exported by' : 'Exporté par'} ${me.name} (${me.org}) — ${store.stamp()}`]);
     ri.addRow([v.ok ? (E ? `Integrity verified at export: ${v.n} entries, chain head ${v.head}.` : `Intégrité vérifiée à l’export : ${v.n} entrées, tête de chaîne ${v.head}.`) : (E ? `WARNING: alteration detected at entry no. ${v.bad}.` : `ATTENTION : altération détectée à l’entrée n° ${v.bad}.`)]);
     ri.addRow([E ? 'Each fingerprint is the SHA-256 of the entry and of the previous fingerprint: recomputing the chain proves that no entry was changed or removed.' : 'Chaque empreinte est le SHA-256 de l’entrée et de l’empreinte précédente : recalculer la chaîne prouve qu’aucune entrée n’a été modifiée ni supprimée.']);
     ri.getColumn(1).width = 120;
     const blob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const a = document.createElement('a'); const u = URL.createObjectURL(blob); a.href = u; a.download = `GIN2CO_tracabilite_ouvrages_${store.stamp().slice(0, 10)}.xlsx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+    const a = document.createElement('a'); const u = URL.createObjectURL(blob); a.href = u; a.download = `ONDRG_tracabilite_ouvrages_${store.stamp().slice(0, 10)}.xlsx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
   }
   function showTrace(code) { tf.code = code || ''; tf.org = ''; tf.right = ''; render(); document.getElementById('tr-journal')?.scrollIntoView({ block: 'start' }); }
 
@@ -341,7 +341,7 @@ export function createAssetBoard(el, ctx) {
     } else if (act === 'export') {
       const blob = new Blob([store.exportJSON()], { type: 'application/json' });
       const u = URL.createObjectURL(blob); const aEl = document.createElement('a');
-      aEl.href = u; aEl.download = `gin2co-${Z.cur === 'GNF' ? 'guinee' : 'benin'}-donnees.json`; aEl.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+      aEl.href = u; aEl.download = ctx.gip ? 'ondrg-donnees.json' : `gin2co-${Z.cur === 'GNF' ? 'guinee' : 'benin'}-donnees.json`; aEl.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
     } else if (act === 'reports') { ctx.openReports({ id: 'etat' });
     } else if (act === 'reset') { if (confirm(s('resetQ'))) store.reset(); }
   });

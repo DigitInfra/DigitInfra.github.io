@@ -123,8 +123,8 @@ export function createReportsBoard(el, ctx) {
     const me = store.me();
     const d = new Date(), date = d.toISOString().slice(0, 10);
     return { title: nm(rep.n), sub: extra, author: `${me.name} — ${nm(ACTOR[me.role]) || me.role} (${me.org})`, date, perim: perimTxt(me),
-      notice: E() ? 'Working document — fictitious data, produced by the GIN²CO demonstrator.' : 'Document de travail — données fictives, produit par le démonstrateur GIN²CO.',
-      file: (ext, tag = '') => `GIN2CO-${rep.id}${tag ? `-${tag}` : ''}-${date}.${ext}` };
+      notice: E() ? 'Working document — fictitious data, produced by the demonstration platform.' : 'Document de travail — données fictives, produit par la plateforme de démonstration.',
+      file: (ext, tag = '') => `ONDRG-${rep.id}${tag ? `-${tag}` : ''}-${date}.${ext}` };
   }
   function perimTxt(me) {
     const P = E() ? { all: 'all assets and projects', tp: 'Ministry of Public Works scope', agri: 'Ministry of Agriculture scope', team: 'projects of your team', ptf: 'projects you fund', mod: 'projects under delegated ownership', grands: 'major projects' }
@@ -158,7 +158,7 @@ export function createReportsBoard(el, ctx) {
       new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: E() ? 'CONFIDENTIAL' : 'CONFIDENTIEL', bold: true, size: 22, color: 'CE1126' })], spacing: { after: 200 } }),
       ...(logo ? [new Paragraph({ children: [new ImageRun({ type: 'png', data: logo, transformation: { width: 200, height: 60 } })], spacing: { after: 300 } })] : []),
       new Paragraph({ children: [new TextRun({ text: E() ? 'Republic of Guinea' : 'République de Guinée', bold: true, size: 24, color: NAVY })] }),
-      new Paragraph({ children: [new TextRun({ text: 'ONDRG — GIN²CO', size: 20, color: '5A6B82' })], spacing: { after: 900 } }),
+      new Paragraph({ children: [new TextRun({ text: E() ? 'ONDRG — asset management' : 'ONDRG — gestion du patrimoine', size: 20, color: '5A6B82' })], spacing: { after: 900 } }),
       new Paragraph({ children: [new TextRun({ text: m.title, bold: true, size: 48, color: NAVY })], spacing: { after: 200 } }),
       ...(m.sub ? [new Paragraph({ children: [new TextRun({ text: m.sub, size: 28, color: '5A6B82' })], spacing: { after: 600 } })] : []),
       K.p(`${E() ? 'Author' : 'Auteur'} : ${m.author}`), K.p(`${E() ? 'Date' : 'Date'} : ${m.date}`), K.p(`${E() ? 'Scope' : 'Périmètre'} : ${m.perim}`),
@@ -175,7 +175,7 @@ export function createReportsBoard(el, ctx) {
         { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', run: { size: 30, bold: true, color: NAVY } },
         { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', run: { size: 25, bold: true, color: NAVY } }] },
       sections: [{
-        headers: { default: new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: E() ? 'CONFIDENTIAL · ' : 'CONFIDENTIEL · ', bold: true, size: 16, color: 'CE1126' }), new TextRun({ text: `ONDRG — GIN²CO · ${m.title}`, size: 16, color: '5A6B82' })] })] }) },
+        headers: { default: new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: E() ? 'CONFIDENTIAL · ' : 'CONFIDENTIEL · ', bold: true, size: 16, color: 'CE1126' }), new TextRun({ text: `${E() ? 'ONDRG — asset management' : 'ONDRG — gestion du patrimoine'} · ${m.title}`, size: 16, color: '5A6B82' })] })] }) },
         footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${m.notice} · `, size: 16, color: '8A9BB0' }), new TextRun({ children: ['Page ', PageNumber.CURRENT, ' / ', PageNumber.TOTAL_PAGES], size: 16, color: '8A9BB0' })] })] }) },
         children: [...cover, ...body],
       }],

@@ -92,7 +92,7 @@ export function seedLog(docs, avis, orgOf) {
     d.versions.forEach((v, i) => {
       const org = v.org || orgOf(v.author);
       push(`${v.date} ${pad(8 + Math.floor(hash(d.id + i) * 9))}:${pad(Math.floor(hash(`${d.id}m${i}`) * 59))}`, v.author, org, i ? 'version' : 'depot', d, i, v.note || '');
-      if (i) push(`${v.date} ${pad(18)}:05`, 'GIN²CO', 'SYS', 'clos', d, i - 1, '');
+      if (i) push(`${v.date} ${pad(18)}:05`, 'Plateforme', 'SYS', 'clos', d, i - 1, '');
     });
     if (d.status === 'published' || d.status === 'archived') {
       const lv = d.versions.at(-1), org = d.link.startsWith('P') || d.link === 'PORTEFEUILLE' ? 'MTP' : 'DNI';

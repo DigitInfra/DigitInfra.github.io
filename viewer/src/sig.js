@@ -288,7 +288,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
   const map = L.map(ui.map, { minZoom: Z.minZoom || 12, maxZoom: 16, maxBounds: bounds.pad(0.25), zoomSnap: 0.5, attributionControl: true });
   map.attributionControl.setPrefix(false);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 16, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · GIN²CO (données fictives)',
+    maxZoom: 16, attribution: `© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · ${GIP ? 'données fictives' : 'GIN²CO (données fictives)'}`,
   }).addTo(map);
   map.fitBounds(A.length ? L.latLngBounds(A.map((a) => [a.lat, a.lon])).pad(0.08) : bounds);
 
@@ -850,7 +850,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
         const { mount: mountViewer } = await import(/* @vite-ignore */ viewerUrl);
         const dx = GIP ? await docLinks(a) : null;
         const ctxFn = contextFor(a, snap);
-        viewer = await mountViewer(ov.querySelector('.sg-ov-viewer'), { ifcUrl, wasmPath, photos: photoOpt,
+        viewer = await mountViewer(ov.querySelector('.sg-ov-viewer'), { ifcUrl, wasmPath, photos: photoOpt, hidePset,
           context: dx ? () => { const c = ctxFn(); return c && { ...c, docs: dx.assetHtml }; } : ctxFn,
           extraProps: dx ? dx.elementHtml : undefined });
         if (overlay) overlay.viewer = viewer;
@@ -1100,6 +1100,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
   }
   // inspection pictures in the 3D model (co-branded demonstrator); field photos are listed in photos/manifest.json
   const photoOpt = GIP ? { manifestUrl: dataUrl.replace(/[^/]*$/, 'photos/manifest.json') } : null;
+  const hidePset = GIP; // the co-branded demonstrator does not show the property-set names of the models
   const loadCatalog = () => (catalogP ||= Promise.all([import('./parts.js'), fetch(dataUrl.replace(/[^/]*$/, 'parts.json')).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
     .then(([m, d]) => { catalog = m.createCatalog(d); return catalog; }));
   const showFloods = () => showTab('map').then(() => setTimeout(() => {
@@ -1152,7 +1153,7 @@ export async function mount(root, { dataUrl, viewerUrl, wasmPath, modelsBase, ap
       openDoc: (id) => showTab('ged').then((b) => b && b.openDoc(id)),
       mount3d: async (host, a, url, opts = {}) => {
         const { mount: mountViewer } = await import(/* @vite-ignore */ viewerUrl);
-        return mountViewer(host, { ...opts, ifcUrl: url, wasmPath, photos: photoOpt, context: contextFor(a, { base: state.base, traffic: state.traffic, facilities: state.facilities }) });
+        return mountViewer(host, { ...opts, ifcUrl: url, wasmPath, photos: photoOpt, hidePset, context: contextFor(a, { base: state.base, traffic: state.traffic, facilities: state.facilities }) });
       },
       catalog: () => catalog,
       fullscreen3d: (p, cv, url) => (cv.d ? open3dVersions(cv.asset, p.id, cv.v.ver, url) : open3d(cv.asset)),
@@ -1567,7 +1568,7 @@ function buildAppUI(root, keys, app = {}) {
       </aside>
     </div>`;
   wrap.innerHTML = `
-    <nav class="ga-nav" aria-label="GIN²CO">
+    <nav class="ga-nav" aria-label="${co ? 'Navigation' : 'GIN²CO'}">
       ${co ? '' : `<a class="ga-brand" href="${site}index.html"><span class="b1">Digit</span><span class="b2">Infra</span><small>GIN²CO</small></a>`}
       <button type="button" class="ga-item ga-home" id="ga-home-l" data-r="home">${ICONS.home}<span></span></button>
       <div class="ga-items" role="tablist" aria-orientation="vertical">${keys.filter((k) => !['dash', 'prof', 'assets'].includes(k)).map((k, i) => `
@@ -1576,7 +1577,7 @@ function buildAppUI(root, keys, app = {}) {
       <div class="ga-foot">${co ? `<a class="ga-maker" href="${site}index.html" target="_blank" rel="noopener"><small><span data-fr-only>${co.creator.fr}</span><span data-en-only>${co.creator.en}</span></small>${co.creator.dark ? `<img src="${co.creator.dark}" alt="DigitInfra">` : '<b class="ga-maker-name">DigitInfra</b>'}</a>` : `<a href="${site}ginco-benin.html" data-r="zoneLink"></a>`}<a href="${site}ginco.html" data-r="siteLink"${co ? ' target="_blank" rel="noopener"' : ''}></a></div>
     </nav>
     <header class="ga-top">
-      <div class="ga-title"><b>GIN²CO</b><span data-fr-only>Guinée — routes et flux agricoles</span><span data-en-only>Guinea — roads and farm flows</span></div>
+      <div class="ga-title">${co ? '' : '<b>GIN²CO</b>'}<span data-fr-only>Guinée — routes et flux agricoles</span><span data-en-only>Guinea — roads and farm flows</span></div>
       ${co ? `<div class="ga-co">${co.fr ? `<small><span data-fr-only>${co.fr}</span><span data-en-only>${co.en}</span></small>` : ''}${co.logos.map((l) => `<img src="${l.src}" alt="${l.alt}">`).join('')}</div>` : ''}
       <div class="ga-search"><input type="search" list="ga-codes" data-r="search" autocomplete="off"><datalist id="ga-codes" data-r="searchList"></datalist></div>
       <span class="ga-demo" data-r="demo" tabindex="0"></span>
